@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Offline self-test: helper asserts, then a full --quick run against a stdlib mock OpenAI server, a resume check and compare."""
+import json, os, re, shutil, subprocess, sys, tempfile, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from llmbench import agent, evals, rag, synth, tools  # noqa: E402
+from llmbench.client import strip_think  # noqa: E402
+
+
+def unit():
+    assert synth.normalize("۱۲۳ ي ك") == "123 ی ک"
+    p, lo, hi = synth.wilson(50, 100)
+    assert p == 0.5 and 0.39 < lo < 0.41 and 0.59 < hi < 0.61
+    assert synth.degenerate("the same thing " * 40) and not synth.degenerate("A normal sentence that ends.")
+    assert synth.extract_json('```json\n{"a": 1}\n```') == ({"a": 1}, False)
+    assert synth.check_schema({"a": "x"}, {"type": "object", "required": ["a"], "properties": {"a": {"type": "integer"}}})
+    assert strip_think("<think>hmm</think>hi") == "hi" and strip_think("hmm</think> hi") == "hi"
+    assert evals.mcq_letter("so... Answer: **C**", 4) == "C" and evals.math_answer("total\nAnswer: 1,234") == 1234
+    ok, _, _ = tools.grade([{"function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], "", [("get_weather", {"city": "lisbon"})])
+    assert ok
+    docs, q, ans, cite = rag.make_case("single5", "fa", 0)
+    assert any(ans in d for _, d in docs) and rag.grade("پاسخ %s ماه است [doc-%d]" % (ans, cite), ans, cite) == {"ok": True, "cited": True}
+    assert rag.grade("NOT FOUND", None, None)["ok"]
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, "a.py"), "w").write("def f():\n    return 1\n\nx = 2\n")
+    ok, msg = agent.apply_patch("*** Begin Patch\n*** Update File: a.py\n@@ def f():\n-    return 1\n+    return 42\n"
+                                "*** Add File: b.txt\n+hello\n*** End Patch", d)
+    assert ok, msg
+    assert "return 42" in open(os.path.join(d, "a.py")).read() and open(os.path.join(d, "b.txt")).read() == "hello\n"
+    assert agent.patch_of(["bash", "-lc", "apply_patch <<'EOF'\n*** Begin Patch\n*** End Patch\nEOF"])[0].startswith("*** Begin")
+    print("unit asserts ok")
+
+
+# ---------- mock server ----------
+def last_user(msgs):
+    for m in reversed(msgs):
+        if m.get("role") == "user":
+            c = m.get("content")
+            return c if isinstance(c, str) else " ".join(p.get("text", "") for p in c or [])
+    return ""
+
+
+def brain(msgs, body):
+    """Plausible replies: cheats on needles and JSON so the scorers see real passes."""
+    all_text = "\n".join(m["content"] if isinstance(m.get("content"), str) else "" for m in msgs)
+    u = last_user(msgs)
+    m = re.search(r"employee code of (.+?)\?", u) or re.search(r"کد کارمندی (.+?) چیست", u)
+    if m:
+        hit = re.search(re.escape(m.group(1)) + r" .*?((?:[A-Z]{2})-\d{4})", all_text)
+        return hit.group(1) if hit else "unknown"
+    if "Extract the person" in u:
+        return json.dumps({"name": "Dana Whitlock", "age": 34, "skills": ["Rust", "SQL"], "level": "senior"})
+    if "multiple choice" in u or "چندگزینه" in u:
+        return "Thinking...\nAnswer: A"
+    if "Solve the problem" in u:
+        return "Answer: 42"
+    if "secret word" in u.lower():
+        return "MANGO"
+    return "Hello from the mock model. " * 3
+
+
+class Mock(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    task_ids = {}
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def sse(self, events):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        for e in events:
+            self.wfile.write(("data: %s\n\n" % (e if isinstance(e, str) else json.dumps(e))).encode())
+        self.close_connection = True
+
+    def do_GET(self):
+        if self.path == "/v1/models":
+            return self.send(200, {"data": [{"id": "mock-model", "object": "model", "max_model_len": 32768}]})
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/v1/chat/completions":
+            return self.chat(body)
+        if self.path == "/v1/responses":
+            return self.responses_api(body)
+        self.send(404, {"error": "not found"})
+
+    def chat(self, body):
+        msgs = body["messages"]
+        chars = sum(len(json.dumps(m, ensure_ascii=False)) for m in msgs)
+        if chars > 32768 * 4:
+            return self.send(400, {"error": {"message": "This model's maximum context length is 32768 tokens"}})
+        if any(m.get("role") == "developer" for m in msgs):
+            return self.send(400, {"error": {"message": "Conversation roles must alternate (mock template)"}})
+        calls, text = None, brain(msgs, body)
+        if body.get("tools") and msgs[-1].get("role") != "tool" and "weather" in last_user(msgs).lower():
+            calls, text = [{"id": "call_1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], None
+        usage = {"prompt_tokens": 10 + chars // 4, "completion_tokens": 0}
+        if not body.get("stream"):
+            usage["completion_tokens"] = len((text or "").split())
+            return self.send(200, {"choices": [{"message": {"role": "assistant", "content": text, "tool_calls": calls},
+                                                "finish_reason": "stop"}], "usage": usage})
+        words = (text or "").split(" ")[: min(body.get("max_tokens") or 32, 32)]
+        ev = [{"choices": [{"delta": {"content": w + " "}}]} for w in words]
+        usage["completion_tokens"] = len(words)
+        ev += [{"choices": [{"delta": {}, "finish_reason": "stop"}]}, {"choices": [], "usage": usage}, "[DONE]"]
+        self.sse(ev)
+
+    def responses_api(self, body):
+        inp = body.get("input")
+        inp = [{"type": "message", "role": "user", "content": [{"type": "input_text", "text": inp}]}] if isinstance(inp, str) else inp
+        texts = " ".join(c.get("text", "") for i in inp if i.get("type") == "message" for c in i.get("content") or [] if isinstance(c, dict))
+        names = [t.get("name") for t in body.get("tools") or []]
+        n_out = sum(1 for i in inp if i.get("type") == "function_call_output")
+        items = []
+        if "shell" in names:
+            tid = next((v for k, v in self.task_ids.items() if k in texts), None)
+            if n_out == 0 and tid:
+                items.append(fcall("shell", {"command": ["bash", "-lc", "%s %s solve %s ." % (agent.PY, agent.TASKS, tid)]}))
+            elif n_out == 1:
+                patch = "*** Begin Patch\n*** Add File: notes.txt\n+done by mock\n*** End Patch"
+                items.append(fcall("shell", {"command": ["bash", "-lc", "apply_patch <<'EOF'\n%s\nEOF" % patch]}))
+            else:
+                items.append(msg("Done."))
+        elif "get_weather" in names and not n_out:
+            items += [fcall("get_weather", {"city": c}, "call_%s" % c) for c in ("Paris", "Rome") if c in texts]
+        elif n_out:
+            items.append(msg("It is 23 degrees and sunny."))
+        elif "PINEAPPLE" in (body.get("instructions") or ""):
+            items.append(msg("PINEAPPLE"))
+        elif "MANGO" in texts:
+            items.append(msg("MANGO"))
+        else:
+            items.append(msg("Hello!"))
+        resp = {"id": "resp_1", "object": "response", "status": "completed", "output": items, "usage": {"total_tokens": 50}}
+        if not body.get("stream"):
+            return self.send(200, resp)
+        ev = [{"type": "response.created", "response": dict(resp, output=[], status="in_progress")}]
+        for it in items:
+            if it["type"] == "message":
+                ev.append({"type": "response.output_text.delta", "delta": it["content"][0]["text"]})
+            ev.append({"type": "response.output_item.done", "item": it})
+        ev.append({"type": "response.completed", "response": resp})
+        self.sse(ev)
+
+
+def fcall(name, args, cid="call_x"):
+    return {"type": "function_call", "name": name, "arguments": json.dumps(args), "call_id": cid, "id": "fc_1", "status": "completed"}
+
+
+def msg(text):
+    return {"type": "message", "role": "assistant", "id": "msg_1", "status": "completed", "content": [{"type": "output_text", "text": text}]}
+
+
+def bench(*args):
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "bench.py")] + list(args), capture_output=True, text=True, timeout=1200)
+    if r.returncode:
+        print(r.stdout[-2000:], r.stderr[-4000:])
+    assert r.returncode == 0, "bench.py %s failed" % (args,)
+    return r
+
+
+def items(out):
+    with open(os.path.join(out, "items.jsonl"), encoding="utf-8") as f:
+        return [json.loads(l) for l in f]
+
+
+def main():
+    unit()
+    agent.ensure_pyenv()
+    tasks = json.loads(subprocess.run([agent.PY, agent.TASKS, "list"], capture_output=True, text=True, check=True, env=agent.PYENV_ENV).stdout)
+    Mock.task_ids = {t["prompt"]: t["id"] for t in tasks}
+    assert subprocess.run([agent.PY, agent.TASKS, "selftest"], capture_output=True, env=agent.PYENV_ENV).returncode == 0, "agent task checkers broken"
+    print("agent task checkers ok")
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Mock)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:%d/v1" % srv.server_address[1]
+    out = tempfile.mkdtemp(prefix="bench-test-")
+    try:
+        bench("run", "--url", url, "--quick", "--out", out, "--workers", "16")
+        its = items(out)
+        suites = {i["suite"] for i in its}
+        assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "longctx", "evals", "agent"}, suites
+        by = {(i["suite"], i["id"]): i for i in its}
+        assert by[("perf", "single")]["counted"] == "usage" and by[("perf", "conc-1")]["sla_ok"]
+        assert by[("chat", "shape:developer_role")]["accepted"] is False and by[("chat", "shape:baseline")]["ok"]
+        assert by[("longctx", "en-4096-d50")]["score"] == 1.0, by[("longctx", "en-4096-d50")]
+        assert by[("json", "json_schema:person")]["ok"] and by[("tools", "weather_basic")]["ok"]
+        assert all(i["ok"] for i in its if i["id"].startswith("api:") and i["codex_needs"]), [i for i in its if i["id"].startswith("api:")]
+        ag = [i for i in its if i["id"].startswith("task:")]
+        assert ag and all(i["ok"] and i["mode"] == "responses" and i["turns"] == 3 for i in ag), ag
+        assert os.path.exists(os.path.join(out, "agent", "code_fix", "notes.txt")), "apply_patch through shell did not run"
+        rep = open(os.path.join(out, "report.md"), encoding="utf-8").read()
+        assert "Codex-ready (Responses API) | yes" in rep and "Persian responses for review" in rep, rep[:1500]
+        print("end-to-end quick run ok (%d items)" % len(its))
+
+        # resume: drop the second half of the results, rerun, expect the same ids exactly once
+        lines = open(os.path.join(out, "items.jsonl"), encoding="utf-8").read().splitlines()
+        open(os.path.join(out, "items.jsonl"), "w", encoding="utf-8").write("\n".join(lines[: len(lines) // 2]) + "\n{torn")
+        bench("run", "--url", url, "--quick", "--out", out, "--suites", "chat,json,tools,persian,rag,evals,longctx")
+        again = [(i["suite"], i["id"]) for i in items_tolerant(out)]
+        want = {(i["suite"], i["id"]) for i in its if i["suite"] in ("chat", "json", "tools", "persian", "rag", "evals", "longctx")}
+        assert len(again) == len(set(again)), "duplicate ids after resume"
+        assert want <= set(again), "missing ids after resume: %s" % list(want - set(again))[:5]
+        print("resume ok")
+
+        r = bench("compare", out, out)
+        assert "Codex-ready" in r.stdout
+        print("compare ok")
+    finally:
+        srv.shutdown()
+        shutil.rmtree(out, ignore_errors=True)
+        if os.path.exists("compare.md"):
+            os.remove("compare.md")
+    print("ALL OK")
+
+
+def items_tolerant(out):
+    res = []
+    with open(os.path.join(out, "items.jsonl"), encoding="utf-8") as f:
+        for l in f:
+            try:
+                res.append(json.loads(l))
+            except ValueError:
+                pass
+    return res
+
+
+if __name__ == "__main__":
+    main()

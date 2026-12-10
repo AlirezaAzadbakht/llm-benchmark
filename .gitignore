@@ -1,0 +1,4 @@
+.cache/
+results/
+compare.md
+__pycache__/

@@ -1,0 +1,169 @@
+"""Stdlib OpenAI-compatible client: chat (plain + streamed with timings) and the Responses API."""
+import json, re, socket, time, urllib.error, urllib.request
+
+# Endpoints live on the box or LAN: ignore HTTP(S)_PROXY so requests don't detour through a proxy.
+_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_THINK = re.compile(r"<think>.*?(</think>|$)", re.S)
+
+
+class APIError(Exception):
+    def __init__(self, status, body):
+        super().__init__("HTTP %s: %s" % (status, body[:500]))
+        self.status, self.body = status, body
+
+
+def strip_think(text):
+    """Drop reasoning a model put in the content (<think>…</think>, or a bare leading …</think>)."""
+    if not text:
+        return ""
+    text = _THINK.sub("", text)
+    if "</think>" in text:
+        text = text.split("</think>")[-1]
+    return text.strip()
+
+
+def sse(resp):
+    """Yield parsed JSON objects from a server-sent-events response."""
+    for raw in resp:
+        line = raw.decode("utf-8", "replace").strip()
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            return
+        try:
+            yield json.loads(data)
+        except ValueError:
+            continue
+
+
+class Client:
+    def __init__(self, url, model=None, api_key=None, extra_body=None, timeout=900, sem=None):
+        self.url = url.rstrip("/")
+        self.root = re.sub(r"/v1$", "", self.url)
+        self.model, self.api_key, self.timeout, self.sem = model, api_key, timeout, sem
+        self.extra = extra_body or {}
+
+    def _open(self, url, body=None, timeout=None):
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(url, data=data, headers=headers)
+        try:
+            return _opener.open(req, timeout=timeout or self.timeout)
+        except urllib.error.HTTPError as e:
+            raise APIError(e.code, e.read().decode("utf-8", "replace"))
+
+    def _call(self, fn, retries=3):
+        """Run fn under the shared request cap; retry transport errors, 429 and 5xx (4xx are answers)."""
+        for i in range(retries + 1):
+            if self.sem:
+                self.sem.acquire()
+            try:
+                return fn()
+            except APIError as e:
+                if e.status != 429 and e.status < 500 or i == retries:
+                    raise
+            except (urllib.error.URLError, socket.timeout, ConnectionError, OSError):
+                if i == retries:
+                    raise
+            finally:
+                if self.sem:
+                    self.sem.release()
+            time.sleep(2 * (i + 1))
+
+    def get(self, path, root=False):
+        def fn():
+            with self._open((self.root if root else self.url) + path, timeout=30) as r:
+                return json.loads(r.read())
+        return self._call(fn, retries=0)
+
+    def post(self, path, body):
+        def fn():
+            with self._open(self.url + path, body) as r:
+                return json.loads(r.read())
+        return self._call(fn)
+
+    def _body(self, messages, kw):
+        body = {"model": self.model, "messages": messages, "temperature": 0}
+        body.update(self.extra)
+        body.update(kw)
+        return body
+
+    def chat(self, messages, **kw):
+        """Non-streamed chat. Returns {text, reasoning, tool_calls, finish, usage, raw_text}."""
+        r = self.post("/chat/completions", self._body(messages, kw))
+        ch = (r.get("choices") or [{}])[0]
+        msg = ch.get("message") or {}
+        raw = msg.get("content") or ""
+        if isinstance(raw, list):  # some servers return content parts
+            raw = "".join(p.get("text", "") for p in raw if isinstance(p, dict))
+        return {"text": strip_think(raw), "raw_text": raw,
+                "reasoning": msg.get("reasoning_content") or msg.get("reasoning") or "",
+                "tool_calls": msg.get("tool_calls") or [], "finish": ch.get("finish_reason"),
+                "usage": r.get("usage") or {}}
+
+    def stream_chat(self, messages, **kw):
+        """Streamed chat with timings. ttft = first token of any kind (reasoning or content)."""
+        body = self._body(messages, kw)
+        body["stream"] = True
+        body.setdefault("stream_options", {"include_usage": True})
+
+        def fn():
+            t0 = time.perf_counter()
+            first = None
+            chunks, text, usage = 0, [], {}
+            with self._open(self.url + "/chat/completions", body) as resp:
+                for ev in sse(resp):
+                    if ev.get("usage"):
+                        usage = ev["usage"]
+                    for ch in ev.get("choices") or []:
+                        d = ch.get("delta") or {}
+                        piece = (d.get("content") or "") + (d.get("reasoning_content") or d.get("reasoning") or "")
+                        if piece or d.get("tool_calls"):
+                            chunks += 1
+                            if first is None:
+                                first = time.perf_counter()
+                            text.append(d.get("content") or "")
+            t1 = time.perf_counter()
+            ctoks = usage.get("completion_tokens") or chunks
+            first = first or t1
+            return {"ttft": first - t0, "total": t1 - t0, "completion_tokens": ctoks,
+                    "prompt_tokens": usage.get("prompt_tokens"), "counted": "usage" if usage else "chunks",
+                    "decode_tps": (ctoks - 1) / (t1 - first) if ctoks > 1 and t1 > first else None,
+                    "text": strip_think("".join(text))}
+        return self._call(fn, retries=0)
+
+    def responses(self, body, stream=False):
+        """POST /v1/responses. Streamed: returns {response, events} built from the SSE events."""
+        body = dict(body, model=self.model)
+        if not stream:
+            return self.post("/responses", body)
+        body["stream"] = True
+
+        def fn():
+            events, items, final = [], [], None
+            with self._open(self.url + "/responses", body) as resp:
+                for ev in sse(resp):
+                    events.append(ev.get("type"))
+                    if ev.get("type") == "response.output_item.done":
+                        items.append(ev.get("item"))
+                    if ev.get("type") in ("response.completed", "response.incomplete", "response.failed"):
+                        final = ev.get("response")
+            final = final or {}
+            if not final.get("output"):
+                final["output"] = [i for i in items if i]
+            return {"response": final, "events": events}
+        return self._call(fn)
+
+
+def output_text(resp):
+    """Concatenated assistant text of a Responses API response object."""
+    out = []
+    for it in resp.get("output") or []:
+        if it.get("type") == "message":
+            for c in it.get("content") or []:
+                if c.get("type") in ("output_text", "text"):
+                    out.append(c.get("text") or "")
+    return strip_think("".join(out))
