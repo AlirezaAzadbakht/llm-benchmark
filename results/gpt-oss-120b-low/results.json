@@ -1,0 +1,163 @@
+{
+ "meta": {
+  "url": "http://192.168.5.240:8765/v1",
+  "model": "gpt-oss:120b",
+  "label": "gpt-oss-120b-low",
+  "quick": false,
+  "info": {
+   "server": "vllm",
+   "max_ctx": 131072,
+   "models": [
+    "gpt-oss:120b"
+   ],
+   "cpt": {
+    "en": 4.309574468085106,
+    "fa": 2.618181818181818
+   },
+   "tokens_per_record": {
+    "en": 20.88888888888889,
+    "fa": 28.0
+   }
+  },
+  "args": {
+   "cmd": "run",
+   "url": "http://192.168.5.240:8765/v1",
+   "model": "auto",
+   "label": "gpt-oss-120b-low",
+   "out": null,
+   "suites": "all",
+   "quick": false,
+   "workers": 32,
+   "agent_workers": 8,
+   "max_context": null,
+   "max_tokens": 4096,
+   "extra_body": "{\"reasoning_effort\":\"low\"}",
+   "sla_ttft": 2.0,
+   "sla_tps": 10.0,
+   "max_users": 256
+  },
+  "updated": "2026-12-10 17:46:22"
+ },
+ "scorecard": [
+  {
+   "key": "perf.ttft",
+   "label": "Avg time to first token (1 user, ~1k prompt)",
+   "value": "0.411 s",
+   "num": 0.41147646149620415
+  },
+  {
+   "key": "perf.tps",
+   "label": "Decode speed (1 user)",
+   "value": "35.7 tok/s",
+   "num": 35.70136968321156
+  },
+  {
+   "key": "perf.prefill",
+   "label": "Prefill speed (32642-token prompt)",
+   "value": "3627 tok/s, TTFT 9.00 s",
+   "num": 3626.979658362918
+  },
+  {
+   "key": "perf.users",
+   "label": "Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each)",
+   "value": "4",
+   "num": 4
+  },
+  {
+   "key": "perf.peak",
+   "label": "Peak throughput",
+   "value": "188 tok/s @ 16 users",
+   "num": 187.72841333591163
+  },
+  {
+   "key": "chat.shapes",
+   "label": "Mixed-role histories accepted by server",
+   "value": "12/12",
+   "num": 1.0
+  },
+  {
+   "key": "chat.correct",
+   "label": "...and answered correctly",
+   "value": "11/12",
+   "num": 0.9166666666666666
+  },
+  {
+   "key": "chat.behavior",
+   "label": "Multi-turn behavior (recall, persona, instructions)",
+   "value": "0/0",
+   "num": 0.0
+  },
+  {
+   "key": "json.json_schema",
+   "label": "JSON schema mode (response_format)",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_object",
+   "label": "JSON object mode",
+   "value": "2/2 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.prompt_only",
+   "label": "JSON by prompt only",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "tools.score",
+   "label": "Function calling",
+   "value": "15/16",
+   "num": 0.9375
+  },
+  {
+   "key": "persian.clean",
+   "label": "Persian answers with no script/language issues",
+   "value": "12/13",
+   "num": 0.9230769230769231
+  },
+  {
+   "key": "persian.tokens",
+   "label": "Persian token cost vs English (same content)",
+   "value": "1.34x",
+   "num": 1.3404255319148937
+  },
+  {
+   "key": "rag.acc",
+   "label": "RAG answer accuracy (EN+FA)",
+   "value": "100.0% (±3.3, n=55)",
+   "num": 1.0
+  },
+  {
+   "key": "rag.halluc",
+   "label": "RAG hallucination when answer is absent",
+   "value": "0.0% (±12.1, n=12)",
+   "num": 0.0
+  },
+  {
+   "key": "rag.cite",
+   "label": "RAG correct citation (of right answers)",
+   "value": "100.0% (±3.3, n=55)",
+   "num": 1.0
+  },
+  {
+   "key": "longctx.eff",
+   "label": "Effective context (needle recall ≥ 90%)",
+   "value": "32k of 128k",
+   "num": 32768
+  },
+  {
+   "key": "evals.mmlu_pro",
+   "label": "MMLU-Pro (knowledge + reasoning)",
+   "value": "75.5% (±6.6, n=159)",
+   "num": 0.7547169811320755
+  },
+  {
+   "key": "agent.codex_ready",
+   "label": "Codex-ready (Responses API)",
+   "value": "yes",
+   "num": 1
+  }
+ ]
+}

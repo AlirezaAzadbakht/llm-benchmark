@@ -25,8 +25,9 @@
    "model": "auto",
    "label": "gpt-oss-120b",
    "out": null,
-   "suites": "all",
+   "suites": "longctx,chat",
    "quick": false,
+   "redo": true,
    "workers": 32,
    "agent_workers": 8,
    "max_context": null,
@@ -36,7 +37,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-10 16:36:34"
+  "updated": "2026-12-10 17:57:18"
  },
  "scorecard": [
   {
@@ -84,8 +85,8 @@
   {
    "key": "chat.behavior",
    "label": "Multi-turn behavior (recall, persona, instructions)",
-   "value": "3/4",
-   "num": 0.75
+   "value": "4/4",
+   "num": 1.0
   },
   {
    "key": "json.json_schema",
@@ -144,8 +145,8 @@
   {
    "key": "longctx.eff",
    "label": "Effective context (needle recall ≥ 90%)",
-   "value": "16k of 128k (32k: 80% recall)",
-   "num": 16384
+   "value": "32k of 128k (64k: 40% recall; 5 replies hit max_tokens)",
+   "num": 32768
   },
   {
    "key": "evals.mmlu_pro",

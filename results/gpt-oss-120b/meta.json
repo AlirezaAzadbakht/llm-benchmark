@@ -24,8 +24,9 @@
   "model": "auto",
   "label": "gpt-oss-120b",
   "out": null,
-  "suites": "all",
+  "suites": "longctx,chat",
   "quick": false,
+  "redo": true,
   "workers": 32,
   "agent_workers": 8,
   "max_context": null,
@@ -35,5 +36,5 @@
   "sla_tps": 10.0,
   "max_users": 256
  },
- "updated": "2026-12-10 16:36:34"
+ "updated": "2026-12-10 17:57:18"
 }

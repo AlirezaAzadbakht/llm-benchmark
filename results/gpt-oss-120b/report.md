@@ -1,7 +1,7 @@
 # LLM benchmark: gpt-oss-120b
 
 - model: `gpt-oss:120b`  server: vllm  url: http://192.168.5.240:8765/v1
-- max context: 131072  chars/token: {'en': 4.31, 'fa': 2.62}  quick: False  updated: 2026-12-10 16:36:34
+- max context: 131072  chars/token: {'en': 4.31, 'fa': 2.62}  quick: False  updated: 2026-12-10 17:57:18
 
 ## Scorecard
 
@@ -14,7 +14,7 @@
 | Peak throughput | 183 tok/s @ 16 users |
 | Mixed-role histories accepted by server | 13/13 |
 | ...and answered correctly | 12/13 |
-| Multi-turn behavior (recall, persona, instructions) | 3/4 |
+| Multi-turn behavior (recall, persona, instructions) | 4/4 |
 | JSON schema mode (response_format) | 3/3 valid |
 | JSON object mode | 2/2 valid |
 | JSON by prompt only | 3/3 valid |
@@ -24,7 +24,7 @@
 | RAG answer accuracy (EN+FA) | 100.0% (±3.2, n=56) |
 | RAG hallucination when answer is absent | 0.0% (±12.1, n=12) |
 | RAG correct citation (of right answers) | 100.0% (±3.2, n=56) |
-| Effective context (needle recall ≥ 90%) | 16k of 128k (32k: 80% recall) |
+| Effective context (needle recall ≥ 90%) | 32k of 128k (64k: 40% recall; 5 replies hit max_tokens) |
 | MMLU-Pro (knowledge + reasoning) | 77.6% (±4.0, n=420) |
 | GSM8K (grade-school math) | 95.6% (±2.6, n=250) |
 | Global-MMLU English | 89.3% (±3.5, n=300) |
@@ -61,7 +61,7 @@ Concurrency sweep (SLA: p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each):
 |---|---|---|---|
 | behavior:latest_instruction_wins | accepted | ok | red |
 | behavior:persona_kept | accepted | ok | Rome, matey. Arr! |
-| behavior:recall_turn1_of_20 | accepted | wrong | Your locker code is **ZX‑4417**. |
+| behavior:recall_turn1_of_20 | accepted | ok | Your locker code is **ZX‑4417**. |
 | behavior:system_over_user | accepted | ok | I’m sorry, but I can’t comply with that. |
 | shape:assistant_first | accepted | ok | MANGO |
 | shape:baseline | accepted | ok | MANGO |
@@ -594,11 +594,13 @@ Needle grid (EN, one record among near-identical distractors; cell = found?):
 | 4k | ✔ | ✔ | ✔ | ✔ | ✔ | 0/3 | 100% |
 | 8k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
 | 16k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
-| 32k | ✔ | ✔ | ✘ | ✔ | ✔ | 0/3 | 80% |
-| 64k | ✔ | ✘ | ✘ | ✘ | ✔ | 0/3 | 40% |
-| 128k | ✘ | ✘ | ✘ | ✘ | ✔ | 1/3 | 20% |
+| 32k | ✔ | ✔ | ✔ | ✔ | ✔ | 0/3 | 100% |
+| 64k | ✔ | ✘ (cut) | ✘ (cut) | ✘ | ✔ | 2/3 | 40% |
+| 128k | ✔ | ✘ (cut) | ✘ | ✘ | ✔ | 2/3 | 40% |
 
 Persian needle: 4k ✔, 16k ✔, 32k ✔
+
+**5 replies hit max_tokens** (marked "cut") before answering: the model spent the budget reasoning. Raise `--max-tokens` or lower the reasoning effort.
 
 ## evals
 
