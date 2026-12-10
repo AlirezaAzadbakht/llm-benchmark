@@ -29,7 +29,7 @@ SUITES = {
 class Store:
     """Append-only items.jsonl: one line per finished case. Resume = skip ids already present."""
 
-    def __init__(self, path):
+    def __init__(self, path, drop=()):
         self.path, self.lock, self.items = path, threading.Lock(), {}
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
@@ -40,7 +40,12 @@ class Store:
                     self.items[(it["suite"], it["id"])] = it
                 except (ValueError, KeyError):
                     pass  # torn last line from a kill
-            if text and not text.endswith("\n"):
+            if any(s in drop for s, _ in self.items):  # --redo: forget these suites' cases
+                self.items = {k: v for k, v in self.items.items() if k[0] not in drop}
+                with open(path + ".tmp", "w", encoding="utf-8") as f:
+                    f.writelines(json.dumps(v, ensure_ascii=False) + "\n" for v in self.items.values())
+                os.replace(path + ".tmp", path)
+            elif text and not text.endswith("\n"):
                 with open(path, "a", encoding="utf-8") as f:
                     f.write("\n")  # so the next append doesn't glue onto the torn line
 
@@ -148,11 +153,11 @@ def cmd_run(a):
     print("model=%s server=%s max_ctx=%s chars/token=%s -> %s" % (c.model, info["server"], info["max_ctx"],
           {k: round(v, 2) for k, v in info["cpt"].items()}, out), file=sys.stderr)
 
-    ctx = Ctx(a, c, pc, Store(os.path.join(out, "items.jsonl")), out, info)
     names = list(SUITES) if a.suites == "all" else [s.strip() for s in a.suites.split(",")]
     bad = [n for n in names if n not in SUITES]
     if bad:
         sys.exit("unknown suites %s; choose from %s" % (bad, ",".join(SUITES)))
+    ctx = Ctx(a, c, pc, Store(os.path.join(out, "items.jsonl"), drop=names if a.redo else ()), out, info)
 
     def safe(name):
         try:
@@ -189,6 +194,7 @@ def main():
     r.add_argument("--out", help="output dir (overrides --label)")
     r.add_argument("--suites", default="all", help="comma list of: " + ",".join(SUITES))
     r.add_argument("--quick", action="store_true", help="small samples (~10 min smoke run)")
+    r.add_argument("--redo", action="store_true", help="re-run the chosen --suites from scratch (forgets their saved cases)")
     r.add_argument("--workers", type=int, default=32, help="max requests in flight across all suites")
     r.add_argument("--agent-workers", type=int, default=8, help="agent tasks run at once")
     r.add_argument("--max-context", type=int, help="override detected context length")

@@ -50,9 +50,12 @@ def haystack(rng, lang, n_chars, avoid=()):
 _DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
 
+_HYPHENS = str.maketrans(dict.fromkeys("\u2010\u2011\u2012\u2212\ufe63\uff0d", "-"))
+
+
 def normalize(s):
-    """Lowercase, ASCII digits, Persian yeh/kaf, ZWNJ->space, collapsed whitespace."""
-    s = (s or "").translate(_DIGITS).replace("ي", "ی").replace("ك", "ک").replace("‌", " ").replace("٬", ",")
+    """Lowercase, ASCII digits and hyphens, Persian yeh/kaf, ZWNJ->space, collapsed whitespace."""
+    s = (s or "").translate(_DIGITS).translate(_HYPHENS).replace("ي", "ی").replace("ك", "ک").replace("‌", " ").replace("٬", ",")
     return re.sub(r"\s+", " ", s).strip().lower()
 
 

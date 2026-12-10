@@ -12,6 +12,8 @@ from llmbench.client import strip_think  # noqa: E402
 
 def unit():
     assert synth.normalize("۱۲۳ ي ك") == "123 ی ک"
+    assert synth.has("code **ZX\u20114417**", "ZX-4417"), "gpt-oss writes codes with a non-breaking hyphen"
+    assert synth.numbers("2020\u20132021") == [2020, 2021], "an en dash is punctuation, not a minus sign"
     p, lo, hi = synth.wilson(50, 100)
     assert p == 0.5 and 0.39 < lo < 0.41 and 0.59 < hi < 0.61
     assert synth.degenerate("the same thing " * 40) and not synth.degenerate("A normal sentence that ends.")
@@ -223,6 +225,18 @@ def main():
         assert len(again) == len(set(again)), "duplicate ids after resume"
         assert want <= set(again), "missing ids after resume: %s" % list(want - set(again))[:5]
         print("resume ok")
+
+        # --redo: the chosen suite runs again from scratch, the others are kept untouched
+        before = {(i["suite"], i["id"]): dict(i, stale=True) for i in items_tolerant(out)}
+        with open(os.path.join(out, "items.jsonl"), "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(i, ensure_ascii=False) + "\n" for i in before.values())
+        bench("run", "--url", url, "--quick", "--out", out, "--suites", "longctx", "--redo")
+        after = items_tolerant(out)
+        keys = [(i["suite"], i["id"]) for i in after]
+        assert len(keys) == len(set(keys)) and set(keys) == set(before), "redo changed the set of cases"
+        assert all(i == before[(i["suite"], i["id"])] for i in after if i["suite"] != "longctx"), "redo touched other suites"
+        assert not any(i.get("stale") for i in after if i["suite"] == "longctx"), "longctx was not re-run"
+        print("redo ok")
 
         r = bench("compare", out, out)
         assert "Codex-ready" in r.stdout

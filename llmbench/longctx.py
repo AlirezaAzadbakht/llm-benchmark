@@ -26,7 +26,7 @@ def build(cpt, lang, n_tokens, depths, seed):
 
 
 def run(ctx):
-    mx, gen = ctx.info.get("max_ctx"), min(ctx.max_tokens, 2048)
+    mx, gen = ctx.info.get("max_ctx"), ctx.max_tokens  # reasoning models think before answering: same budget as other suites
     lengths = [L for L in LENGTHS if not mx or L <= mx]
     if mx and (not lengths or mx > lengths[-1] * 1.2) and mx <= LENGTHS[-1] * 2:
         lengths.append(mx)  # also test right at the server's limit
@@ -56,7 +56,7 @@ def run(ctx):
         found = sum(1 for n in needles if synth.has(r["text"], n["code"]))
         pt = r["usage"].get("prompt_tokens")
         return dict(base, score=found / len(needles), prompt_tokens=pt, truncated=bool(pt and pt < 0.8 * target),
-                    reply=r["text"][:200])
+                    cut=r["finish"] == "length", reply=r["text"][:300])
     ctx.map("longctx", cases, one, workers=min(8, ctx.args.workers))
 
 
@@ -75,8 +75,10 @@ def summarize(items, meta):
     mx = meta.get("info", {}).get("max_ctx")
     miss = next((L for L in lengths if recall[L] < 0.9), None)
     val = "%dk of %s" % (eff // 1024, "%dk" % (mx // 1024) if mx else "?")
-    if miss:
-        val += " (%dk: %.0f%% recall)" % (miss // 1024, 100 * recall[miss])
+    cut = sum(1 for i in items if i.get("cut"))
+    if miss or cut:
+        val += " (%s)" % "; ".join(([("%dk: %.0f%% recall" % (miss // 1024, 100 * recall[miss]))] if miss else []) +
+                                  (["%d replies hit max_tokens" % cut] if cut else []))
     rows = [("longctx.eff", "Effective context (needle recall ≥ 90%)", val, eff)]
     md = ["Needle grid (EN, one record among near-identical distractors; cell = found?):", "",
           "| length | " + " | ".join("%d%%" % (d * 100) for d in depths) + " | 3 needles | recall |",
@@ -86,7 +88,8 @@ def summarize(items, meta):
         cells = []
         for d in depths:
             i = by.get("en-%d-d%d" % (L, d * 100))
-            cells.append("—" if not i else "rejected" if i.get("rejected") else ("✔" if i["score"] == 1 else "✘") + (" (trunc)" if i.get("truncated") else ""))
+            cells.append("—" if not i else "rejected" if i.get("rejected") else ("✔" if i["score"] == 1 else "✘") +
+                         (" (trunc)" if i.get("truncated") else "") + (" (cut)" if i.get("cut") else ""))
         m = by.get("en-%d-multi" % L)
         cells.append("%d/3" % round(m["score"] * 3) if m and not m.get("rejected") else "—")
         md.append("| %dk | %s | %.0f%% |" % (L // 1024, " | ".join(cells), 100 * recall[L]))
@@ -96,6 +99,9 @@ def summarize(items, meta):
     if any(i.get("truncated") for i in items):
         md.append("\n**Warning:** the server counted far fewer prompt tokens than sent: it is silently truncating "
                   "(Ollama: raise `num_ctx` / `OLLAMA_CONTEXT_LENGTH`).")
+    if cut:
+        md.append("\n**%d replies hit max_tokens** (marked \"cut\") before answering: the model spent the budget reasoning. "
+                  "Raise `--max-tokens` or lower the reasoning effort." % cut)
     rej = [i for i in items if i.get("rejected")]
     if rej:
         md.append("\nRejected at %s: `%s`" % (sorted(set(i["len"] for i in rej)), rej[0]["error"][:200]))
