@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
+os.environ["FAKE_API_KEY"] = "sk-must-not-leak"  # before llmbench.agent builds the agent's env
 from llmbench import agent, evals, rag, synth, tools  # noqa: E402
 from llmbench.client import strip_think  # noqa: E402
 
@@ -20,9 +21,12 @@ def unit():
     assert evals.mcq_letter("so... Answer: **C**", 4) == "C" and evals.math_answer("total\nAnswer: 1,234") == 1234
     ok, _, _ = tools.grade([{"function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], "", [("get_weather", {"city": "lisbon"})])
     assert ok
-    docs, q, ans, cite = rag.make_case("single5", "fa", 0)
-    assert any(ans in d for _, d in docs) and rag.grade("پاسخ %s ماه است [doc-%d]" % (ans, cite), ans, cite) == {"ok": True, "cited": True}
-    assert rag.grade("NOT FOUND", None, None)["ok"]
+    docs, q, ans, cites = rag.make_case("single5", "fa", 0)
+    assert any(ans in d for _, d in docs) and rag.grade("پاسخ %s ماه است [doc-%d]" % (ans, cites[0]), ans, cites) == {"ok": True, "cited": True}
+    assert not rag.grade("%s [doc-%d0]" % (ans, cites[0]), ans, cites)["cited"]  # doc-1 must not match doc-10
+    docs, q, ans, cites = rag.make_case("multihop", "en", 0)
+    assert len(cites) >= 2, "multi-hop answers may cite either hop"
+    assert rag.grade("NOT FOUND", None, [])["ok"]
     d = tempfile.mkdtemp()
     open(os.path.join(d, "a.py"), "w").write("def f():\n    return 1\n\nx = 2\n")
     ok, msg = agent.apply_patch("*** Begin Patch\n*** Update File: a.py\n@@ def f():\n-    return 1\n+    return 42\n"
@@ -30,6 +34,8 @@ def unit():
     assert ok, msg
     assert "return 42" in open(os.path.join(d, "a.py")).read() and open(os.path.join(d, "b.txt")).read() == "hello\n"
     assert agent.patch_of(["bash", "-lc", "apply_patch <<'EOF'\n*** Begin Patch\n*** End Patch\nEOF"])[0].startswith("*** Begin")
+    st = {"tool_calls": 0, "malformed": 0, "cmd_errors": 0}
+    assert "sk-must-not-leak" not in agent.exec_tool("shell", {"command": ["printenv"]}, d, st), "API keys leak into agent commands"
     print("unit asserts ok")
 
 

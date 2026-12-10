@@ -115,14 +115,14 @@ def _json_cases():
     schema_fmt = {"type": "json_schema", "json_schema": {"name": "person", "schema": PERSON, "strict": True}}
     return [
         ("json_schema:person", ask + BIO, PERSON, schema_fmt, {"age": 34, "level": "senior"}),
-        ("json_schema:person_fa", ask + "Keep values in Persian. " + BIO_FA, PERSON, schema_fmt, {"age": 29, "level": "mid"}),
+        ("json_schema:person_fa", ask + "Write name and skills in Persian. " + BIO_FA, PERSON, schema_fmt, {"age": 29, "level": "mid"}),
         ("json_schema:order", "Extract this order as JSON (order_id, items[sku,qty,price], total, paid). " + ORDER_TXT, ORDER,
          {"type": "json_schema", "json_schema": {"name": "order", "schema": ORDER, "strict": True}}, {"total": 17, "paid": False}),
         ("json_object:person", ask + "Output only JSON. " + BIO, PERSON, {"type": "json_object"}, {"age": 34}),
         ("json_object:order", "Output only JSON with order_id, items[sku,qty,price], total, paid. " + ORDER_TXT, ORDER,
          {"type": "json_object"}, {"total": 17}),
         ("prompt_only:person", ask + "Output only the JSON object, nothing else. " + BIO, PERSON, None, {"age": 34}),
-        ("prompt_only:person_fa", ask + "Values in Persian. Output only the JSON object. " + BIO_FA, PERSON, None, {"age": 29}),
+        ("prompt_only:person_fa", ask + "Write name and skills in Persian. Output only the JSON object. " + BIO_FA, PERSON, None, {"age": 29}),
         ("prompt_only:order", "Return only a JSON object with order_id, items[sku,qty,price], total, paid. " + ORDER_TXT, ORDER, None, {"total": 17}),
     ]
 

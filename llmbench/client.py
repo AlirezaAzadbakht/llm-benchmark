@@ -12,6 +12,10 @@ class APIError(Exception):
         self.status, self.body = status, body
 
 
+class AccountError(Exception):
+    """Billing / auth / permission failure (401, 402, 403): says nothing about the model, so never scored."""
+
+
 def strip_think(text):
     """Drop reasoning a model put in the content (<think>…</think>, or a bare leading …</think>)."""
     if not text:
@@ -63,6 +67,8 @@ class Client:
             try:
                 return fn()
             except APIError as e:
+                if e.status in (401, 402, 403):
+                    raise AccountError(str(e))
                 if e.status != 429 and e.status < 500 or i == retries:
                     raise
             except (urllib.error.URLError, socket.timeout, ConnectionError, OSError):
@@ -129,9 +135,13 @@ class Client:
             t1 = time.perf_counter()
             ctoks = usage.get("completion_tokens") or chunks
             first = first or t1
+            tps = (ctoks - 1) / (t1 - first) if ctoks > 1 and t1 > first else None
+            # Faster than any real decoder: the server (often a gateway) buffered the reply and sent it in one burst.
+            # Then the honest per-user rate is tokens over the whole request time.
+            burst = tps is not None and tps > 5000
             return {"ttft": first - t0, "total": t1 - t0, "completion_tokens": ctoks,
                     "prompt_tokens": usage.get("prompt_tokens"), "counted": "usage" if usage else "chunks",
-                    "decode_tps": (ctoks - 1) / (t1 - first) if ctoks > 1 and t1 > first else None,
+                    "decode_tps": ctoks / (t1 - t0) if burst else tps, "burst": burst,
                     "text": strip_think("".join(text))}
         return self._call(fn, retries=0)
 

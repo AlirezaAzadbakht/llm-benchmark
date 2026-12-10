@@ -47,6 +47,41 @@ Results land in `results/<label>/`:
 
 **Interrupted?** Run the same command again. Finished cases are skipped. Delete the results directory to start over.
 
+## Keeping results on GitHub
+
+```bash
+make push
+```
+
+This commits everything under `results/` and pushes it to `main`. Each run has its own folder, so several boxes can push without conflicts. The repo is public: the results include the endpoint URL from `meta.json`. API keys are never saved, and `make push` refuses to push if the key it was given (`API_KEY=` or `OPENAI_API_KEY`) appears in `results/`.
+
+**Pushing from a box with no GitHub login** uses a *deploy key*: an SSH key that can push to this one repo only.
+
+1. On the box, create a key:
+
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f ~/.ssh/llmbench_key -C llmbench && cat ~/.ssh/llmbench_key.pub
+   ```
+
+2. On GitHub, open the repo's **Settings → Deploy keys → Add deploy key**, paste the printed line, and tick **Allow write access**.
+3. Push with it:
+
+   ```bash
+   make push KEY=~/.ssh/llmbench_key
+   ```
+
+Anyone holding the key file can push to the repo, so keep it on the box only. Delete it under **Deploy keys** to revoke it. GitHub requires a separate deploy key for each box.
+
+If the box blocks port 22, add this to `~/.ssh/config` so SSH goes over port 443:
+
+```
+Host github.com
+  Hostname ssh.github.com
+  Port 443
+```
+
+If the box can't reach GitHub at all, copy the run back with `scp -r box:llm-benchmark/results/<label> results/`, then run `make push` on a machine that can.
+
 ## What it measures
 
 | suite | question it answers |

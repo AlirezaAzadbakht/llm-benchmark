@@ -7,14 +7,16 @@ it falls back to chat completions so the model is still measured.
 """
 import glob, json, os, platform, re, shutil, signal, subprocess, tarfile, time
 
-from .client import APIError, output_text
+from .client import AccountError, APIError, output_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYENV = os.path.join(ROOT, ".cache", "pyenv")
 PY = os.path.join(PYENV, "python", "bin", "python3")
 TASKS = os.path.join(ROOT, "agent", "tasks.py")
 MAX_TURNS = 30
-PYENV_ENV = dict(os.environ, PYTHONNOUSERSITE="1")  # the box's ~/.local packages must not leak into the bundle
+# Model-written commands run with this env: no API keys/tokens/passwords, and no ~/.local packages leaking into the bundle.
+PYENV_ENV = dict({k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASSW|CREDENTIAL", k, re.I)},
+                 PYTHONNOUSERSITE="1")
 
 SHELL = {"type": "function", "name": "shell", "description": "Runs a shell command and returns its output.", "strict": False,
          "parameters": {"type": "object", "properties": {
@@ -369,6 +371,8 @@ def probes(c, mt):
                              ("replay_store_false", replay_store_false, True), ("parallel_tool_calls", parallel_calls, False)):
         try:
             ok, note = fn()
+        except AccountError:
+            raise
         except APIError as e:
             ok, note = False, str(e)[:300]
         except Exception as e:

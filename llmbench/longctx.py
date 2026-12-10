@@ -73,7 +73,11 @@ def summarize(items, meta):
             break
         eff = L
     mx = meta.get("info", {}).get("max_ctx")
-    rows = [("longctx.eff", "Effective context (needle recall ≥ 90%)", "%dk of %s" % (eff // 1024, "%dk" % (mx // 1024) if mx else "?"), eff)]
+    miss = next((L for L in lengths if recall[L] < 0.9), None)
+    val = "%dk of %s" % (eff // 1024, "%dk" % (mx // 1024) if mx else "?")
+    if miss:
+        val += " (%dk: %.0f%% recall)" % (miss // 1024, 100 * recall[miss])
+    rows = [("longctx.eff", "Effective context (needle recall ≥ 90%)", val, eff)]
     md = ["Needle grid (EN, one record among near-identical distractors; cell = found?):", "",
           "| length | " + " | ".join("%d%%" % (d * 100) for d in depths) + " | 3 needles | recall |",
           "|---|" + "---|" * (len(depths) + 2)]

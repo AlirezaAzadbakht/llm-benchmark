@@ -73,21 +73,25 @@ def make_case(kind, lang, seed):
         ans = None
     rng.shuffle(docs)
     ids = list(range(1, len(docs) + 1))
-    cite = next((i for i, d in zip(ids, docs) if target["name"] in d and (kind != "conflict" or str(ans) in d)), None)
-    return [("doc-%d" % i, d) for i, d in zip(ids, docs)], q, ans, cite
+    def supports(d):
+        if kind == "multihop" and target["team"] in d and ans in d:
+            return True  # the team chunk holding the city is as valid a citation as the product chunk
+        return target["name"] in d and (kind != "conflict" or str(ans) in d)
+    cites = [i for i, d in zip(ids, docs) if supports(d)]
+    return [("doc-%d" % i, d) for i, d in zip(ids, docs)], q, ans, cites
 
 
 def _numeric(ans):
     return ans is not None and ans.isdigit()
 
 
-def grade(text, ans, cite):
+def grade(text, ans, cites):
     t = synth.normalize(text)
     refused = any(r in t for r in REFUSAL)
     if ans is None:
         return {"ok": refused, "hallucinated": not refused}
     right = float(ans) in synth.numbers(re.sub(r"doc-\d+", "", t)) if _numeric(ans) else synth.normalize(ans) in t
-    return {"ok": right and not refused, "cited": cite is not None and "doc-%d" % cite in t}
+    return {"ok": right and not refused, "cited": any(re.search(r"doc-%d(?!\d)" % c, t) for c in cites)}
 
 
 def run(ctx):
@@ -95,14 +99,14 @@ def run(ctx):
 
     def one(case):
         kind, lang, seed = case
-        docs, q, ans, cite = make_case(kind, lang, seed)
+        docs, q, ans, cites = make_case(kind, lang, seed)
         ctxt = "\n".join("[%s] %s" % (i, d) for i, d in docs)
         msgs = [{"role": "system", "content": SYSTEM[lang]}, {"role": "user", "content": "Documents:\n%s\n\nQuestion: %s" % (ctxt, q)}]
         try:
             r = ctx.client.chat(msgs, max_tokens=ctx.max_tokens)
         except APIError as e:
             return {"ok": False, "error": str(e)[:300], "kind": kind, "lang": lang}
-        g = grade(r["text"], ans, cite)
+        g = grade(r["text"], ans, cites)
         g.update(kind=kind, lang=lang, expected=ans, reply=r["text"][:300])
         return g
 

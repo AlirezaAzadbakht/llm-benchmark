@@ -46,7 +46,7 @@ def _stats(rs, wall):
             "tps_p50": _q([r["decode_tps"] for r in ok], .5),
             "agg_tps": sum(r["completion_tokens"] for r in ok) / wall if wall else None,
             "prompt_tokens": _q([r["prompt_tokens"] for r in ok], .5),
-            "counted": ok[0]["counted"] if ok else None, "sample_err": next((r["err"] for r in rs if "err" in r), None)}
+            "counted": ok[0]["counted"] if ok else None, "burst": sum(1 for r in ok if r.get("burst")), "sample_err": next((r["err"] for r in rs if "err" in r), None)}
 
 
 def run(ctx):
@@ -100,6 +100,10 @@ def summarize(items, meta):
                  ("perf.tps", "Decode speed (1 user)", _f(s["tps_p50"], "%.1f tok/s"), s["tps_p50"])]
         md.append("Single user: TTFT avg %s s, p95 %s s, decode %s tok/s (token count from %s, %d errors).\n" % (
             _f(s["ttft_avg"], "%.3f"), _f(s["ttft_p95"], "%.3f"), _f(s["tps_p50"], "%.1f"), s["counted"], s["errors"]))
+        if s.get("burst"):
+            rows[-1] = rows[-1][:2] + (_f(s["tps_p50"], "%.1f tok/s") + " (reply arrives in one burst)", s["tps_p50"])
+            md.append("**The server buffers replies and sends them in one burst** (typical of API gateways), so true decode "
+                      "speed can't be timed; tok/s here is tokens / whole request time.\n")
     pre = sorted((i for i in items if i["id"].startswith("prefill-")), key=lambda i: int(i["id"][8:]))
     if pre:
         md += ["| prompt tokens | TTFT avg | prefill tok/s | errors |", "|---|---|---|---|"]

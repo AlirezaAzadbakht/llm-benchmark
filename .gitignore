@@ -1,4 +1,4 @@
 .cache/
-results/
+results/**/.home/
 compare.md
 __pycache__/
