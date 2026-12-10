@@ -91,9 +91,11 @@ def arabic_letters(text):
 
 
 def degenerate(text):
-    """Repetition loop: a short chunk repeated 8+ times in a row, or a long text with few distinct 5-grams."""
-    if re.search(r"(.{2,40}?)\1{7,}", text or "", re.S):
-        return True
+    """Repetition loop: a wordy chunk repeated 10+ times in a row (100+ chars; table rules like |---| don't count),
+    or a long text with few distinct 5-grams."""
+    for m in re.finditer(r"(.{2,40}?)\1{9,}", text or "", re.S):
+        if len(m.group(0)) >= 100 and re.search(r"[^\W\d_]", m.group(1)):
+            return True
     w = (text or "").split()
     if len(w) >= 80:
         grams = [tuple(w[i:i + 5]) for i in range(len(w) - 4)]

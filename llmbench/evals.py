@@ -63,8 +63,9 @@ def run(ctx):
         else:
             got = mcq_letter(r["text"], len(row["options"]))
             ok = got == row["answer"]
-        return {"set": name, "ok": ok, "got": got, "want": row["answer"], "degenerate": synth.degenerate(r["text"]),
-                "cut": r["finish"] == "length", "cat": row.get("category") or row.get("subject")}
+        deg = synth.degenerate(r["text"])
+        return {"set": name, "ok": ok, "got": got, "want": row["answer"], "degenerate": deg, "cut": r["finish"] == "length",
+                "cat": row.get("category") or row.get("subject"), "reply": "" if ok and not deg else r["text"][-2000:]}
 
     cases = []
     for name in SETS:
