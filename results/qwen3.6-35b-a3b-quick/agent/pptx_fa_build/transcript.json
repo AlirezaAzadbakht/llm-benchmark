@@ -1,0 +1,54 @@
+[
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \"\\npython3 << 'EOF'\\nfrom pptx import Presentation\\nfrom pptx.util import Inches, Pt\\nfrom pptx.dml.color import RGBColor\\n\\nprs = Presentation()\\n\\n# ── Slide 1: Title ──\\nslide1 = prs.slides.add_slide(prs.slide_layouts[0])\\nslide1.shapes.title.text = \\\"گزارش پروژه آریا\\\"\\n\\n# ── Slide 2: Objectives ──\\nslide2 = prs.slides.add_slide(prs.slide_layouts[1])\\nslide2.shapes.title.text = \\\"اهداف\\\"\\ntxBox = slide2.shapes.add_textbox(Inches(1), Inches(2), Inches(5), Inches(3))\\ntf = txBox.text_frame\\ntf.word_wrap = True\\nfor item in [\\n    \\\"تحقیق و جمع‌آوری اطلاعات\\\",\\n    \\\"طراحی و پیاده‌سازی سامانه\\\",\\n    \\\"ارزیابی و بهبود عملکرد\\\"\\n]:\\n    p = tf.add_paragraph()\\n    p.text = f\\\"• {item}\\\"\\n    p.font.size = Pt(24)\\n    p.font.bold = False\\n    p.font.name = \\\"Vazirmatn\\\"\\n\\n# ── Slide 3: Timeline ──\\nslide3 = prs.slides.add_slide(prs.slide_layouts[1])\\nslide3.shapes.title.text = \\\"زمان‌بندی\\\"\\ntxBox3 = slide3.shapes.add_textbox(Inches(1), Inches(2), Inches(5), Inches(3))\\ntf3 = txBox3.text_frame\\ntf3.word_wrap = True\\nfor item in [\\n    \\\"فاز ۱: طراحی — هفته‌های ۱ تا ۳\\\",\\n    \\\"فاز ۲: توسعه — هفته‌های ۴ تا ۸\\\",\\n    \\\"فاز ۳: تست و استقرار — هفته‌های ۹ تا ۱۰\\\"\\n]:\\n    p = tf3.add_paragraph()\\n    p.text = f\\\"• {item}\\\"\\n    p.font.size = Pt(24)\\n    p.font.bold = False\\n    p.font.name = \\\"Vazirmatn\\\"\\n\\nprs.save(\\\"ارائه.pptx\\\")\\nprint(\\\"Done – ارائه.pptx created successfully.\\\")\\nEOF\\n\"}"
+   }
+  ],
+  "results": [
+   "failed to parse function arguments: command must be an array of strings"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"-c\", \"from pptx import Presentation; from pptx.util import Inches, Pt;\\nprs = Presentation();\\n\\n# Slide 1: Title\\ns1 = prs.slides.add_slide(prs.slide_layouts[0])\\ns1.shapes.title.text = 'گزارش پروژه آریا'\\n\\n# Slide 2: Objectives\\ns2 = prs.slides.add_slide(prs.slide_layouts[1])\\ns2.shapes.title.text = 'اهداف'\\ntb = s2.shapes.add_textbox(Inches(1), Inches(2), Inches(5), Inches(3))\\ntf = tb.text_frame; tf.word_wrap = True\\nfor item in ['تحقیق و جمع‌آوری اطلاعات', 'طراحی و پیاده‌سازی سامانه', 'ارزیابی و بهبود عملکرد']:\\n    p = tf.add_paragraph(); p.text = '\\\\u2022 '+item; p.font.size = Pt(24); p.font.name = 'Vazirmatn'\\n\\n# Slide 3: Timeline\\ns3 = prs.slides.add_slide(prs.slide_layouts[1])\\ns3.shapes.title.text = 'زمان‌بندی'\\ntb3 = s3.shapes.add_textbox(Inches(1), Inches(2), Inches(5), Inches(3))\\ntf3 = tb3.text_frame; tf3.word_wrap = True\\nfor item in ['فاز ۱: طراحی — هفته‌های ۱ تا ۳', 'فاز ۲: توسعه — هفته‌های ۴ تا ۸', 'فاز ۳: تست و استقرار — هفته‌های ۹ تا ۱۰']:\\n    p = tf3.add_paragraph(); p.text = '\\\\u2022 '+item; p.font.size = Pt(24); p.font.name = 'Vazirmatn'\\n\\nprs.save('ارائه.pptx')\\nprint('Done')\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Done\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.4}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \"\\nls -lh \\\"ارائه.pptx\\\"\\n\"}"
+   }
+  ],
+  "results": [
+   "failed to parse function arguments: command must be an array of strings"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"ls\", \"-lh\", \"ارائه.pptx\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"-rw-rw-r-- 1 alireza alireza 30K Dec 10 19:10 ارائه.pptx\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "ارائه‌ی سه‌اسلایدی `ارائه.pptx` ساخته شد:\n\n- **اسلاید ۱** — عنوان: «گزارش پروژه آریا»\n- **اسلاید ۲** — عنوان: «اهداف» — فهرست سه هدف پروژه (تحقیق و جمع‌آوری اطلاعات، طراحی و پیاده‌سازی سامانه، ارزیابی و بهبود عملکرد)\n- **اسلاید ۳** — عنوان: «زمان‌بندی» — فهرست سه فاز زمانی (طراحی، توسعه، تست و استقرار)\n\nفایل در مسیر فعلی قرار دارد.",
+  "calls": []
+ }
+]

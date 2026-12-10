@@ -1,0 +1,186 @@
+[
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \"\\nls -la /home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline/deck.pptx\\n\"}"
+   }
+  ],
+  "results": [
+   "failed to parse function arguments: command must be an array of strings"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"ls\", \"-la\", \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline/deck.pptx\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"-rw-rw-r-- 1 alireza alireza 32707 Dec 10 19:10 /home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline/deck.pptx\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"-c\", \"from pptx import Presentation; px=Presentation('deck.pptx'); print(len(px.slides), 'slides'); [print(f'Slide {i}: {[t.text for t in s.placeholders if hasattr(t,\\\\\\\"text\\\\\\\")]}') for i,s in enumerate(px.slides)]\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"  File \\\"<string>\\\", line 1\\n    from pptx import Presentation; px=Presentation('deck.pptx'); print(len(px.slides), 'slides'); [print(f'Slide {i}: {[t.text for t in s.placeholders if hasattr(t,\\\\\\\"text\\\\\\\")]}') for i,s in enumerate(px.slides)]\\n                                                                                                                                                                     ^\\nSyntaxError: unexpected character after line continuation character\\n\", \"metadata\": {\"exit_code\": 1, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"cat << 'PYEOF'\\nfrom pptx import Presentation\\n\\nprs = Presentation('deck.pptx')\\nprint(f'{len(prs.slides)} slides')\\nfor i, slide in enumerate(prs.slides):\\n    print(f'--- Slide {i} ---')\\n    for shape in slide.shapes:\\n        if hasattr(shape, \\\"text\\\"):\\n            print(repr(shape.text))\\nPYEOF\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"python3: can't open file '/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline/cat << \\\\'PYEOF\\\\'\\\\nfrom pptx import Presentation\\\\n\\\\nprs = Presentation(\\\\'deck.pptx\\\\')\\\\nprint(f\\\\'{len(prs.slides)} slides\\\\')\\\\nfor i, slide in enumerate(prs.slides):\\\\n    print(f\\\\'--- Slide {i} ---\\\\')\\\\n    for shape in slide.shapes:\\\\n        if hasattr(shape, \\\"text\\\"):\\\\n            print(repr(shape.text))\\\\nPYEOF': [Errno 36] File name too long\\n\", \"metadata\": {\"exit_code\": 2, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"cat\", \">\", \"/tmp/extract.py\", \"from pptx import Presentation\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"cat: '>': No such file or directory\\ncat: /tmp/extract.py: No such file or directory\\ncat: 'from pptx import Presentation': No such file or directory\\n\", \"metadata\": {\"exit_code\": 3, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"cd\", \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\", \"&&\", \"python3\", \"-c\", \"from pptx import Presentation; px = Presentation('deck.pptx'); print(len(px.slides))\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 2] No such file or directory: 'cd'\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"echo 'from pptx import Presentation' > /tmp/extract.py\", \"echo 'px = Presentation(\\\"deck.pptx\\\")' >> /tmp/extract.py\", \"echo 'print(len(px.slides), \\\"slides\\\")' >> /tmp/extract.py\", \"echo 'for i, slide in enumerate(px.slides):' >> /tmp/extract.py\", \"echo '    print(f\\\"--- Slide {i} ---\\\")' >> /tmp/extract.py\", \"echo '    for shape in slide.shapes:' >> /tmp/extract.py\", \"echo '        if hasattr(shape, \\\"text\\\") and shape.text.strip():' >> /tmp/extract.py\", \"echo '            print(repr(shape.text))' >> /tmp/extract.py\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 2] No such file or directory: \\\"echo 'from pptx import Presentation' > /tmp/extract.py\\\"\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"-c\", \"exec(open('/tmp/extract.py').read())\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Traceback (most recent call last):\\n  File \\\"<string>\\\", line 1, in <module>\\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/extract.py'\\n\", \"metadata\": {\"exit_code\": 1, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"bash\", \"-c\", \"cat > /tmp/extract.py << 'EOF'\\nfrom pptx import Presentation\\npx = Presentation(\\\"deck.pptx\\\")\\nprint(len(px.slides), \\\"slides\\\")\\nfor i, slide in enumerate(px.slides):\\n    print(f\\\"--- Slide {i} ---\\\")\\n    for shape in slide.shapes:\\n        if hasattr(shape, \\\"text\\\") and shape.text.strip():\\n            print(repr(shape.text))\\nEOF\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"/tmp/extract.py\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"6 slides\\n--- Slide 0 ---\\n'Acme Annual Review'\\n'Results for fiscal 2025\\\\nPrepared by the Acme strategy office'\\n--- Slide 1 ---\\n'Agenda'\\n'Highlights of the year\\\\nGrowth plans\\\\nRoadmap\\\\nQuestions'\\n--- Slide 2 ---\\n'Growth Strategey for Acme'\\n'Expand to three new markets\\\\nDouble partner channel revenue\\\\nAcme brand refresh'\\n--- Slide 3 ---\\n'Acme Product Roadmap'\\n'Q1: launch Acme Cloud\\\\nQ2: mobile app\\\\nQ3: enterprise tier'\\n--- Slide 4 ---\\n'Appendix'\\n'Detailed financial tables\\\\nMethodology notes'\\n--- Slide 5 ---\\n'Q&A'\\n'Thank you\\\\nQuestions welcome'\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.4}}"
+  ]
+ },
+ {
+  "text": "Now let me write the extraction script that properly handles titles and bullet points:",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"bash\", \"-c\", \"cat > /tmp/build_outline.py << 'EOF'\\nfrom pptx import Presentation\\n\\ndef extract_text(shape):\\n    \\\"\\\"\\\"Extract all paragraph text from a shape.\\\"\\\"\\\"\\n    if not hasattr(shape, \\\"text_frame\\\"):\\n        return None\\n    tf = shape.text_frame\\n    paragraphs = []\\n    for para in tf.paragraphs:\\n        text = para.text.strip()\\n        if text:\\n            # Check indent level from first_run\\n            indent_level = 0\\n            if para.paragraph_format and hasattr(para.paragraph_format, 'indent'):\\n                indent_level = para.paragraph_format.indent \\n            paragraphs.append((text, indent_level))\\n    return paragraphs\\n\\nprs = Presentation(\\\"deck.pptx\\\")\\noutput_lines = []\\n\\nfor i, slide in enumerate(prs.slides):\\n    # Try to find title shape - usually first placeholder with title style\\n    title_text = None\\n    bullets = []\\n    \\n    # Look for shapes with text\\n    title_candidates = []\\n    body_texts = []\\n    \\n    for shape in slide.shapes:\\n        paragraphs = extract_text(shape)\\n        if paragraphs is None:\\n            continue\\n        \\n        # Determine if this is a title or body based on position/size/style\\n        texts = [p[0] for p in paragraphs]\\n        \\n        # Heuristic: title is usually the first shape or has large font\\n        # Also check placeholder type\\n        if hasattr(shape, 'placeholder_format'):\\n            try:\\n                ph_type = shape.placeholder_format.type\\n                if ph_type == 1:  # TITLE placeholder\\n                    title_text = '\\\\n'.join(texts)\\n                    body_texts.extend(paragraphs)\\n                elif ph_type == 2 or ph_type == 4:  # BODY or CENTER_TITLE\\n                    body_texts.extend(paragraphs)\\n                else:\\n                    body_texts.extend(paragraphs)\\n            except:\\n                body_texts.extend(paragraphs)\\n        else:\\n            body_texts.extend(paragraphs)\\n    \\n    if not title_text and body_texts:\\n        # First text element is likely the title\\n        first_para = body_texts[0][0]\\n        remaining = body_texts[1:]\\n        # Check if first para is short (likely a title)\\n        if len(first_para) < 60 or i == 0 or any(p.startswith(('Q', 'H', 'G', 'A')) and len(p) < 40 for p in [first_para]):\\n            title_text = first_para\\n            bullets = [(t, ind) for t, ind in remaining]\\n        else:\\n            title_text = ''\\n            bullets = body_texts\\n    else:\\n        bullets = body_texts\\n    \\n    output_lines.append(f'## {title_text}')\\n    for text, _ in bullets:\\n        output_lines.append(f'- {text}')\\n    output_lines.append('')  # blank line between slides\\n\\nwith open('outline.md', 'w') as f:\\n    f.write('\\\\n'.join(output_lines).rstrip() + '\\\\n')\\n\\nprint('Done! Wrote outline.md')\\nEOF\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"/tmp/build_outline.py\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Traceback (most recent call last):\\n  File \\\"/tmp/build_outline.py\\\", line 32, in <module>\\n    paragraphs = extract_text(shape)\\n                 ^^^^^^^^^^^^^^^^^^^\\n  File \\\"/tmp/build_outline.py\\\", line 14, in extract_text\\n    if para.paragraph_format and hasattr(para.paragraph_format, 'indent'):\\n       ^^^^^^^^^^^^^^^^^^^^^\\nAttributeError: '_Paragraph' object has no attribute 'paragraph_format'\\n\", \"metadata\": {\"exit_code\": 1, \"duration_seconds\": 0.4}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"bash\", \"-c\", \"cat > /tmp/build_outline.py << 'EOF'\\nfrom pptx import Presentation\\n\\nprs = Presentation(\\\"deck.pptx\\\")\\noutput_lines = []\\n\\nfor i, slide in enumerate(prs.slides):\\n    title_text = None\\n    bullets = []\\n    \\n    for shape in slide.shapes:\\n        if not hasattr(shape, \\\"text_frame\\\"):\\n            continue\\n        tf = shape.text_frame\\n        texts = [p.text.strip() for p in tf.paragraphs if p.text.strip()]\\n        \\n        if not texts:\\n            continue\\n        \\n        # Determine if this shape is the title\\n        is_title_shape = False\\n        try:\\n            ph_type = shape.placeholder_format.type\\n            is_title_shape = (ph_type == 1)  # TITLE\\n        except:\\n            pass\\n        \\n        # Heuristic: title text tends to be short (<60 chars), appears early in slide\\n        if not is_title_shape and len(texts) == 1 and len(texts[0]) < 50:\\n            first_on_slide = any(\\n                hasattr(s, \\\"text_frame\\\") and \\n                any(p.text.strip() for p in s.text_frame.paragraphs)\\n                for s in slide.shapes[:slide.shapes.index(shape)]\\n            )\\n            if not first_on_slide:\\n                is_title_shape = True\\n        \\n        if is_title_shape and not title_text:\\n            title_text = texts[0]\\n            bullets.extend(texts[1:])\\n        else:\\n            bullets.extend(texts)\\n    \\n    if not title_text:\\n        # Fallback: use first paragraph of first text shape\\n        for shape in slide.shapes:\\n            if hasattr(shape, \\\"text_frame\\\"):\\n                for p in shape.text_frame.paragraphs:\\n                    if p.text.strip():\\n                        title_text = p.text.strip()\\n                        break\\n                if title_text:\\n                    break\\n    \\n    if not title_text:\\n        title_text = \\\"\\\"\\n    \\n    output_lines.append(f'## {title_text}')\\n    for text in bullets:\\n        output_lines.append(f'- {text}')\\n    output_lines.append('')\\n\\nwith open('outline.md', 'w') as f:\\n    f.write('\\\\n'.join(output_lines).rstrip() + '\\\\n')\\n\\nprint('Done! Wrote outline.md')\\nEOF\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"python3\", \"/tmp/build_outline.py\"]\n\n, \"workdir\": \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline\"}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Done! Wrote outline.md\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.4}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \n[\"cat\", \"/home/alireza/git-projects/llm-benchmark/results/qwen3.6-35b-a3b-quick/agent/pptx_outline/outline.md\"]\n\n}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"## Acme Annual Review\\n- Results for fiscal 2025\\n- Prepared by the Acme strategy office\\n\\n## Agenda\\n- Highlights of the year\\n- Growth plans\\n- Roadmap\\n- Questions\\n\\n## Growth Strategey for Acme\\n- Expand to three new markets\\n- Double partner channel revenue\\n- Acme brand refresh\\n\\n## Acme Product Roadmap\\n- Q1: launch Acme Cloud\\n- Q2: mobile app\\n- Q3: enterprise tier\\n\\n## Appendix\\n- Detailed financial tables\\n- Methodology notes\\n\\n## Q&A\\n- Thank you\\n- Questions welcome\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "Done! `outline.md` has been created with all 6 slides extracted:\n\n```\n## Acme Annual Review\n- Results for fiscal 2025\n- Prepared by the Acme strategy office\n\n## Agenda\n- Highlights of the year\n- Growth plans\n- Roadmap\n- Questions\n\n## Growth Strategey for Acme\n- Expand to three new markets\n- Double partner channel revenue\n- Acme brand refresh\n\n## Acme Product Roadmap\n- Q1: launch Acme Cloud\n- Q2: mobile app\n- Q3: enterprise tier\n\n## Appendix\n- Detailed financial tables\n- Methodology notes\n\n## Q&A\n- Thank you\n- Questions welcome\n```",
+  "calls": []
+ }
+]

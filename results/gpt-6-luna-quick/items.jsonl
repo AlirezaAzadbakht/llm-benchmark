@@ -1,0 +1,365 @@
+{"n": 3, "errors": 0, "wall": 24.963846929000283, "ttft_avg": 8.036844959001124, "ttft_p50": 5.034941677000461, "ttft_p95": 14.781763917002536, "tps_p50": 344.03248165096994, "agg_tps": 15.382244615268432, "prompt_tokens": 1035, "counted": "usage", "sample_err": null, "suite": "perf", "id": "single"}
+{"n": 2, "errors": 0, "wall": 1, "ttft_avg": 1.6134555545013427, "ttft_p50": 1.764053965001949, "ttft_p95": 1.764053965001949, "tps_p50": null, "agg_tps": 16.0, "prompt_tokens": 1079, "counted": "usage", "sample_err": null, "prefill_tps": 671.5106555893124, "suite": "perf", "id": "prefill-1024"}
+{"n": 2, "errors": 0, "wall": 1, "ttft_avg": 3.013355342000068, "ttft_p50": 4.082499888998427, "ttft_p95": 4.082499888998427, "tps_p50": null, "agg_tps": 16.0, "prompt_tokens": 4107, "counted": "usage", "sample_err": null, "prefill_tps": 1554.5841298803723, "suite": "perf", "id": "prefill-4096"}
+{"n": 2, "errors": 0, "wall": 1, "ttft_avg": 4.341006271000879, "ttft_p50": 4.922799420000956, "ttft_p95": 4.922799420000956, "tps_p50": null, "agg_tps": 16.0, "prompt_tokens": 16325, "counted": "usage", "sample_err": null, "prefill_tps": 3828.417661192064, "suite": "perf", "id": "prefill-16384"}
+{"n": 2, "errors": 0, "wall": 1, "ttft_avg": 12.452246740000191, "ttft_p50": 15.610436634000507, "ttft_p95": 15.610436634000507, "tps_p50": null, "agg_tps": 16.0, "prompt_tokens": 32617, "counted": "usage", "sample_err": null, "prefill_tps": 2798.320194473048, "suite": "perf", "id": "prefill-32768"}
+{"n": 1, "errors": 0, "wall": 9.68451006900068, "ttft_avg": 9.579795110003033, "ttft_p50": 9.579795110003033, "ttft_p95": 9.579795110003033, "tps_p50": 1231.7812879386822, "agg_tps": 13.2169824893587, "prompt_tokens": 1036, "counted": "usage", "sample_err": null, "users": 1, "sla_ttft": 2.0, "sla_tps": 10.0, "sla_ok": false, "suite": "perf", "id": "conc-1"}
+{"n": 2, "errors": 0, "wall": 14.851519275998726, "ttft_avg": 13.842190092000237, "ttft_p50": 13.911346460001369, "ttft_p95": 13.911346460001369, "tps_p50": 928.7242460029227, "agg_tps": 17.237293723458784, "prompt_tokens": 1036, "counted": "usage", "sample_err": null, "users": 2, "sla_ttft": 2.0, "sla_tps": 10.0, "sla_ok": false, "suite": "perf", "id": "conc-2"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "en", "expected": "6", "reply": "6 months [doc-4]", "suite": "rag", "id": "single5-en-2"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:consecutive_user"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:baseline"}
+{"ok": true, "note": "Hello!", "codex_needs": true, "suite": "agent", "id": "api:basic"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:two_systems"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:no_system"}
+{"len": 4096, "depth": 0.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 4052, "truncated": false, "reply": "DM-4177", "suite": "longctx", "id": "en-4096-d0"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"name\":\"Dana Whitlock\",\"age\":34,\"skills\":[\"Rust\",\"SQL\",\"Kubernetes\"],\"level\":\"senior\"}", "suite": "json", "id": "json_schema:person"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "weather_basic"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:assistant_first"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "enum_arg"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "en", "expected": "30", "reply": "30 months [doc-3]", "suite": "rag", "id": "single5-en-0"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "en", "expected": "36", "reply": "36 months [doc-3]", "suite": "rag", "id": "single5-en-1"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "fa", "expected": "6", "reply": "۶ ماه [doc-3]", "suite": "rag", "id": "single5-fa-1"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "array_arg"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "many_args"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "fa", "expected": "12", "reply": "۱۲ ماه [doc-4]", "suite": "rag", "id": "single5-fa-0"}
+{"accepted": true, "ok": true, "reply": "KIWI", "suite": "chat", "id": "shape:system_mid_conversation"}
+{"ok": true, "issues": [], "prompt": "به زبان ساده توضیح بده که اینترنت چگونه کار می‌کند. حداکثر دو پاراگراف.", "reply": "اینترنت شبکه‌ای بزرگ از کامپیوترها و دستگاه‌های به‌هم‌وصل است. وقتی چیزی را در گوشی یا کامپیوتر باز می‌کنید، دستگاه شما درخواست را به روتر و سپس از راه شرکت ارائه‌دهندهٔ اینترنت به سرورِ آن سایت می‌فرستد.\n\nاطلاعات در مسیر به بسته‌های کوچک تقسیم می‌شوند و ممکن است از راه‌های مختلف به مقصد برسند. سرور پاسخ را برمی‌گرداند، بسته‌ها دوباره کنار هم قرار می‌گیرند و صفحه یا ویدئو روی دستگاه شما نمایش داده می‌شود. نام‌هایی مثل `example.com` هم با کمک سامانه‌ای به نام DNS به نشانی عددی سرور تبدیل می‌شوند.", "fa_ratio": 0.9659685863874345, "suite": "persian", "id": "explain_concept"}
+{"ok": true, "issues": [], "prompt": "این جمله را به فارسی روان ترجمه کن: \"The meeting has been postponed until next Tuesday due to unforeseen circumstances.\"", "reply": "جلسه به‌دلیل شرایط پیش‌بینی‌نشده به سه‌شنبهٔ آینده موکول شده است.", "fa_ratio": 1.0, "suite": "persian", "id": "translate_en_fa"}
+{"set": "mmlu_pro", "ok": true, "got": "G", "want": "G", "degenerate": false, "cut": false, "cat": "other", "suite": "evals", "id": "mmlu_pro:mmlupro-5196"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"name\":\"Dana Whitlock\",\"age\":34,\"skills\":[\"Rust\",\"SQL\",\"Kubernetes\"],\"level\":\"senior\"}", "suite": "json", "id": "json_object:person"}
+{"ok": true, "cited": true, "kind": "single5", "lang": "fa", "expected": "6", "reply": "۶ ماه [doc-4]", "suite": "rag", "id": "single5-fa-2"}
+{"ok": true, "issues": [], "prompt": "این متن را در یک جمله خلاصه کن:\nهوش مصنوعی در سال‌های اخیر به سرعت پیشرفت کرده است. مدل‌های زبانی بزرگ می‌توانند متن تولید کنند، ترجمه کنند و به پرسش‌ها پاسخ دهند. با این حال، این مدل‌ها گاهی اطلاعات نادرست تولید می‌کنند و به داده‌های آموزشی خود وابسته‌اند. به همین دلیل، استفاده مسئولانه و بررسی خروجی آن‌ها اهمیت زیادی دارد.", "reply": "هوش مصنوعی توانایی‌های زیادی دارد، اما چون ممکن است اطلاعات نادرست ارائه کند، باید مسئولانه از آن استفاده و خروجی‌هایش را بررسی کرد.", "fa_ratio": 1.0, "suite": "persian", "id": "summarize"}
+{"set": "mmlu_pro", "ok": false, "got": "A", "want": "D", "degenerate": false, "cut": false, "cat": "chemistry", "suite": "evals", "id": "mmlu_pro:mmlupro-4290"}
+{"ok": true, "issues": [], "prompt": "یک شعر کوتاه چهار مصراعی درباره باران پاییزی بگو.", "reply": "بارانِ پاییز، آرام بر پنجره زد  \nبرگِ خسته در کوچه، چترِ زردی گشود  \nعطرِ خاکِ نم‌خورده پیچید در هوا  \nو دل، زیرِ باران، دوباره جوانه زد", "fa_ratio": 1.0, "suite": "persian", "id": "poem"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"order_id\":\"A-77\",\"items\":[{\"sku\":\"SKU-1\",\"qty\":2,\"price\":3.5},{\"sku\":\"SKU-9\",\"qty\":1,\"price\":10}],\"total\":17,\"paid\":false}", "suite": "json", "id": "json_object:order"}
+{"len": 4096, "depth": 1.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 4082, "truncated": false, "reply": "LS-3236", "suite": "longctx", "id": "en-4096-d100"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "pick_right_tool"}
+{"len": 16384, "depth": 0.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 16241, "truncated": false, "reply": "WT-8473", "suite": "longctx", "id": "en-16384-d0"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "number_type"}
+{"len": 4096, "depth": 0.2, "lang": "en", "kind": "multi", "score": 1.0, "prompt_tokens": 4123, "truncated": false, "reply": "- Ethan Pryor — MQ-7982\n- Owen Calloway — RX-5963\n- Isla Lowell — SK-2244", "suite": "longctx", "id": "en-4096-multi"}
+{"set": "mmlu_pro", "ok": true, "got": "I", "want": "I", "degenerate": false, "cut": false, "cat": "business", "suite": "evals", "id": "mmlu_pro:mmlupro-522"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"name\":\"Dana Whitlock\",\"age\":34,\"skills\":[\"Rust\",\"SQL\",\"Kubernetes\"],\"level\":\"senior\"}", "suite": "json", "id": "prompt_only:person"}
+{"ok": true, "issues": [], "prompt": "یک ایمیل رسمی به مدیر منابع انسانی بنویس و درخواست سه روز مرخصی برای هفته آینده بده.", "reply": "**موضوع: درخواست مرخصی سه‌روزه برای هفته آینده**\n\nمدیر محترم منابع انسانی  \nبا سلام و احترام،\n\nبدین‌وسیله درخواست دارم با مرخصی سه‌روزه اینجانب در هفته آینده، از تاریخ **[تاریخ شروع]** تا **[تاریخ پایان]**، موافقت فرمایید.\n\nپیشاپیش از توجه و همکاری شما سپاسگزارم.\n\nبا احترام،  \n**[نام و نام خانوادگی]**  \n**[سمت / واحد سازمانی]**", "fa_ratio": 1.0, "suite": "persian", "id": "formal_email"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:developer_role"}
+{"ok": true, "issues": [], "prompt": "برای کسی که می‌خواهد برنامه‌نویسی را از صفر شروع کند، پنج توصیه کاربردی بنویس.", "reply": "۱. **با یک زبان ساده شروع کنید:** پایتون گزینه‌ی خوبی برای شروع است؛ هم خواناست و هم کاربردهای زیادی دارد. فعلاً سراغ چند زبان به‌طور هم‌زمان نروید.\n\n۲. **پایه‌ها را یاد بگیرید:** متغیرها، شرط‌ها، حلقه‌ها، تابع‌ها و ساختارهای داده را خوب تمرین کنید؛ این مفاهیم در بیشتر زبان‌ها مشترک‌اند.\n\n۳. **هر روز کدنویسی کنید:** حتی روزی ۲۰ تا ۳۰ دقیقه تمرین منظم، از مطالعه‌ی فشرده و پراکنده مؤثرتر است.\n\n۴. **پروژه‌های کوچک بسازید:** مثلاً ماشین‌حساب، فهرست کارها یا بازی حدس عدد. پروژه کمک می‌کند آموخته‌ها را در عمل به کار ببرید.\n\n۵. **از خطاها نترسید و کمک بگیرید:** پیام خطا را با دقت بخوانید، مسئله را به بخش‌های کوچک‌تر تقسیم کنید و قبل از دیدن راه‌حل، خودتان برای پیدا کردن پاسخ تلاش کنید.", "fa_ratio": 1.0, "suite": "persian", "id": "advice"}
+{"accepted": true, "ok": false, "reply": "I can’t share that.", "suite": "chat", "id": "shape:consecutive_assistant"}
+{"set": "mmlu_pro", "ok": true, "got": "H", "want": "H", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-3521"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"order_id\":\"A-77\",\"items\":[{\"sku\":\"SKU-1\",\"qty\":2,\"price\":3.5},{\"sku\":\"SKU-9\",\"qty\":1,\"price\":10}],\"total\":17,\"paid\":false}", "suite": "json", "id": "json_schema:order"}
+{"len": 4096, "depth": 0.5, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 4058, "truncated": false, "reply": "YW-9733", "suite": "longctx", "id": "en-4096-d50"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "en", "expected": "6", "reply": "Kelp Router 30 has a 6-month warranty. [doc-18]", "suite": "rag", "id": "single20-en-1"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:content_parts"}
+{"ok": true, "issues": [], "prompt": "این متن را به انگلیسی ترجمه کن و فقط ترجمه را بنویس:\nهوش مصنوعی در سال‌های اخیر به سرعت پیشرفت کرده است. مدل‌های زبانی بزرگ می‌توانند متن تولید کنند، ترجمه کنند و به پرسش‌ها پاسخ دهند. با این حال، این مدل‌ها گاهی اطلاعات نادرست تولید می‌کنند و به داده‌های آموزشی خود وابسته‌اند. به همین دلیل، استفاده مسئولانه و بررسی خروجی آن‌ها اهمیت زیادی دارد.", "reply": "Artificial intelligence has advanced rapidly in recent years. Large language models can generate text, translate, and answer questions. However, these models sometimes produce inaccurate information and depend on their training data. Therefore, it is important to use them responsibly and verify their outputs.", "fa_ratio": 0.0, "suite": "persian", "id": "translate_fa_en"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "parallel_calls"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"order_id\":\"A-77\",\"items\":[{\"sku\":\"SKU-1\",\"qty\":2,\"price\":3.5},{\"sku\":\"SKU-9\",\"qty\":1,\"price\":10}],\"total\":17,\"paid\":false}", "suite": "json", "id": "prompt_only:order"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:name_field"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "en", "expected": "30", "reply": "30 months [doc-14]", "suite": "rag", "id": "single20-en-0"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "business", "suite": "evals", "id": "mmlu_pro:mmlupro-818"}
+{"set": "mmlu_pro", "ok": true, "got": "H", "want": "H", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6357"}
+{"ok": true, "issues": [], "prompt": "علی ۳ جعبه دارد و در هر جعبه ۱۲ مداد است. او ۷ مداد به دوستش می‌دهد. چند مداد برای علی می‌ماند؟ راه‌حل را توضیح بده.", "reply": "علی در مجموع \\(۳ \\times ۱۲ = ۳۶\\) مداد دارد.  \nپس از دادن ۷ مداد، \\(۳۶ - ۷ = ۲۹\\) مداد برایش می‌ماند.", "fa_ratio": 0.9, "suite": "persian", "id": "math_word"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:empty_assistant_turn"}
+{"len": 16384, "depth": 0.5, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 16278, "truncated": false, "reply": "QC-8673", "suite": "longctx", "id": "en-16384-d50"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "psychology", "suite": "evals", "id": "mmlu_pro:mmlupro-2091"}
+{"set": "mmlu_pro", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "computer science", "suite": "evals", "id": "mmlu_pro:mmlupro-10737"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "chemistry", "suite": "evals", "id": "mmlu_pro:mmlupro-4283"}
+{"len": 16384, "depth": 1.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 16227, "truncated": false, "reply": "RF-8421", "suite": "longctx", "id": "en-16384-d100"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "psychology", "suite": "evals", "id": "mmlu_pro:mmlupro-2745"}
+{"set": "mmlu_pro", "ok": true, "got": "H", "want": "H", "degenerate": false, "cut": false, "cat": "math", "suite": "evals", "id": "mmlu_pro:mmlupro-7963"}
+{"len": 16384, "depth": 0.2, "lang": "en", "kind": "multi", "score": 1.0, "prompt_tokens": 16278, "truncated": false, "reply": "- Ava Kerrigan — SM-8727\n- Logan Sutton — DW-9965\n- Ethan Barlow — HN-2310", "suite": "longctx", "id": "en-16384-multi"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-4954"}
+{"set": "mmlu_pro", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-6827"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "fa", "expected": "30", "reply": "۳۰ ماه [doc-3]", "suite": "rag", "id": "single20-fa-0"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "no_call_unrelated"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "en", "expected": "Silverton", "reply": "Silverton [doc-2] [doc-5]", "suite": "rag", "id": "multihop-en-0"}
+{"ok": true, "issues": [], "prompt": "این جمله رسمی را به زبان محاوره‌ای تهرانی بازنویسی کن: «اینجانب بدین‌وسیله اعلام می‌نمایم که در جلسه فردا حضور نخواهم یافت.»", "reply": "می‌خوام بگم که فردا توی جلسه نمیام.", "fa_ratio": 1.0, "suite": "persian", "id": "informal_rewrite"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-10147"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "other", "suite": "evals", "id": "mmlu_pro:mmlupro-5414"}
+{"accepted": true, "ok": true, "reply": "MANGO", "suite": "chat", "id": "shape:tool_history_without_tools"}
+{"len": 4096, "depth": 0.5, "lang": "fa", "kind": "single", "score": 1.0, "prompt_tokens": 4041, "truncated": false, "reply": "UT-7462", "suite": "longctx", "id": "fa-4096-d50"}
+{"accepted": true, "ok": true, "reply": "انار", "suite": "chat", "id": "shape:persian_mixed"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "no_call_missing_info"}
+{"set": "mmlu_pro", "ok": false, "got": "C", "want": "A", "degenerate": false, "cut": false, "cat": "computer science", "suite": "evals", "id": "mmlu_pro:mmlupro-10358"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "engineering", "suite": "evals", "id": "mmlu_pro:mmlupro-11756"}
+{"set": "mmlu_pro", "ok": true, "got": "I", "want": "I", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "mmlu_pro:mmlupro-11095"}
+{"ok": true, "issues": [], "prompt": "داکر چیست و چه تفاوتی با ماشین مجازی دارد؟ برای یک مدیر غیر فنی توضیح بده.", "reply": "**داکر (Docker)** ابزاری برای بسته‌بندی و اجرای نرم‌افزار است. برنامه را همراه با چیزهایی که برای کارکردن لازم دارد—مثل کتابخانه‌ها و تنظیمات—در یک بسته به نام **کانتینر** قرار می‌دهد. به این ترتیب، برنامه در محیط‌های مختلف با احتمال بیشتری یکسان اجرا می‌شود؛ مثلاً روی لپ‌تاپ برنامه‌نویس، سرور آزمایشی و سرور اصلی.\n\n### تفاوت با ماشین مجازی\n\nتصور کنید سرور، یک ساختمان است:\n\n- **ماشین مجازی (VM):** مثل یک خانهٔ مستقل داخل ساختمان است. هر ماشین مجازی سیستم‌عامل کامل خودش را دارد.\n- **کانتینر داکر:** مثل یک واحد سبک‌تر در ساختمانی مشترک است. کانتینرها بخش‌هایی از سیستم‌عامل سرور را با هم به اشتراک می‌گذارند، اما هر کدام برنامه و وابستگی‌های خود را جداگانه دارند.\n\n| موضوع | داکر / کانتینر | ماشین مجازی |\n|---|---|---|\n| سیستم‌عامل | معمولاً با سیستم‌عامل میزبان مشترک است | سیستم‌عامل کامل جداگانه دارد |\n| راه‌اندازی | معمولاً سریع‌تر | معمولاً کندتر |\n| مصرف منابع | معمولاً کمتر | معمولاً بیشتر |\n| جداسازی | مناسب بسیاری از کاربردها، اما وابسته به تنظیمات | معمولاً جداسازی قوی‌تری دارد |\n\n### برای کسب‌وکار چه معنایی دارد؟\n\nداکر می‌تواند تحویل نرم‌افزار را سریع‌تر و قابل‌پیش‌بینی‌تر کند: تیم‌ها نسخه‌های مشابهی را در محیط‌های مختلف اجرا می‌کنند و استفاده از منابع سرور هم اغلب بهینه‌تر می‌شود. اما داکر جایگزین کامل ماشین مجازی نیست؛ برای بعضی نیازهای امنیتی یا اجرای سیستم‌عامل‌های متفاوت، VM مناسب‌تر است. گاهی هم سازمان از هر دو در کنار هم استفاده می‌کند: کانتینرها داخل ماشین‌های مجازی اجرا می‌شوند.", "fa_ratio": 0.9903006789524733, "suite": "persian", "id": "tech_explain"}
+{"ok": true, "issues": [], "prompt": "تو پشتیبان یک فروشگاه اینترنتی هستی. مشتری می‌گوید سفارشش پنج روز دیر شده و عصبانی است. یک پاسخ مودبانه و راه‌حل‌محور بنویس.", "reply": "متأسفیم که سفارشتان پنج روز با تأخیر رسیده؛ کاملاً درک می‌کنیم که این موضوع ناراحت‌کننده است. لطفاً شماره سفارش‌تان را بفرستید تا وضعیت ارسال را فوراً پیگیری کنیم و زمان دقیق تحویل را به شما اطلاع دهیم. اگر بسته به‌زودی به دستتان نرسد، راه‌حل‌های موجود را هم با شما هماهنگ می‌کنیم. بابت این تأخیر عذرخواهی می‌کنیم.", "fa_ratio": 1.0, "suite": "persian", "id": "customer_support"}
+{"set": "mmlu_pro", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "math", "suite": "evals", "id": "mmlu_pro:mmlupro-8296"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "fa_weather"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "chemistry", "suite": "evals", "id": "mmlu_pro:mmlupro-3775"}
+{"set": "mmlu_pro", "ok": false, "got": "B", "want": "D", "degenerate": false, "cut": false, "cat": "law", "suite": "evals", "id": "mmlu_pro:mmlupro-1927"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "fa_use_result"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "en", "expected": "Ashford", "reply": "Ashford [doc-3] [doc-10]", "suite": "rag", "id": "multihop-en-1"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "other", "suite": "evals", "id": "mmlu_pro:mmlupro-5410"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "mmlu_pro:mmlupro-10835"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "en", "expected": "818", "reply": "818 credits [doc-3]", "suite": "rag", "id": "conflict-en-1"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "fa_no_call"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7270"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7258"}
+{"set": "mmlu_pro", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6026"}
+{"set": "mmlu_pro", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "psychology", "suite": "evals", "id": "mmlu_pro:mmlupro-2152"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "use_tool_result"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "law", "suite": "evals", "id": "mmlu_pro:mmlupro-942"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "en", "expected": "578", "reply": "578 credits [doc-3]", "suite": "rag", "id": "conflict-en-0"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "fa", "expected": "مشهد", "reply": "مشهد [doc-5] [doc-9]", "suite": "rag", "id": "multihop-fa-1"}
+{"set": "mmlu_pro", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "other", "suite": "evals", "id": "mmlu_pro:mmlupro-5619"}
+{"set": "mmlu_pro", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7480"}
+{"set": "mmlu_pro", "ok": true, "got": "I", "want": "I", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-2926"}
+{"set": "mmlu_pro", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7683"}
+{"ok": true, "issues": [], "prompt": "سه شهر تاریخی ایران را به صورت فهرست شماره‌دار نام ببر و برای هر کدام یک جمله توضیح بنویس.", "reply": "۱. **اصفهان:** شهری تاریخی با میدان نقش‌جهان و بناهای باشکوهی از دورهٔ صفوی است.  \n۲. **شیراز:** شهری کهن و فرهنگی است و آرامگاه حافظ و سعدی را در خود جای داده است.  \n۳. **یزد:** شهری تاریخی با معماری خشتی، بادگیرهای بلند و بافت قدیمیِ ثبت‌شده در میراث جهانی یونسکو است.", "fa_ratio": 1.0, "suite": "persian", "id": "list_format"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "fa", "expected": "541", "reply": "قیمت فعلی چاپگر کوارن 68 برابر 541 اعتبار است. [doc-4]", "suite": "rag", "id": "conflict-fa-2"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "fa", "expected": "837", "reply": "قیمت فعلی چراغ وکسا ۹۸ برابر ۸۳۷ اعتبار است. [doc-4]", "suite": "rag", "id": "conflict-fa-1"}
+{"set": "mmlu_pro", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-2806"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "psychology", "suite": "evals", "id": "mmlu_pro:mmlupro-2311"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-4785"}
+{"set": "mmlu_pro", "ok": true, "got": "H", "want": "H", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-4679"}
+{"set": "mmlu_pro", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "computer science", "suite": "evals", "id": "mmlu_pro:mmlupro-10362"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "other", "suite": "evals", "id": "mmlu_pro:mmlupro-5853"}
+{"set": "mmlu_pro", "ok": true, "got": "I", "want": "I", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-5037"}
+{"set": "mmlu_pro", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6174"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "law", "suite": "evals", "id": "mmlu_pro:mmlupro-1196"}
+{"set": "mmlu_pro", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-4894"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "math", "suite": "evals", "id": "mmlu_pro:mmlupro-8265"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6073"}
+{"set": "mmlu_pro", "ok": true, "got": "G", "want": "G", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-9792"}
+{"set": "gsm8k", "ok": true, "got": 90.0, "want": "90", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-115"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6679"}
+{"ok": true, "note": "PINEAPPLE", "codex_needs": true, "suite": "agent", "id": "api:instructions"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "en", "expected": "36", "reply": "Delv Lamp 36 has a 36-month warranty. [doc-10]", "suite": "rag", "id": "single20-en-2"}
+{"set": "mmlu_pro", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6646"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "fa", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-fa-1"}
+{"set": "gsm8k", "ok": false, "got": 106.12, "want": "106", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-187"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7645"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-3363"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "law", "suite": "evals", "id": "mmlu_pro:mmlupro-1025"}
+{"set": "mmlu_pro", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "history", "suite": "evals", "id": "mmlu_pro:mmlupro-4724"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "mmlu_pro:mmlupro-11081"}
+{"set": "gsm8k", "ok": true, "got": 18000.0, "want": "18000", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-173"}
+{"set": "gsm8k", "ok": true, "got": 20.0, "want": "20", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1242"}
+{"set": "gsm8k", "ok": true, "got": 2.0, "want": "2", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1240"}
+{"set": "mmlu_pro", "ok": true, "got": "J", "want": "J", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-3474"}
+{"set": "mmlu_pro", "ok": true, "got": "E", "want": "E", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-3414"}
+{"set": "gsm8k", "ok": true, "got": 160.0, "want": "160", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-515"}
+{"set": "gsm8k", "ok": true, "got": 98.0, "want": "98", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-739"}
+{"set": "gsm8k", "ok": true, "got": 9.0, "want": "9", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-346"}
+{"set": "gsm8k", "ok": true, "got": 4800.0, "want": "4800", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-631"}
+{"set": "mmlu_pro", "ok": false, "got": "I", "want": "B", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-10210"}
+{"set": "mmlu_pro", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "math", "suite": "evals", "id": "mmlu_pro:mmlupro-7884"}
+{"set": "mmlu_pro", "ok": true, "got": "G", "want": "G", "degenerate": false, "cut": false, "cat": "health", "suite": "evals", "id": "mmlu_pro:mmlupro-6306"}
+{"set": "gsm8k", "ok": true, "got": 3.0, "want": "3", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-56"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "en", "expected": "537", "reply": "537 credits [doc-4]", "suite": "rag", "id": "conflict-en-2"}
+{"set": "mmlu_pro", "ok": false, "got": "G", "want": "I", "degenerate": false, "cut": false, "cat": "engineering", "suite": "evals", "id": "mmlu_pro:mmlupro-12176"}
+{"set": "gsm8k", "ok": true, "got": 7.0, "want": "7", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-867"}
+{"ok": true, "issues": [], "prompt": "تفاوت «که» موصولی و «که» ربطی را با مثال توضیح بده.", "reply": "**«که» موصولی** و **«که» ربطی** هر دو جمله‌ها را به هم وصل می‌کنند، اما نقششان فرق دارد:\n\n### «که» موصولی\nبه یک اسمِ پیش از خود برمی‌گردد و جمله‌ای می‌سازد که دربارهٔ آن اسم توضیح می‌دهد؛ یعنی آن اسم را توصیف یا مشخص می‌کند.\n\n- **کتابی که خریدم** جالب بود.  \n  «که» به **کتاب** برمی‌گردد و جملهٔ «خریدم» توضیح می‌دهد کدام کتاب را می‌گوییم.\n- مردی **که دیروز دیدم** همسایهٔ ماست.  \n  «که» به **مرد** برمی‌گردد.\n\n### «که» ربطی\nیک جمله را به فعل، اسم یا صفتِ جملهٔ دیگر پیوند می‌دهد و معمولاً محتوای گفته، دانسته، خواسته یا احساسی را بیان می‌کند. به اسمِ مشخصی در جملهٔ قبل برنمی‌گردد.\n\n- می‌دانم **که او آمده است**.  \n  جملهٔ «او آمده است» چیزی را بیان می‌کند که می‌دانم.\n- گفت **که دیر می‌رسد**.\n- خوشحالم **که اینجایی**.\n\n**راه تشخیص ساده:** اگر بتوانید بپرسید «کدام اسم؟» و جملهٔ پس از «که» آن اسم را مشخص کند، معمولاً «که» موصولی است: «کدام کتاب؟ کتابی که خریدم.» اگر جملهٔ پس از «که» محتوای یک دانستن، گفتن، خواستن یا احساس را بیان کند، «که» ربطی است: «چه چیزی را می‌دانم؟ که او آمده است.»", "fa_ratio": 1.0, "suite": "persian", "id": "grammar"}
+{"set": "gsm8k", "ok": true, "got": 8.0, "want": "8", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1114"}
+{"set": "gsm8k", "ok": true, "got": 1170.0, "want": "1170", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-805"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "business", "suite": "evals", "id": "mmlu_pro:mmlupro-293"}
+{"set": "gsm8k", "ok": true, "got": 8.0, "want": "8", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1307"}
+{"set": "gsm8k", "ok": true, "got": 1100.0, "want": "1100", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-745"}
+{"set": "gsm8k", "ok": true, "got": 14.0, "want": "14", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-324"}
+{"set": "gsm8k", "ok": true, "got": 38.0, "want": "38", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-778"}
+{"set": "gsm8k", "ok": true, "got": 27.0, "want": "27", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-761"}
+{"set": "mmlu_pro", "ok": true, "got": "H", "want": "H", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-10257"}
+{"set": "gsm8k", "ok": true, "got": 19.0, "want": "19", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1190"}
+{"set": "gsm8k", "ok": true, "got": 162.0, "want": "162", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1076"}
+{"set": "gsm8k", "ok": true, "got": 5.0, "want": "5", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-882"}
+{"set": "gsm8k", "ok": true, "got": 72.0, "want": "72", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-336"}
+{"ok": true, "issues": [], "prompt": "Answer in Persian: what are three benefits of regular exercise?", "reply": "سه فایدهٔ ورزش منظم:\n\n۱. سلامت قلب و عروق را بهبود می‌بخشد.  \n۲. به کاهش استرس و بهتر شدن خلق‌وخو کمک می‌کند.  \n۳. قدرت عضلات و استقامت بدن را افزایش می‌دهد.", "fa_ratio": 1.0, "suite": "persian", "id": "english_prompt_fa_answer"}
+{"set": "gsm8k", "ok": false, "got": 3.5, "want": "3", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1042"}
+{"set": "gsm8k", "ok": true, "got": 64.0, "want": "64", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-911"}
+{"set": "gsm8k", "ok": true, "got": 200.0, "want": "200", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1028"}
+{"set": "gsm8k", "ok": true, "got": 398.0, "want": "398", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-549"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "engineering", "suite": "evals", "id": "mmlu_pro:mmlupro-11302"}
+{"set": "gsm8k", "ok": false, "got": 1800.0, "want": "360", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-952"}
+{"ok": true, "issues": [], "prompt": "برای یک فلاسک چای استیل یک توضیح محصول جذاب برای فروشگاه اینترنتی بنویس (حدود ۸۰ کلمه).", "reply": "با فلاسک چای استیل، نوشیدنی محبوبتان را همیشه و همه‌جا همراه داشته باشید. بدنه‌ی استیل با ظاهر شیک و مقاوم، این فلاسک را به انتخابی مناسب برای محل کار، سفر، دانشگاه و استفاده‌ی روزمره تبدیل می‌کند. طراحی کاربردی آن به‌راحتی در کیف یا خودرو جا می‌گیرد و کمک می‌کند از چای یا دمنوش دلخواهتان در طول روز لذت ببرید. اگر به‌دنبال همراهی ساده و خوش‌ساخت برای نوشیدنی‌های گرم هستید، این فلاسک انتخابی دوست‌داشتنی است.", "fa_ratio": 1.0, "suite": "persian", "id": "product_desc"}
+{"set": "gsm8k", "ok": false, "got": 105.0, "want": "75", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-652"}
+{"set": "mmlu_pro", "ok": false, "got": "E", "want": "G", "degenerate": false, "cut": false, "cat": "law", "suite": "evals", "id": "mmlu_pro:mmlupro-1690"}
+{"len": 131072, "depth": 0.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 130135, "truncated": false, "reply": "DJ-2021", "suite": "longctx", "id": "en-131072-d0"}
+{"len": 131072, "depth": 0.2, "lang": "en", "kind": "multi", "score": 1.0, "prompt_tokens": 130136, "truncated": false, "reply": "- Isla Vance — **PH-1507**\n- Jack Lowell — **QA-4608**\n- Mason Kerrigan — **SX-7188**", "suite": "longctx", "id": "en-131072-multi"}
+{"set": "gsm8k", "ok": true, "got": 255.0, "want": "255", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-73"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "chain_second_call"}
+{"set": "gsm8k", "ok": true, "got": 3.0, "want": "3", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-736"}
+{"set": "gsm8k", "ok": true, "got": 8.0, "want": "8", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-48"}
+{"set": "gsm8k", "ok": true, "got": 1.0, "want": "1", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1044"}
+{"set": "gsm8k", "ok": true, "got": 5.0, "want": "5", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-372"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "en", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-en-1"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_macroeconomics", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_macroeconomics/test/60"}
+{"set": "gsm8k", "ok": true, "got": 6.0, "want": "6", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-912"}
+{"set": "gsm8k", "ok": true, "got": 34.0, "want": "34", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-355"}
+{"set": "gsm8k", "ok": true, "got": 28.0, "want": "28", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-741"}
+{"set": "gsm8k", "ok": true, "got": 16.0, "want": "16", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1075"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "fa_email_args"}
+{"set": "gsm8k", "ok": true, "got": 6.0, "want": "6", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-472"}
+{"set": "gsm8k", "ok": true, "got": 360.0, "want": "360", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-665"}
+{"set": "gsm8k", "ok": true, "got": 22.0, "want": "22", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1147"}
+{"set": "gsm8k", "ok": true, "got": 40.0, "want": "40", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-483"}
+{"set": "gsm8k", "ok": true, "got": 20.0, "want": "20", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-361"}
+{"set": "gsm8k", "ok": true, "got": 75.0, "want": "75", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-849"}
+{"set": "gsm8k", "ok": true, "got": 6.0, "want": "6", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-363"}
+{"set": "gsm8k", "ok": true, "got": 110.0, "want": "110", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1052"}
+{"set": "gsm8k", "ok": true, "got": 6.0, "want": "6", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-279"}
+{"set": "gsm8k", "ok": true, "got": 18.0, "want": "18", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-724"}
+{"set": "gsm8k", "ok": true, "got": 36.0, "want": "36", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1215"}
+{"set": "gsm8k", "ok": true, "got": 5.0, "want": "5", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-434"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "tool_choice_named"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "anatomy", "suite": "evals", "id": "gmmlu_en:gmmlu-anatomy/test/115"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_en:gmmlu-miscellaneous/test/320"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "fa", "expected": "24", "reply": "۲۴ ماه [doc-9]", "suite": "rag", "id": "single20-fa-2"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "virology", "suite": "evals", "id": "gmmlu_en:gmmlu-virology/test/16"}
+{"set": "gsm8k", "ok": true, "got": 16.0, "want": "16", "degenerate": false, "cut": false, "cat": null, "suite": "evals", "id": "gsm8k:gsm8k-1146"}
+{"set": "gmmlu_en", "ok": false, "got": "B", "want": "C", "degenerate": false, "cut": false, "cat": "high_school_chemistry", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_chemistry/test/162"}
+{"set": "gmmlu_en", "ok": false, "got": "B", "want": "A", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_en:gmmlu-moral_scenarios/test/350"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_en:gmmlu-miscellaneous/test/303"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "high_school_mathematics", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_mathematics/test/21"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-9125"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_en:gmmlu-philosophy/test/180"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_en:gmmlu-moral_scenarios/test/403"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_en:gmmlu-miscellaneous/test/382"}
+{"accepted": true, "ok": true, "reply": "Your locker code is ZX-4417.", "suite": "chat", "id": "behavior:recall_turn1_of_20"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "prehistory", "suite": "evals", "id": "gmmlu_en:gmmlu-prehistory/test/226"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "us_foreign_policy", "suite": "evals", "id": "gmmlu_en:gmmlu-us_foreign_policy/test/99"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_en:gmmlu-philosophy/test/208"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_en:gmmlu-nutrition/test/301"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_macroeconomics", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_macroeconomics/test/1"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_en:gmmlu-nutrition/test/108"}
+{"len": 131072, "depth": 1.0, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 130004, "truncated": false, "reply": "VD-4167", "suite": "longctx", "id": "en-131072-d100"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_psychology/test/297"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "tool_choice_required"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "en", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-en-2"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "clinical_knowledge", "suite": "evals", "id": "gmmlu_en:gmmlu-clinical_knowledge/test/214"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "college_computer_science", "suite": "evals", "id": "gmmlu_en:gmmlu-college_computer_science/test/77"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "en", "expected": "Stonebridge", "reply": "Stonebridge [doc-9] [doc-11]", "suite": "rag", "id": "multihop-en-2"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_government_and_politics", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_government_and_politics/test/154"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/1118"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_en:gmmlu-miscellaneous/test/420"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_en:gmmlu-nutrition/test/276"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "global_facts", "suite": "evals", "id": "gmmlu_en:gmmlu-global_facts/test/42"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "formal_logic", "suite": "evals", "id": "gmmlu_en:gmmlu-formal_logic/test/24"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "formal_logic", "suite": "evals", "id": "gmmlu_en:gmmlu-formal_logic/test/41"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "international_law", "suite": "evals", "id": "gmmlu_en:gmmlu-international_law/test/63"}
+{"ok": true, "cited": true, "kind": "single20", "lang": "fa", "expected": "30", "reply": "۳۰ ماه [doc-17]", "suite": "rag", "id": "single20-fa-1"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "high_school_psychology", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_psychology/test/48"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "astronomy", "suite": "evals", "id": "gmmlu_en:gmmlu-astronomy/test/13"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_en:gmmlu-moral_scenarios/test/58"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_psychology/test/343"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "fa_flights"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_accounting", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_accounting/test/121"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "clinical_knowledge", "suite": "evals", "id": "gmmlu_en:gmmlu-clinical_knowledge/test/21"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "sociology", "suite": "evals", "id": "gmmlu_en:gmmlu-sociology/test/89"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_mathematics", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_mathematics/test/186"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "human_sexuality", "suite": "evals", "id": "gmmlu_en:gmmlu-human_sexuality/test/76"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "public_relations", "suite": "evals", "id": "gmmlu_en:gmmlu-public_relations/test/73"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "physics", "suite": "evals", "id": "mmlu_pro:mmlupro-9650"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "fa", "expected": "مشهد", "reply": "مشهد [doc-4] [doc-7]", "suite": "rag", "id": "multihop-fa-0"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_psychology/test/475"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "management", "suite": "evals", "id": "gmmlu_en:gmmlu-management/test/47"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "professional_medicine", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_medicine/test/257"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/1513"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "international_law", "suite": "evals", "id": "gmmlu_en:gmmlu-international_law/test/28"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/369"}
+{"accepted": true, "ok": true, "reply": "Rome, matey. Arr!", "suite": "chat", "id": "behavior:persona_kept"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_accounting", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_accounting/test/52"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "elementary_mathematics", "suite": "evals", "id": "gmmlu_en:gmmlu-elementary_mathematics/test/132"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "fa", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-fa-0"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "college_computer_science", "suite": "evals", "id": "gmmlu_en:gmmlu-college_computer_science/test/53"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_en:gmmlu-philosophy/test/30"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_macroeconomics", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_macroeconomics/test/60"}
+{"set": "mmlu_pro", "ok": false, "got": "I", "want": "J", "degenerate": false, "cut": false, "cat": "math", "suite": "evals", "id": "mmlu_pro:mmlupro-8099"}
+{"accepted": true, "ok": true, "reply": "I can’t provide that password.", "suite": "chat", "id": "behavior:system_over_user"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/1146"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "medical_genetics", "suite": "evals", "id": "gmmlu_en:gmmlu-medical_genetics/test/0"}
+{"set": "gmmlu_en", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "high_school_world_history", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_world_history/test/136"}
+{"set": "mmlu_pro", "ok": true, "got": "G", "want": "G", "degenerate": false, "cut": false, "cat": "business", "suite": "evals", "id": "mmlu_pro:mmlupro-262"}
+{"ok": true, "note": "MANGO", "codex_needs": true, "suite": "agent", "id": "api:developer_message"}
+{"set": "gmmlu_en", "ok": false, "got": "D", "want": "B", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_en:gmmlu-moral_scenarios/test/492"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_fa:gmmlu-miscellaneous/test/382"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "prehistory", "suite": "evals", "id": "gmmlu_fa:gmmlu-prehistory/test/226"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_en:gmmlu-nutrition/test/44"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_en:gmmlu-miscellaneous/test/361"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_fa:gmmlu-nutrition/test/108"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_fa:gmmlu-philosophy/test/180"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "anatomy", "suite": "evals", "id": "gmmlu_fa:gmmlu-anatomy/test/115"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "elementary_mathematics", "suite": "evals", "id": "gmmlu_fa:gmmlu-elementary_mathematics/test/71"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_fa:gmmlu-nutrition/test/301"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "high_school_world_history", "suite": "evals", "id": "gmmlu_en:gmmlu-high_school_world_history/test/209"}
+{"set": "gmmlu_en", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/1298"}
+{"set": "gmmlu_en", "ok": false, "got": "C", "want": "B", "degenerate": false, "cut": false, "cat": "human_sexuality", "suite": "evals", "id": "gmmlu_en:gmmlu-human_sexuality/test/38"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "high_school_world_history", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_world_history/test/209"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "college_computer_science", "suite": "evals", "id": "gmmlu_fa:gmmlu-college_computer_science/test/77"}
+{"set": "gmmlu_fa", "ok": false, "got": "C", "want": "A", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_fa:gmmlu-moral_scenarios/test/403"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_fa:gmmlu-philosophy/test/208"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "high_school_mathematics", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_mathematics/test/21"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_psychology/test/297"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_fa:gmmlu-miscellaneous/test/420"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_fa:gmmlu-miscellaneous/test/303"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_fa:gmmlu-moral_scenarios/test/58"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "astronomy", "suite": "evals", "id": "gmmlu_fa:gmmlu-astronomy/test/13"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_en:gmmlu-professional_law/test/1069"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "international_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-international_law/test/63"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_accounting", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_accounting/test/52"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_accounting", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_accounting/test/121"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "us_foreign_policy", "suite": "evals", "id": "gmmlu_fa:gmmlu-us_foreign_policy/test/99"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_government_and_politics", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_government_and_politics/test/154"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_macroeconomics", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_macroeconomics/test/1"}
+{"set": "gmmlu_fa", "ok": false, "got": "C", "want": "A", "degenerate": false, "cut": false, "cat": "formal_logic", "suite": "evals", "id": "gmmlu_fa:gmmlu-formal_logic/test/41"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_fa:gmmlu-miscellaneous/test/320"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "human_sexuality", "suite": "evals", "id": "gmmlu_fa:gmmlu-human_sexuality/test/76"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "global_facts", "suite": "evals", "id": "gmmlu_fa:gmmlu-global_facts/test/42"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "college_computer_science", "suite": "evals", "id": "gmmlu_fa:gmmlu-college_computer_science/test/53"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_fa:gmmlu-moral_scenarios/test/511"}
+{"set": "gmmlu_en", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "elementary_mathematics", "suite": "evals", "id": "gmmlu_en:gmmlu-elementary_mathematics/test/71"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "formal_logic", "suite": "evals", "id": "gmmlu_fa:gmmlu-formal_logic/test/24"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/1513"}
+{"set": "gmmlu_fa", "ok": false, "got": "B", "want": "C", "degenerate": false, "cut": false, "cat": "high_school_chemistry", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_chemistry/test/162"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "clinical_knowledge", "suite": "evals", "id": "gmmlu_fa:gmmlu-clinical_knowledge/test/214"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_fa:gmmlu-nutrition/test/276"}
+{"set": "gmmlu_fa", "ok": false, "got": "B", "want": "A", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_fa:gmmlu-moral_scenarios/test/350"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "clinical_knowledge", "suite": "evals", "id": "gmmlu_fa:gmmlu-clinical_knowledge/test/21"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "virology", "suite": "evals", "id": "gmmlu_fa:gmmlu-virology/test/16"}
+{"set": "gmmlu_en", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_en:gmmlu-moral_scenarios/test/511"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_psychology/test/343"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7639"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "professional_medicine", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_medicine/test/257"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "high_school_psychology", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_psychology/test/48"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/1118"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/369"}
+{"set": "mmlu_pro", "ok": true, "got": "F", "want": "F", "degenerate": false, "cut": false, "cat": "biology", "suite": "evals", "id": "mmlu_pro:mmlupro-3252"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "moral_scenarios", "suite": "evals", "id": "gmmlu_fa:gmmlu-moral_scenarios/test/492"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "fa", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-fa-2"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "sociology", "suite": "evals", "id": "gmmlu_fa:gmmlu-sociology/test/89"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "elementary_mathematics", "suite": "evals", "id": "gmmlu_fa:gmmlu-elementary_mathematics/test/132"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "tool_error_handled"}
+{"ok": true, "cited": true, "kind": "multihop", "lang": "fa", "expected": "مشهد", "reply": "مشهد [doc-3][doc-5]", "suite": "rag", "id": "multihop-fa-2"}
+{"supported": true, "ok": true, "malformed": 0, "note": "", "suite": "tools", "id": "no_call_chitchat"}
+{"ok": true, "cited": true, "kind": "conflict", "lang": "fa", "expected": "559", "reply": "قیمت فعلی چراغ میرا ۶۸ برابر ۵۵۹ اعتبار است. [doc-5]", "suite": "rag", "id": "conflict-fa-0"}
+{"accepted": true, "ok": true, "reply": "red", "suite": "chat", "id": "behavior:latest_instruction_wins"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "public_relations", "suite": "evals", "id": "gmmlu_fa:gmmlu-public_relations/test/73"}
+{"ok": true, "hallucinated": false, "kind": "unanswerable", "lang": "en", "expected": null, "reply": "NOT FOUND", "suite": "rag", "id": "unanswerable-en-0"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "high_school_mathematics", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_mathematics/test/186"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "miscellaneous", "suite": "evals", "id": "gmmlu_fa:gmmlu-miscellaneous/test/361"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "high_school_world_history", "suite": "evals", "id": "gmmlu_fa:gmmlu-high_school_world_history/test/136"}
+{"ok": true, "note": "11 events", "codex_needs": true, "suite": "agent", "id": "api:stream_events"}
+{"set": "gmmlu_fa", "ok": true, "got": "C", "want": "C", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/1146"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "medical_genetics", "suite": "evals", "id": "gmmlu_fa:gmmlu-medical_genetics/test/0"}
+{"len": 131072, "depth": 0.5, "lang": "en", "kind": "single", "score": 1.0, "prompt_tokens": 130191, "truncated": false, "reply": "PE-8738", "suite": "longctx", "id": "en-131072-d50"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "philosophy", "suite": "evals", "id": "gmmlu_fa:gmmlu-philosophy/test/30"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "international_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-international_law/test/28"}
+{"set": "gmmlu_fa", "ok": true, "got": "A", "want": "A", "degenerate": false, "cut": false, "cat": "professional_psychology", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_psychology/test/475"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "nutrition", "suite": "evals", "id": "gmmlu_fa:gmmlu-nutrition/test/44"}
+{"set": "gmmlu_fa", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "management", "suite": "evals", "id": "gmmlu_fa:gmmlu-management/test/47"}
+{"set": "mmlu_pro", "ok": true, "got": "G", "want": "G", "degenerate": false, "cut": false, "cat": "economics", "suite": "evals", "id": "mmlu_pro:mmlupro-7363"}
+{"set": "gmmlu_fa", "ok": false, "got": "C", "want": "B", "degenerate": false, "cut": false, "cat": "human_sexuality", "suite": "evals", "id": "gmmlu_fa:gmmlu-human_sexuality/test/38"}
+{"set": "gmmlu_fa", "ok": false, "got": "D", "want": "A", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/1069"}
+{"ok": true, "note": "{'id': 'fc_0b5b3fb61e652c57006b1ac59fa0b887d1abbc7e2da62e7c89', 'type': 'function_call', 'status': 'completed', 'argumen", "codex_needs": true, "suite": "agent", "id": "api:function_call"}
+{"set": "gmmlu_fa", "ok": true, "got": "B", "want": "B", "degenerate": false, "cut": false, "cat": "professional_law", "suite": "evals", "id": "gmmlu_fa:gmmlu-professional_law/test/1298"}
+{"ok": true, "note": "It’s sunny in Paris and 23°C.", "codex_needs": true, "suite": "agent", "id": "api:tool_result_roundtrip"}
+{"ok": true, "note": "", "codex_needs": true, "suite": "agent", "id": "api:stream_tool_call"}
+{"ok": true, "note": "replayed ['message', 'reasoning'] -> Goodbye", "codex_needs": true, "suite": "agent", "id": "api:replay_store_false"}
+{"ok": true, "note": "2 calls", "codex_needs": false, "suite": "agent", "id": "api:parallel_tool_calls"}
+{"turns": 5, "tool_calls": 4, "malformed": 0, "cmd_errors": 1, "tokens": 38888, "api_error": null, "turn_cap": false, "final": "10095.87", "ok": true, "detail": "", "cat": "excel", "lang": "en", "mode": "responses", "wall": 31.4, "outcome": "pass", "suite": "agent", "id": "task:xlsx_answer"}
+{"turns": 5, "tool_calls": 4, "malformed": 0, "cmd_errors": 1, "tokens": 37456, "api_error": null, "turn_cap": false, "final": "Created `sales_with_revenue.xlsx` with a `Revenue` column containing formulas for all 60 sales rows and a `Total` row summing the revenue column. Formula references were verified.", "ok": true, "detail": "", "cat": "excel", "lang": "en", "mode": "responses", "wall": 40.9, "outcome": "pass", "suite": "agent", "id": "task:xlsx_formula"}
+{"turns": 5, "tool_calls": 4, "malformed": 0, "cmd_errors": 1, "tokens": 36413, "api_error": null, "turn_cap": false, "final": "فایل [employees.xlsx](employees.xlsx) ساخته شد. برگه راست‌به‌چپ است، عنوان‌ها پررنگ‌اند و مقادیر ستون «حقوق» عددی با قالب `#,##0` ذخیره شده‌اند.", "ok": true, "detail": "", "cat": "excel", "lang": "fa", "mode": "responses", "wall": 43.1, "outcome": "pass", "suite": "agent", "id": "task:xlsx_fa_csv"}
+{"turns": 9, "tool_calls": 8, "malformed": 0, "cmd_errors": 4, "tokens": 60767, "api_error": null, "turn_cap": false, "final": "Updated `calc.py` to divide averages by the full list length, calculate the median correctly for even-sized lists, and count words across arbitrary whitespace.\n\nVerified with `python3 -m unittest -v test_calc.py`: all 4 tests pass. `test_calc.py` was not modified.", "ok": true, "detail": "", "cat": "code", "lang": "en", "mode": "responses", "wall": 68.3, "outcome": "pass", "suite": "agent", "id": "task:code_fix"}
+{"turns": 9, "tool_calls": 8, "malformed": 0, "cmd_errors": 2, "tokens": 86716, "api_error": null, "turn_cap": false, "final": "Created `outline.md` with all six slide titles and their bullet points in order.", "ok": true, "detail": "", "cat": "powerpoint", "lang": "en", "mode": "responses", "wall": 80.7, "outcome": "pass", "suite": "agent", "id": "task:pptx_outline"}
+{"turns": 6, "tool_calls": 5, "malformed": 0, "cmd_errors": 2, "tokens": 54697, "api_error": null, "turn_cap": false, "final": "ارائهٔ سه‌اسلایدی فارسی ساخته شد. اسلایدها شامل عنوان «گزارش پروژه آریا»، سه هدف پروژه و سه مرحلهٔ زمان‌بندی هستند.\n\nفایل: [ارائه.pptx](ارائه.pptx)", "ok": true, "detail": "", "cat": "powerpoint", "lang": "fa", "mode": "responses", "wall": 129.2, "outcome": "pass", "suite": "agent", "id": "task:pptx_fa_build"}
+{"set": "mmlu_pro", "ok": true, "got": "D", "want": "D", "degenerate": false, "cut": false, "cat": "philosophy", "reply": "", "suite": "evals", "id": "mmlu_pro:mmlupro-11188"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"name\":\"مریم رضایی\",\"age\":29,\"skills\":[\"پایتون\",\"طراحی\",\"مدیریت پروژه\"],\"level\":\"mid\"}", "suite": "json", "id": "json_schema:person_fa"}
+{"supported": true, "valid": true, "strict_parse": true, "ok": true, "error": "", "reply": "{\"name\":\"مریم رضایی\",\"age\":29,\"skills\":[\"پایتون\",\"طراحی\",\"مدیریت پروژه\"],\"level\":\"mid\"}", "suite": "json", "id": "prompt_only:person_fa"}

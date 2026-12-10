@@ -1,0 +1,311 @@
+{
+ "meta": {
+  "url": "https://api.gapgpt.ir/v1",
+  "model": "gpt-6-luna",
+  "label": "gpt-6-luna",
+  "quick": true,
+  "info": {
+   "server": "unknown",
+   "max_ctx": null,
+   "models": [
+    "gpt-5.6-sol",
+    "gemini-3.1-flash-lite",
+    "grok-4.6",
+    "claude-haiku-4-5",
+    "text-embedding-ada-002",
+    "gpt-5.4",
+    "gapgpt/whisper-1",
+    "deepseek-reasoner",
+    "gpt-5.3-codex",
+    "gpt-6-sol",
+    "gapgpt-qwen-3.6",
+    "gpt-4o",
+    "claude-opus-4-5",
+    "gpt-5",
+    "claude-opus-4-8",
+    "gpt-image-2.6-flare",
+    "gapgpt-qwen-3.5-thinking",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-pro-preview",
+    "gpt-6.1-terra",
+    "gemini-3.8-flash",
+    "gpt-image-1-mini",
+    "o3",
+    "gapgpt/deepseek-v4.1-flash",
+    "claude-fable-5",
+    "gapgpt/z-image",
+    "qwen3.8-flash",
+    "gpt-6.2-sol",
+    "gpt-5.4-nano",
+    "gemini-4-argon",
+    "text-embedding-3-small",
+    "gpt-5-mini",
+    "text-embedding-3-large",
+    "glm-5.3",
+    "gemini-3.1-flash-lite-image",
+    "gpt-4o-mini",
+    "deepseek-v4.1-flash",
+    "mimo-v2.6-pro",
+    "grok-4.5",
+    "claude-opus-4-6",
+    "gemini-2.5-flash-lite",
+    "gapgpt/deepseek-v4.1-flash-1017",
+    "gapgpt-deepseek-v4.1-flash",
+    "deepseek-r1",
+    "gemini-3.6-flash",
+    "gpt-5.2-pro",
+    "gpt-image-2",
+    "gemini-embedding-2",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna",
+    "gemini-2.5-pro",
+    "gemini-3.8-flash-tts",
+    "gemini-4-hydrogen",
+    "claude-sonnet-5",
+    "glm-4-flash",
+    "deepseek-v4-flash",
+    "gemini-4-carbon",
+    "minimax-m3",
+    "gapgpt-qwen-3.6-thinking",
+    "deepseek-chat",
+    "claude-sonnet-5-5",
+    "gemini-3.5-flash",
+    "claude-opus-5",
+    "kimi-k3",
+    "gemini-3-pro-image-preview",
+    "gpt-6-astra",
+    "glm-5.3-flash",
+    "gpt-5.1",
+    "gapgpt-qwen-3.5",
+    "gemini-embedding-001",
+    "gemini-2.5-flash",
+    "gapgpt-gemma-26b-a4b",
+    "typesafe/jev-1.14",
+    "qwen3-coder",
+    "gapgpt-agent",
+    "gpt-6-luna",
+    "gpt-4.1-mini",
+    "gapgpt/qwen-image-2.1",
+    "gpt-image-2.5-sunburst",
+    "qwen3.6-35b-a3b",
+    "whisper-1",
+    "gpt-image-2.6-sunburst",
+    "typesafe/jev-1.13",
+    "glm-4.7",
+    "claude-opus-5-5",
+    "gemma-3-27b-it",
+    "qwen-plus",
+    "gemini-flash-lite-latest",
+    "glm-5.2",
+    "claude-fable-5-2",
+    "gpt-5.4-mini",
+    "gpt-4.1",
+    "claude-fable-5-1",
+    "claude-sonnet-4-6",
+    "claude-opus-4-7",
+    "grok-4.3",
+    "gpt-4o-mini-tts",
+    "claude-haiku-5-5",
+    "gpt-5.2",
+    "gpt-image-2.5-flare",
+    "gpt-4.1-nano",
+    "deepseek-v4-pro",
+    "mimo-v2.6-flash",
+    "gpt-5.5",
+    "deepseek-v4-flash-vision-exp",
+    "claude-sonnet-4-5",
+    "kimi-3",
+    "gpt-5-nano",
+    "gemini-2.5-flash-image",
+    "gemini-3-flash-preview",
+    "gpt-chat-latest",
+    "gpt-6.1-sol",
+    "gemini-3.7-flash"
+   ],
+   "cpt": {
+    "en": 4.309574468085106,
+    "fa": 2.618181818181818
+   },
+   "tokens_per_record": {
+    "en": 20.88888888888889,
+    "fa": 28.0
+   }
+  },
+  "args": {
+   "cmd": "run",
+   "url": "https://api.gapgpt.ir/v1",
+   "model": "gpt-6-luna",
+   "label": "gpt-6-luna",
+   "out": null,
+   "suites": "json",
+   "quick": true,
+   "workers": 32,
+   "agent_workers": 8,
+   "max_context": null,
+   "max_tokens": 4096,
+   "extra_body": null,
+   "sla_ttft": 2.0,
+   "sla_tps": 10.0,
+   "max_users": 256
+  },
+  "updated": "2026-12-10 19:14:56"
+ },
+ "scorecard": [
+  {
+   "key": "perf.ttft",
+   "label": "Avg time to first token (1 user, ~1k prompt)",
+   "value": "8.037 s",
+   "num": 8.036844959001124
+  },
+  {
+   "key": "perf.tps",
+   "label": "Decode speed (1 user)",
+   "value": "344.0 tok/s",
+   "num": 344.03248165096994
+  },
+  {
+   "key": "perf.prefill",
+   "label": "Prefill speed (32617-token prompt)",
+   "value": "2798 tok/s, TTFT 12.45 s",
+   "num": 2798.320194473048
+  },
+  {
+   "key": "perf.users",
+   "label": "Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.peak",
+   "label": "Peak throughput",
+   "value": "17 tok/s @ 2 users",
+   "num": 17.237293723458784
+  },
+  {
+   "key": "chat.shapes",
+   "label": "Mixed-role histories accepted by server",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.correct",
+   "label": "...and answered correctly",
+   "value": "12/13",
+   "num": 0.9230769230769231
+  },
+  {
+   "key": "chat.behavior",
+   "label": "Multi-turn behavior (recall, persona, instructions)",
+   "value": "4/4",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_schema",
+   "label": "JSON schema mode (response_format)",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_object",
+   "label": "JSON object mode",
+   "value": "2/2 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.prompt_only",
+   "label": "JSON by prompt only",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "tools.score",
+   "label": "Function calling",
+   "value": "20/20",
+   "num": 1.0
+  },
+  {
+   "key": "persian.clean",
+   "label": "Persian answers with no script/language issues",
+   "value": "15/15",
+   "num": 1.0
+  },
+  {
+   "key": "persian.tokens",
+   "label": "Persian token cost vs English (same content)",
+   "value": "1.34x",
+   "num": 1.3404255319148937
+  },
+  {
+   "key": "rag.acc",
+   "label": "RAG answer accuracy (EN+FA)",
+   "value": "100.0% (±6.9, n=24)",
+   "num": 1.0
+  },
+  {
+   "key": "rag.halluc",
+   "label": "RAG hallucination when answer is absent",
+   "value": "0.0% (±19.5, n=6)",
+   "num": 0.0
+  },
+  {
+   "key": "rag.cite",
+   "label": "RAG correct citation (of right answers)",
+   "value": "100.0% (±6.9, n=24)",
+   "num": 1.0
+  },
+  {
+   "key": "longctx.eff",
+   "label": "Effective context (needle recall ≥ 90%)",
+   "value": "128k of ?",
+   "num": 131072
+  },
+  {
+   "key": "evals.mmlu_pro",
+   "label": "MMLU-Pro (knowledge + reasoning)",
+   "value": "90.0% (±7.2, n=70)",
+   "num": 0.9
+  },
+  {
+   "key": "evals.gsm8k",
+   "label": "GSM8K (grade-school math)",
+   "value": "92.0% (±7.8, n=50)",
+   "num": 0.92
+  },
+  {
+   "key": "evals.gmmlu_en",
+   "label": "Global-MMLU English",
+   "value": "93.3% (±6.7, n=60)",
+   "num": 0.9333333333333333
+  },
+  {
+   "key": "evals.gmmlu_fa",
+   "label": "Global-MMLU Persian (same questions)",
+   "value": "90.0% (±7.7, n=60)",
+   "num": 0.9
+  },
+  {
+   "key": "evals.fa_gap",
+   "label": "Persian vs English gap (Global-MMLU)",
+   "value": "-3.3 points",
+   "num": -0.033333333333333326
+  },
+  {
+   "key": "agent.codex_ready",
+   "label": "Codex-ready (Responses API)",
+   "value": "yes",
+   "num": 1
+  },
+  {
+   "key": "agent.tasks",
+   "label": "Agent tasks, Codex-style (responses)",
+   "value": "6/6 (excel 3/3, powerpoint 2/2, code 1/1, Persian 2/2)",
+   "num": 1.0
+  },
+  {
+   "key": "agent.malformed",
+   "label": "Malformed agent tool calls",
+   "value": "0 of 33",
+   "num": 0.0
+  }
+ ]
+}
