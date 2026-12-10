@@ -55,22 +55,23 @@ make push
 
 This commits everything under `results/` and pushes it to `main`. Each run has its own folder, so several boxes can push without conflicts. The repo is public: the results include the endpoint URL from `meta.json`. API keys are never saved, and `make push` refuses to push if the key it was given (`API_KEY=` or `OPENAI_API_KEY`) appears in `results/`.
 
-**Pushing from a box with no GitHub login** uses a *deploy key*: an SSH key that can push to this one repo only.
+**No GitHub login needed on the boxes.** The repo carries its own push key in `.deploy/`. It is a *deploy key*, which can push to this one repo only, and it is protected by a passphrase. On any box, `make push` asks for that passphrase once and pushes. Use `make push KEY=` to push with your own git login instead.
 
-1. On the box, create a key:
+Set it up once, on your own machine:
+
+```bash
+make deploy-key
+```
+
+1. Pick a long passphrase, such as 5 or more random words. The key file is public, so anyone can download it and try to guess the passphrase offline.
+2. If the `gh` CLI is logged in, the key is registered on GitHub automatically. If not, the command prints the key: add it under the repo's **Settings → Deploy keys → Add deploy key**, and tick **Allow write access**.
+3. Commit and push the key, then `git pull` it on the boxes:
 
    ```bash
-   ssh-keygen -t ed25519 -N '' -f ~/.ssh/llmbench_key -C llmbench && cat ~/.ssh/llmbench_key.pub
+   git commit -m "add push key" && git push
    ```
 
-2. On GitHub, open the repo's **Settings → Deploy keys → Add deploy key**, paste the printed line, and tick **Allow write access**.
-3. Push with it:
-
-   ```bash
-   make push KEY=~/.ssh/llmbench_key
-   ```
-
-Anyone holding the key file can push to the repo, so keep it on the box only. Delete it under **Deploy keys** to revoke it. GitHub requires a separate deploy key for each box.
+Anyone who knows the passphrase can push to `main`, and that includes code your boxes will run, so share it only with people you trust. To revoke the key, delete it under **Deploy keys**.
 
 If the box blocks port 22, add this to `~/.ssh/config` so SSH goes over port 443:
 
