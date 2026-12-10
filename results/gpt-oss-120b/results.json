@@ -1,0 +1,199 @@
+{
+ "meta": {
+  "url": "http://192.168.5.240:8765/v1",
+  "model": "gpt-oss:120b",
+  "label": "gpt-oss-120b",
+  "quick": false,
+  "info": {
+   "server": "vllm",
+   "max_ctx": 131072,
+   "models": [
+    "gpt-oss:120b"
+   ],
+   "cpt": {
+    "en": 4.309574468085106,
+    "fa": 2.618181818181818
+   },
+   "tokens_per_record": {
+    "en": 20.88888888888889,
+    "fa": 28.0
+   }
+  },
+  "args": {
+   "cmd": "run",
+   "url": "http://192.168.5.240:8765/v1",
+   "model": "auto",
+   "label": "gpt-oss-120b",
+   "out": null,
+   "suites": "all",
+   "quick": false,
+   "workers": 32,
+   "agent_workers": 8,
+   "max_context": null,
+   "max_tokens": 4096,
+   "extra_body": null,
+   "sla_ttft": 2.0,
+   "sla_tps": 10.0,
+   "max_users": 256
+  },
+  "updated": "2026-12-10 16:36:34"
+ },
+ "scorecard": [
+  {
+   "key": "perf.ttft",
+   "label": "Avg time to first token (1 user, ~1k prompt)",
+   "value": "0.411 s",
+   "num": 0.41129314256832006
+  },
+  {
+   "key": "perf.tps",
+   "label": "Decode speed (1 user)",
+   "value": "36.0 tok/s",
+   "num": 35.98862548371839
+  },
+  {
+   "key": "perf.prefill",
+   "label": "Prefill speed (32619-token prompt)",
+   "value": "3650 tok/s, TTFT 8.93 s",
+   "num": 3649.9989904915674
+  },
+  {
+   "key": "perf.users",
+   "label": "Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each)",
+   "value": "4",
+   "num": 4
+  },
+  {
+   "key": "perf.peak",
+   "label": "Peak throughput",
+   "value": "183 tok/s @ 16 users",
+   "num": 183.08767199324313
+  },
+  {
+   "key": "chat.shapes",
+   "label": "Mixed-role histories accepted by server",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.correct",
+   "label": "...and answered correctly",
+   "value": "12/13",
+   "num": 0.9230769230769231
+  },
+  {
+   "key": "chat.behavior",
+   "label": "Multi-turn behavior (recall, persona, instructions)",
+   "value": "3/4",
+   "num": 0.75
+  },
+  {
+   "key": "json.json_schema",
+   "label": "JSON schema mode (response_format)",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_object",
+   "label": "JSON object mode",
+   "value": "2/2 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.prompt_only",
+   "label": "JSON by prompt only",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "tools.score",
+   "label": "Function calling",
+   "value": "19/20",
+   "num": 0.95
+  },
+  {
+   "key": "persian.clean",
+   "label": "Persian answers with no script/language issues",
+   "value": "15/15",
+   "num": 1.0
+  },
+  {
+   "key": "persian.tokens",
+   "label": "Persian token cost vs English (same content)",
+   "value": "1.34x",
+   "num": 1.3404255319148937
+  },
+  {
+   "key": "rag.acc",
+   "label": "RAG answer accuracy (EN+FA)",
+   "value": "100.0% (±3.2, n=56)",
+   "num": 1.0
+  },
+  {
+   "key": "rag.halluc",
+   "label": "RAG hallucination when answer is absent",
+   "value": "0.0% (±12.1, n=12)",
+   "num": 0.0
+  },
+  {
+   "key": "rag.cite",
+   "label": "RAG correct citation (of right answers)",
+   "value": "100.0% (±3.2, n=56)",
+   "num": 1.0
+  },
+  {
+   "key": "longctx.eff",
+   "label": "Effective context (needle recall ≥ 90%)",
+   "value": "16k of 128k (32k: 80% recall)",
+   "num": 16384
+  },
+  {
+   "key": "evals.mmlu_pro",
+   "label": "MMLU-Pro (knowledge + reasoning)",
+   "value": "77.6% (±4.0, n=420)",
+   "num": 0.7761904761904762
+  },
+  {
+   "key": "evals.gsm8k",
+   "label": "GSM8K (grade-school math)",
+   "value": "95.6% (±2.6, n=250)",
+   "num": 0.956
+  },
+  {
+   "key": "evals.gmmlu_en",
+   "label": "Global-MMLU English",
+   "value": "89.3% (±3.5, n=300)",
+   "num": 0.8933333333333333
+  },
+  {
+   "key": "evals.gmmlu_fa",
+   "label": "Global-MMLU Persian (same questions)",
+   "value": "82.3% (±4.3, n=300)",
+   "num": 0.8233333333333334
+  },
+  {
+   "key": "evals.fa_gap",
+   "label": "Persian vs English gap (Global-MMLU)",
+   "value": "-7.0 points",
+   "num": -0.06999999999999995
+  },
+  {
+   "key": "agent.codex_ready",
+   "label": "Codex-ready (Responses API)",
+   "value": "yes",
+   "num": 1
+  },
+  {
+   "key": "agent.tasks",
+   "label": "Agent tasks, Codex-style (responses)",
+   "value": "14/17 (excel 7/9, powerpoint 5/6, code 2/2, Persian 2/3)",
+   "num": 0.8235294117647058
+  },
+  {
+   "key": "agent.malformed",
+   "label": "Malformed agent tool calls",
+   "value": "0 of 83",
+   "num": 0.0
+  }
+ ]
+}

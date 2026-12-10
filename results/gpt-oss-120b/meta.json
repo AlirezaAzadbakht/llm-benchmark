@@ -1,0 +1,39 @@
+{
+ "url": "http://192.168.5.240:8765/v1",
+ "model": "gpt-oss:120b",
+ "label": "gpt-oss-120b",
+ "quick": false,
+ "info": {
+  "server": "vllm",
+  "max_ctx": 131072,
+  "models": [
+   "gpt-oss:120b"
+  ],
+  "cpt": {
+   "en": 4.309574468085106,
+   "fa": 2.618181818181818
+  },
+  "tokens_per_record": {
+   "en": 20.88888888888889,
+   "fa": 28.0
+  }
+ },
+ "args": {
+  "cmd": "run",
+  "url": "http://192.168.5.240:8765/v1",
+  "model": "auto",
+  "label": "gpt-oss-120b",
+  "out": null,
+  "suites": "all",
+  "quick": false,
+  "workers": 32,
+  "agent_workers": 8,
+  "max_context": null,
+  "max_tokens": 4096,
+  "extra_body": null,
+  "sla_ttft": 2.0,
+  "sla_tps": 10.0,
+  "max_users": 256
+ },
+ "updated": "2026-12-10 16:36:34"
+}
