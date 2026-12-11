@@ -1,5 +1,5 @@
 """Stdlib OpenAI-compatible client: chat (plain + streamed with timings) and the Responses API."""
-import json, re, socket, time, urllib.error, urllib.request
+import http.client, json, re, socket, time, urllib.error, urllib.request
 
 # Endpoints live on the box or LAN: ignore HTTP(S)_PROXY so requests don't detour through a proxy.
 _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -71,7 +71,7 @@ class Client:
                     raise AccountError(str(e))
                 if e.status != 429 and e.status < 500 or i == retries:
                     raise
-            except (urllib.error.URLError, socket.timeout, ConnectionError, OSError):
+            except (urllib.error.URLError, socket.timeout, ConnectionError, OSError, http.client.HTTPException):  # IncompleteRead: cut mid-reply
                 if i == retries:
                     raise
             finally:

@@ -369,7 +369,7 @@ def suite(app, label):
                     (", %.0f s/case" % v["seconds"] if v["seconds"] is not None else "")
                 pick = "%s (READY%s)" % (ready[0], cost)
             else:
-                pick = "none READY"
+                pick = "no effort READY"
             rows.append((name + ".effort", label + ": best effort", pick, 1.0 if ready else 0.0))
         md = ["READY: every critical case passes and at least 80%% of all cases; RISKY: criticals pass, fewer than 80%%; "
               "NOT READY: a critical case fails or the context window is under %d. Cases the server refused because of the "
