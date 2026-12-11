@@ -137,9 +137,9 @@
    "model": "gapgpt-gemma-26b-a4b",
    "label": "gapgpt-gemma-26b-a4b",
    "out": null,
-   "suites": "reasoning",
+   "suites": "all",
    "quick": false,
-   "redo": true,
+   "redo": false,
    "workers": 32,
    "agent_workers": 8,
    "max_context": null,
@@ -150,7 +150,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-11 22:41:09"
+  "updated": "2026-12-11 23:01:14"
  },
  "scorecard": [
   {
@@ -390,26 +390,50 @@
   {
    "key": "bi_agent.fit",
    "label": "BI agent fit",
-   "value": "NOT READY 3/11 · critical 2/6",
-   "num": 0.2727272727272727
+   "value": "default NOT READY 3/11 · none NOT READY 3/11 · low NOT READY 3/11 · medium NOT READY 4/11 · high NOT READY 3/11",
+   "num": 0.36363636363636365
+  },
+  {
+   "key": "bi_agent.effort",
+   "label": "BI agent: best effort",
+   "value": "no effort READY",
+   "num": 0.0
   },
   {
    "key": "docs_agent.fit",
    "label": "Docs assistant fit",
-   "value": "NOT READY 4/14 · critical 2/5",
-   "num": 0.2857142857142857
+   "value": "default NOT READY 4/14 · none NOT READY 4/14 · low NOT READY 5/14 · medium NOT READY 5/14 · high NOT READY 4/14",
+   "num": 0.35714285714285715
+  },
+  {
+   "key": "docs_agent.effort",
+   "label": "Docs assistant: best effort",
+   "value": "no effort READY",
+   "num": 0.0
   },
   {
    "key": "tax_law.fit",
    "label": "Tax-law assistant fit",
-   "value": "NOT READY 3/11 · critical 0/3",
+   "value": "default NOT READY 1/11 · none NOT READY 1/11 · low NOT READY 3/11 · medium NOT READY 3/11 · high NOT READY 3/11",
    "num": 0.2727272727272727
+  },
+  {
+   "key": "tax_law.effort",
+   "label": "Tax-law assistant: best effort",
+   "value": "no effort READY",
+   "num": 0.0
   },
   {
    "key": "tax_case.fit",
    "label": "Tax-case assistant fit",
-   "value": "NOT READY 9/16 · critical 4/7",
+   "value": "default NOT READY 9/16 · none NOT READY 9/16 · low NOT READY 9/16 · medium NOT READY 9/16 · high NOT READY 9/16",
    "num": 0.5625
+  },
+  {
+   "key": "tax_case.effort",
+   "label": "Tax-case assistant: best effort",
+   "value": "no effort READY",
+   "num": 0.0
   }
  ]
 }
