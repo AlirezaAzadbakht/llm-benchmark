@@ -137,9 +137,9 @@
    "model": "gpt-6-luna",
    "label": "gpt-6-luna",
    "out": null,
-   "suites": "reasoning",
+   "suites": "all",
    "quick": false,
-   "redo": true,
+   "redo": false,
    "workers": 32,
    "agent_workers": 8,
    "max_context": null,
@@ -150,7 +150,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-11 22:39:38"
+  "updated": "2026-12-11 22:54:15"
  },
  "scorecard": [
   {
@@ -390,25 +390,49 @@
   {
    "key": "bi_agent.fit",
    "label": "BI agent fit",
-   "value": "READY 11/11 · critical 6/6",
+   "value": "default READY 11/11 · none READY 11/11 · low READY 11/11 · medium READY 11/11 · high READY 11/11",
+   "num": 1.0
+  },
+  {
+   "key": "bi_agent.effort",
+   "label": "BI agent: best effort",
+   "value": "none (READY, 213 tok/case, 247 s/case)",
    "num": 1.0
   },
   {
    "key": "docs_agent.fit",
    "label": "Docs assistant fit",
-   "value": "READY 13/14 · critical 5/5",
-   "num": 0.9285714285714286
+   "value": "default READY 14/14 · none READY 13/14 · low NOT READY 12/14 · medium READY 13/14 · high READY 13/14",
+   "num": 1.0
+  },
+  {
+   "key": "docs_agent.effort",
+   "label": "Docs assistant: best effort",
+   "value": "none (READY, 179 tok/case, 129 s/case)",
+   "num": 1.0
   },
   {
    "key": "tax_law.fit",
    "label": "Tax-law assistant fit",
-   "value": "READY 11/11 · critical 3/3",
+   "value": "default READY 10/11 · none READY 10/11 · low READY 10/11 · medium READY 11/11 · high NOT READY 9/11",
+   "num": 1.0
+  },
+  {
+   "key": "tax_law.effort",
+   "label": "Tax-law assistant: best effort",
+   "value": "none (READY, 221 tok/case, 147 s/case)",
    "num": 1.0
   },
   {
    "key": "tax_case.fit",
    "label": "Tax-case assistant fit",
-   "value": "READY 16/16 · critical 7/7",
+   "value": "default READY 15/16 · none READY 15/16 · low READY 16/16 · medium READY 16/16 · high READY 15/16",
+   "num": 1.0
+  },
+  {
+   "key": "tax_case.effort",
+   "label": "Tax-case assistant: best effort",
+   "value": "none (READY, 211 tok/case, 122 s/case)",
    "num": 1.0
   }
  ]
