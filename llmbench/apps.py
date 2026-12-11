@@ -176,7 +176,7 @@ def _content(m):
 def _trace(msgs):
     return {"calls": [], "results": [], "text": "", "rounds": 0, "malformed": 0, "dupes": 0, "cap": False, "cut": False,
             "ended": None, "error": None, "sources": "\n".join(_content(m) for m in msgs),
-            "tokens": 0, "reasoning_tokens": 0, "rejected": None, "fallback": None}
+            "tokens": 0, "reasoning_tokens": 0, "seconds": 0.0, "rejected": None, "fallback": None}
 
 
 def _parse(c):
@@ -206,6 +206,7 @@ def _send(t, effort, call, msgs, **kw):
     u = r.get("usage") or {}
     t["tokens"] += r.get("completion_tokens") or u.get("completion_tokens") or 0
     t["reasoning_tokens"] += r.get("reasoning_tokens") or (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
+    t["seconds"] += r.get("total") or r.get("seconds") or 0  # server time; a case's wall time also counts queueing behind other cases
     return r
 
 
@@ -304,11 +305,12 @@ def _verdict(its, max_ctx):
     if max_ctx and max_ctx < MIN_CTX:
         why.append("context %s < %d" % (max_ctx, MIN_CTX))
     verdict = "REJECTED" if not live else "NOT READY" if why else "READY" if ok >= 0.8 * len(live) else "RISKY"
-    timed = [i for i in live if "tokens" in i]  # legacy items (before per-effort runs) carry no cost
+    costed = [i for i in live if "tokens" in i]  # legacy items (before per-effort runs) carry no cost
+    timed = [i for i in live if "request_seconds" in i]  # early per-effort items timed the queue too: left out
     return {"verdict": verdict, "ok": ok, "n": len(live), "cok": cok, "ncrit": len(crit), "why": why,
             "rejected": [i for i in its if i.get("rejected")], "fallback": sum(1 for i in live if i.get("fallback")),
-            "tokens": sum(i["tokens"] for i in timed) / len(timed) if timed else None,
-            "seconds": sum(i.get("seconds") or 0 for i in timed) / len(timed) if timed else None}
+            "tokens": sum(i["tokens"] for i in costed) / len(costed) if costed else None,
+            "seconds": sum(i["request_seconds"] for i in timed) / len(timed) if timed else None}
 
 
 def _score(e, v):
@@ -330,14 +332,13 @@ def suite(app, label):
         def one(arg):
             case, effort = arg
             cid, critical, kind, msgs, checks = case[:5]
-            t0 = time.perf_counter()
             t = loop(ctx, app, msgs, cid, effort) if kind == "agent" else once(ctx, msgs, case[5] if len(case) > 5 else {}, effort)
             missed = grade(t, (AGENT if kind == "agent" else ONCE) + list(checks))
             it = {"ok": not missed and not t["rejected"], "critical": critical, "kind": kind, "missed": missed, "error": t["error"],
                   "rounds": t.get("rounds"), "text": t["text"][:4000],
                   "calls": [[n, json.dumps(a, ensure_ascii=False)[:300]] for n, a in t["calls"]][:20],
                   "effort": effort, "rejected": t["rejected"], "fallback": t["fallback"], "tokens": t["tokens"],
-                  "reasoning_tokens": t["reasoning_tokens"], "seconds": round(time.perf_counter() - t0, 1)}
+                  "reasoning_tokens": t["reasoning_tokens"], "request_seconds": round(t["seconds"], 1)}
             if effort != "default":
                 it["set"] = "effort=" + effort  # compare pairs each effort across runs on its own
             return it
@@ -364,7 +365,8 @@ def suite(app, label):
                            key=lambda e: (per[e]["tokens"] is None, per[e]["tokens"] or 0, _effort_order(e)))
             if ready:
                 v = per[ready[0]]
-                cost = ", %s tok/case, %.0f s/case" % (format(round(v["tokens"]), ","), v["seconds"]) if v["tokens"] is not None else ""
+                cost = (", %s tok/case" % format(round(v["tokens"]), ",") if v["tokens"] is not None else "") + \
+                    (", %.0f s/case" % v["seconds"] if v["seconds"] is not None else "")
                 pick = "%s (READY%s)" % (ready[0], cost)
             else:
                 pick = "none READY"
@@ -372,7 +374,7 @@ def suite(app, label):
         md = ["READY: every critical case passes and at least 80%% of all cases; RISKY: criticals pass, fewer than 80%%; "
               "NOT READY: a critical case fails or the context window is under %d. Cases the server refused because of the "
               "reasoning effort are not scored.\n" % MIN_CTX,
-              "| effort | verdict | pass | critical | tokens/case | s/case | notes |", "|---|---|---|---|---|---|---|"]
+              "| effort | verdict | pass | critical | tokens/case | request s/case | notes |", "|---|---|---|---|---|---|---|"]
         for e in order:
             v = per[e]
             notes = v["why"] + (["%d rejected: %s" % (len(v["rejected"]), v["rejected"][0]["rejected"][:120])] if v["rejected"] else []) \

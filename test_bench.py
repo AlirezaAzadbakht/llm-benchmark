@@ -102,8 +102,8 @@ def reasoning_unit():
     rows = dict((r[0], r[2]) for r in bi_agent.summarize([it("a", True, True), it("b", True, False)], {})[0])
     assert rows == {"bi_agent.fit": "READY 2/2 · critical 1/1"}, rows  # legacy single run: unchanged row
     items = [it("a", True, True), it("b", True, False),  # legacy items count as default
-             it("a@high", True, True, effort="high", tokens=900, seconds=3), it("b@high", False, False, effort="high", tokens=800, seconds=2),
-             it("a@none", True, True, effort="none", tokens=90, seconds=1), it("b@none", True, False, effort="none", tokens=80, seconds=1),
+             it("a@high", True, True, effort="high", tokens=900, request_seconds=3), it("b@high", False, False, effort="high", tokens=800, request_seconds=2),
+             it("a@none", True, True, effort="none", tokens=90, request_seconds=1), it("b@none", True, False, effort="none", tokens=80, request_seconds=1),
              it("a@minimal", False, True, effort="minimal", rejected="HTTP 400: Unsupported value: reasoning_effort")]
     rows, md = bi_agent.summarize(items, {})
     rows = dict((r[0], r[2]) for r in rows)

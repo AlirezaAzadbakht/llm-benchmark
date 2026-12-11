@@ -98,8 +98,17 @@ class Client:
         return body
 
     def chat(self, messages, **kw):
-        """Non-streamed chat. Returns {text, reasoning, tool_calls, finish, usage, raw_text}."""
-        r = self.post("/chat/completions", self._body(messages, kw))
+        """Non-streamed chat. Returns {text, reasoning, tool_calls, finish, usage, raw_text, seconds}.
+        seconds = the request alone, not the wait for a free slot under the shared cap."""
+        body, took = self._body(messages, kw), []
+
+        def fn():
+            t0 = time.perf_counter()
+            with self._open(self.url + "/chat/completions", body) as resp:
+                out = json.loads(resp.read())
+            took.append(time.perf_counter() - t0)
+            return out
+        r = self._call(fn)
         ch = (r.get("choices") or [{}])[0]
         msg = ch.get("message") or {}
         raw = msg.get("content") or ""
@@ -108,7 +117,7 @@ class Client:
         return {"text": strip_think(raw), "raw_text": raw,
                 "reasoning": msg.get("reasoning_content") or msg.get("reasoning") or "",
                 "tool_calls": msg.get("tool_calls") or [], "finish": ch.get("finish_reason"),
-                "usage": r.get("usage") or {}}
+                "usage": r.get("usage") or {}, "seconds": took[-1]}
 
     def stream_chat(self, messages, retries=0, **kw):
         """Streamed chat with timings and reassembled tool calls. ttft = first token of any kind (reasoning or content).
