@@ -14,7 +14,10 @@ SYSTEM = {"en": "Answer the question using only the documents. Be brief. Cite th
                 "If the documents do not contain the answer, reply exactly: NOT FOUND",
           "fa": "فقط بر اساس اسناد به پرسش پاسخ بده و کوتاه بنویس. شناسه سند را داخل کروشه بیاور، مثل [doc-3]. "
                 "اگر پاسخ در اسناد نیست، دقیقاً بنویس: NOT FOUND"}
-REFUSAL = ["not found", "یافت نشد", "پیدا نشد", "موجود نیست", "وجود ندارد", "نیامده", "اطلاعاتی"]
+REFUSAL = ["not found", "not mentioned", "no information", "not contain", "n't contain", "not provided",
+           "یافت نشد", "پیدا نشد", "موجود نیست", "وجود ندارد", "نیامده", "اطلاعاتی", "ذکر نشده"]
+KINDS = ("single5", "single20", "single100", "multihop", "conflict", "aggregate", "unanswerable", "missing_attr", "near_name")
+UNANSWERABLE = ("unanswerable", "missing_attr", "near_name")  # the right reply is NOT FOUND
 
 
 def _products(rng, lang, n):
@@ -44,9 +47,14 @@ def _ask(lang, en, fa):
 def make_case(kind, lang, seed):
     """-> (docs list of (doc_id, text), question, expected answer or None if unanswerable, doc_id to cite)"""
     rng = random.Random("%s-%s-%d" % (kind, lang, seed))
-    n = {"single5": 5, "single20": 20, "multihop": 6, "conflict": 6, "unanswerable": 8}[kind]
+    n = {"single5": 5, "single20": 20, "single100": 100, "multihop": 6, "conflict": 6, "aggregate": 40, "unanswerable": 8,
+         "missing_attr": 8, "near_name": 8}[kind]
     ps = _products(rng, lang, n + 1)
     target, extra = ps[0], ps[-1]
+    if kind == "aggregate":  # target = the unique longest warranty among >= 3 products of its team
+        for p in ps[1:3]:
+            p["team"] = target["team"]
+        target["warranty"] = max(p["warranty"] for p in ps[1:n] if p["team"] == target["team"]) + 6
     docs = [_ptext(p, lang) for p in ps[:n]]
     q = _ask(lang, "How many months of warranty does %s have?" % target["name"], "گارانتی %s چند ماه است؟" % target["name"])
     ans = str(target["warranty"])
@@ -68,8 +76,20 @@ def make_case(kind, lang, seed):
         q = _ask(lang, "What is the current price of %s? Use the most recent information." % target["name"],
                  "قیمت فعلی %s چقدر است؟ از جدیدترین اطلاعات استفاده کن." % target["name"])
         ans = str(new)
+    elif kind == "aggregate":
+        q = _ask(lang, "Which product released by the %s team has the longest warranty?" % target["team"],
+                 "کدام محصولِ عرضه‌شده توسط تیم %s طولانی‌ترین گارانتی را دارد؟" % target["team"])
+        ans = target["name"]
     elif kind == "unanswerable":
         docs = docs[1:] + [_ptext(extra, lang)]
+        ans = None
+    elif kind == "missing_attr":  # the product is there, the fact asked for is not
+        q = _ask(lang, "What is the battery life of %s?" % target["name"], "عمر باتری %s چقدر است؟" % target["name"])
+        ans = None
+    elif kind == "near_name":  # asks about "Vexa Router 41" when only "Vexa Router 14" exists
+        names, (base, num) = {p["name"] for p in ps}, target["name"].rsplit(" ", 1)
+        near = next(x for x in ["%s %s" % (base, num[::-1])] + ["%s %d" % (base, i) for i in range(10, 100)] if x not in names)
+        q = _ask(lang, "How many months of warranty does %s have?" % near, "گارانتی %s چند ماه است؟" % near)
         ans = None
     rng.shuffle(docs)
     ids = list(range(1, len(docs) + 1))
@@ -95,7 +115,7 @@ def grade(text, ans, cites):
 
 
 def run(ctx):
-    per = 3 if ctx.quick else {"single5": 8, "single20": 8, "multihop": 6, "conflict": 6, "unanswerable": 6}
+    per = 3 if ctx.quick else dict({k: 6 for k in KINDS}, single5=8, single20=8)
 
     def one(case):
         kind, lang, seed = case
@@ -111,7 +131,7 @@ def run(ctx):
         return g
 
     cases = []
-    for kind in ("single5", "single20", "multihop", "conflict", "unanswerable"):
+    for kind in KINDS:
         for lang in ("en", "fa"):
             for s in range(per if isinstance(per, int) else per[kind]):
                 cases.append(("%s-%s-%d" % (kind, lang, s), (kind, lang, s)))
@@ -119,8 +139,8 @@ def run(ctx):
 
 
 def summarize(items, meta):
-    ans = [i for i in items if i["kind"] != "unanswerable"]
-    una = [i for i in items if i["kind"] == "unanswerable"]
+    ans = [i for i in items if i["kind"] not in UNANSWERABLE]
+    una = [i for i in items if i["kind"] in UNANSWERABLE]
     cit = [i for i in ans if i["ok"]]
     rows = [("rag.acc", "RAG answer accuracy (EN+FA)", synth.pct(sum(1 for i in ans if i["ok"]), len(ans)),
              sum(1 for i in ans if i["ok"]) / max(1, len(ans))),
@@ -129,7 +149,7 @@ def summarize(items, meta):
             ("rag.cite", "RAG correct citation (of right answers)", synth.pct(sum(1 for i in cit if i.get("cited")), len(cit)),
              sum(1 for i in cit if i.get("cited")) / max(1, len(cit)))]
     md = ["| kind | EN | FA |", "|---|---|---|"]
-    for kind in ("single5", "single20", "multihop", "conflict", "unanswerable"):
+    for kind in KINDS:
         cells = []
         for lang in ("en", "fa"):
             g = [i for i in items if i["kind"] == kind and i["lang"] == lang]

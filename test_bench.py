@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 os.environ["FAKE_API_KEY"] = "sk-must-not-leak"  # before llmbench.agent builds the agent's env
-from llmbench import agent, evals, rag, synth, tools  # noqa: E402
+from llmbench import agent, analysis, evals, longctx, persian, rag, report, synth, tools  # noqa: E402
 from llmbench.client import strip_think  # noqa: E402
 
 
@@ -20,7 +20,8 @@ def unit():
     assert synth.extract_json('```json\n{"a": 1}\n```') == ({"a": 1}, False)
     assert synth.check_schema({"a": "x"}, {"type": "object", "required": ["a"], "properties": {"a": {"type": "integer"}}})
     assert strip_think("<think>hmm</think>hi") == "hi" and strip_think("hmm</think> hi") == "hi"
-    assert evals.mcq_letter("so... Answer: **C**", 4) == "C" and evals.math_answer("total\nAnswer: 1,234") == 1234
+    assert evals.mcq_letter("so... Answer: **C**", 4) == "C" and evals.mcq_letter("Answer: J", 10) == "J"
+    assert report.mcnemar(59, 12) < 1e-6 and 0.2 < report.mcnemar(35, 46) < 0.35 and report.mcnemar(0, 0) == 1.0
     ok, _, _ = tools.grade([{"function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], "", [("get_weather", {"city": "lisbon"})])
     assert ok
     docs, q, ans, cites = rag.make_case("single5", "fa", 0)
@@ -29,6 +30,27 @@ def unit():
     docs, q, ans, cites = rag.make_case("multihop", "en", 0)
     assert len(cites) >= 2, "multi-hop answers may cite either hop"
     assert rag.grade("NOT FOUND", None, [])["ok"]
+    for kind in rag.UNANSWERABLE:
+        docs, q, ans, cites = rag.make_case(kind, "en", 0)
+        assert ans is None and rag.grade("Vexa Router 41 has a 12-month warranty.", None, [])["hallucinated"]
+    docs, q, ans, cites = rag.make_case("aggregate", "en", 0)
+    assert len(docs) == 40 and rag.grade("It is %s [doc-%d]." % (ans, cites[0]), ans, cites) == {"ok": True, "cited": True}
+    text, nd = longctx.build(4.0, "en", 4000, [0.1, 0.5, 0.9], "t", "aviation")
+    assert text.count("aviation") == 3 and longctx.agg_score("\n".join(n["name"] for n in nd) + "\nCount: 3", nd) == 1.0
+    assert longctx.agg_score("\n".join(n["name"] for n in nd) + "\nCount: 4", nd) == 0.75, "a wrong count must fail"
+    bad = json.dumps({"to": "ops@x.io", "subject": "x", "body": tools.BODY.replace("\n", " ")})
+    assert not tools.grade([{"function": {"name": "send_email", "arguments": bad}}], "", dict((c[0], c[2]) for c in tools.CASES)["escaping_args"])[0]
+    check = dict((i, dict(c)) for i, _, c in persian.CONSTRAINED)
+    assert check["kpi_table"]["table with 4 data rows"]("| شاخص | مقدار | هدف |\n|---|---|---|\n" + "| الف | ۱ | ۲ |\n" * 4)
+    assert not check["kpi_table"]["Persian digits only"]("| فروش | 10 |") and check["priorities"]["5 numbered items"]("\n".join("%s. مورد" % d for d in "۱۲۳۴۵"))
+    d = analysis.make_data(0, "en")
+    assert analysis.grade_question("growth", "...\nAnswer: %.1f%%" % d["answers"]["growth"], d["answers"]["growth"])["ok"]
+    assert not analysis.grade_question("q3drop", "Answer: Atlantis", d["answers"]["q3drop"])["ok"]
+    r, p = d["hit"]
+    brief = "\n".join(["- Biggest risk: %s %s fell in Q3 2025." % (analysis.REGION["en"][r], analysis.PRODUCT["en"][p]),
+                       "- Margins held.", "- Costs tracked revenue.", "- Targets mostly met.", "- Recover that line first."])
+    assert analysis.grade_briefing(brief, d, "en")["ok"]
+    assert analysis.grade_briefing(brief.replace("Margins held", "Margins rose 94.6%"), d, "en")["invented"] == ["94.6%"]
     d = tempfile.mkdtemp()
     open(os.path.join(d, "a.py"), "w").write("def f():\n    return 1\n\nx = 2\n")
     ok, msg = agent.apply_patch("*** Begin Patch\n*** Update File: a.py\n@@ def f():\n-    return 1\n+    return 42\n"
@@ -194,6 +216,7 @@ def main():
     assert subprocess.run([agent.PY, agent.TASKS, "selftest"], capture_output=True, env=agent.PYENV_ENV).returncode == 0, "agent task checkers broken"
     print("agent task checkers ok")
 
+    ThreadingHTTPServer.request_queue_size = 256  # default listen backlog of 5 resets connections under the overload test
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Mock)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = "http://127.0.0.1:%d/v1" % srv.server_address[1]
@@ -202,9 +225,12 @@ def main():
         bench("run", "--url", url, "--quick", "--out", out, "--workers", "16")
         its = items(out)
         suites = {i["suite"] for i in its}
-        assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "longctx", "evals", "agent"}, suites
+        assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "analysis", "longctx", "evals", "agent"}, suites
         by = {(i["suite"], i["id"]): i for i in its}
         assert by[("perf", "single")]["counted"] == "usage" and by[("perf", "conc-1")]["sla_ok"]
+        assert by[("perf", "mixed-1")]["sla_ok"] and by[("perf", "shared-1")]["sla_ok"], (by[("perf", "mixed-1")], by[("perf", "shared-1")])
+        o = by[("perf", "overload")]
+        assert o["errors"] == 0 and o["after_ok"] and o["alone"] == [4, 4] and o["under"][1] and o["under"][0] == o["under"][1], o
         assert by[("chat", "shape:developer_role")]["accepted"] is False and by[("chat", "shape:baseline")]["ok"]
         assert by[("longctx", "en-4096-d50")]["score"] == 1.0, by[("longctx", "en-4096-d50")]
         assert by[("json", "json_schema:person")]["ok"] and by[("tools", "weather_basic")]["ok"]
@@ -214,6 +240,10 @@ def main():
         assert os.path.exists(os.path.join(out, "agent", "code_fix", "notes.txt")), "apply_patch through shell did not run"
         rep = open(os.path.join(out, "report.md"), encoding="utf-8").read()
         assert "Codex-ready (Responses API) | yes" in rep and "Persian responses for review" in rep, rep[:1500]
+        for row in ("Business analysis on a data table", "Persian instructions, every constraint kept", "Long-context aggregation",
+                    "SuperGPQA hard", "Agent tokens per task", "Max concurrent users, mixed traffic", "Longest pause mid-reply",
+                    "Right answers under overload", "Serves a new user right after overload"):
+            assert row in rep, row
         print("end-to-end quick run ok (%d items)" % len(its))
 
         # resume: drop the second half of the results, rerun, expect the same ids exactly once
@@ -239,7 +269,7 @@ def main():
         print("redo ok")
 
         r = bench("compare", out, out)
-        assert "Codex-ready" in r.stdout
+        assert "Codex-ready" in r.stdout and "Can these runs be told apart?" in r.stdout and "| evals.mmlu_pro |" in r.stdout
         print("compare ok")
     finally:
         srv.shutdown()

@@ -1,21 +1,23 @@
-"""Find one detail among thousands of near-identical records, across context lengths and depths."""
-import random
+"""Find one detail among thousands of near-identical records, across context lengths and depths, and aggregate scattered ones."""
+import random, re
 
 from . import synth
 from .client import APIError
 
-LENGTHS = [1024, 4096, 8192, 16384, 32768, 65536, 131072]
+LENGTHS = [1024, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576]
 DEPTHS = [0.0, 0.25, 0.5, 0.75, 1.0]
 Q = {"en": ("What is the employee code of %s? Answer with just the code.",
             "What are the employee codes of %s? List each name with its code."),
      "fa": ("کد کارمندی %s چیست؟ فقط کد را بنویس.", "کدهای کارمندی %s چیست؟ هر نام را با کدش بنویس.")}
+AGG_Q = ("List every employee who works in the aviation department, each with their city. "  # aviation: not in synth.DEPT
+         "Then finish with a final line of the form 'Count: N' giving how many there are.")
 
 
-def build(cpt, lang, n_tokens, depths, seed):
+def build(cpt, lang, n_tokens, depths, seed, dept=None):
     rng = random.Random(seed)
     needles, names = [], set()
     while len(needles) < len(depths):
-        r = synth.record(rng, lang)
+        r = synth.record(rng, lang, dept=dept)
         if r["name"] not in names:
             names.add(r["name"])
             needles.append(r)
@@ -26,8 +28,9 @@ def build(cpt, lang, n_tokens, depths, seed):
 
 
 def run(ctx):
-    mx, gen = ctx.info.get("max_ctx"), ctx.max_tokens  # reasoning models think before answering: same budget as other suites
-    lengths = [L for L in LENGTHS if not mx or L <= mx]
+    # reasoning models think before answering, but the budget is carved out of the context at the server's limit: cap it
+    mx, gen = ctx.info.get("max_ctx"), min(ctx.max_tokens, 16384)
+    lengths = [L for L in LENGTHS if L <= (mx or 131072)]  # unknown limit (hosted gateway): stop at 128k, pass --max-context
     if mx and (not lengths or mx > lengths[-1] * 1.2) and mx <= LENGTHS[-1] * 2:
         lengths.append(mx)  # also test right at the server's limit
     if ctx.quick:
@@ -38,26 +41,35 @@ def run(ctx):
         for d in depths:
             cases.append(("en-%d-d%d" % (L, d * 100), ("en", L, [d], "single")))
         cases.append(("en-%d-multi" % L, ("en", L, [0.2, 0.5, 0.8], "multi")))
+        r = random.Random("agg-%d" % L)  # 4-7 records of a department nobody else is in, scattered: list and count them
+        cases.append(("en-%d-agg" % L, ("en", L, sorted(r.random() for _ in range(r.randint(4, 7))), "agg")))
     for L in [x for x in lengths if x in (4096, 16384, 32768)][: 1 if ctx.quick else 3]:
         cases.append(("fa-%d-d50" % L, ("fa", L, [0.5], "single")))
 
     def one(case):
         lang, L, ds, kind = case
         target = min(L, mx - gen - 256) if mx else L
-        text, needles = build(ctx.info["cpt"][lang], lang, target, ds, "%s-%d-%s" % (lang, L, ds))
+        text, needles = build(ctx.info["cpt"][lang], lang, target, ds, "%s-%d-%s" % (lang, L, ds), "aviation" if kind == "agg" else None)
         sep = " و " if lang == "fa" else ", "
-        q = Q[lang][0] % needles[0]["name"] if kind == "single" else Q[lang][1] % sep.join(n["name"] for n in needles)
+        q = (Q[lang][0] % needles[0]["name"] if kind == "single" else AGG_Q if kind == "agg" else
+             Q[lang][1] % sep.join(n["name"] for n in needles))
         head = "فهرست زیر سوابق کارمندان است.\n\n" if lang == "fa" else "Below is a list of employee records.\n\n"
         base = {"len": L, "depth": ds[0], "lang": lang, "kind": kind}
         try:
             r = ctx.client.chat([{"role": "user", "content": head + text + "\n\n" + q}], max_tokens=gen)
         except APIError as e:
             return dict(base, score=0.0, rejected=True, error=str(e)[:300])
-        found = sum(1 for n in needles if synth.has(r["text"], n["code"]))
         pt = r["usage"].get("prompt_tokens")
-        return dict(base, score=found / len(needles), prompt_tokens=pt, truncated=bool(pt and pt < 0.8 * target),
+        score = agg_score(r["text"], needles) if kind == "agg" else sum(1 for n in needles if synth.has(r["text"], n["code"])) / len(needles)
+        return dict(base, score=score, k=len(needles), prompt_tokens=pt, truncated=bool(pt and pt < 0.8 * target),
                     cut=r["finish"] == "length", reply=r["text"][:300])
     ctx.map("longctx", cases, one, workers=min(8, ctx.args.workers))
+
+
+def agg_score(text, needles):
+    """(names found + right count) / (K + 1): 1.0 only when every planted record is listed and counted right."""
+    m = re.findall(r"count\s*[:：]\s*(\d+)", synth.normalize(text))
+    return (sum(1 for n in needles if synth.has(text, n["name"])) + (bool(m) and int(m[-1]) == len(needles))) / (len(needles) + 1)
 
 
 def summarize(items, meta):
@@ -80,9 +92,18 @@ def summarize(items, meta):
         val += " (%s)" % "; ".join(([("%dk: %.0f%% recall" % (miss // 1024, 100 * recall[miss]))] if miss else []) +
                                   (["%d replies hit max_tokens" % cut] if cut else []))
     rows = [("longctx.eff", "Effective context (needle recall ≥ 90%)", val, eff)]
+    agg = {i["len"]: i for i in items if i["kind"] == "agg"}
+    if agg:
+        a_eff = 0
+        for L in sorted(agg):  # longest length where it and every shorter one list and count all planted records
+            if agg[L]["score"] < 1:
+                break
+            a_eff = L
+        rows.append(("longctx.agg", "Long-context aggregation (list + count scattered records)", "%dk; %d/%d lengths right" % (
+            a_eff // 1024, sum(1 for i in agg.values() if i["score"] >= 1), len(agg)), a_eff))
     md = ["Needle grid (EN, one record among near-identical distractors; cell = found?):", "",
-          "| length | " + " | ".join("%d%%" % (d * 100) for d in depths) + " | 3 needles | recall |",
-          "|---|" + "---|" * (len(depths) + 2)]
+          "| length | " + " | ".join("%d%%" % (d * 100) for d in depths) + " | 3 needles | aggregate | recall |",
+          "|---|" + "---|" * (len(depths) + 3)]
     by = {i["id"]: i for i in items}
     for L in lengths:
         cells = []
@@ -92,6 +113,8 @@ def summarize(items, meta):
                          (" (trunc)" if i.get("truncated") else "") + (" (cut)" if i.get("cut") else ""))
         m = by.get("en-%d-multi" % L)
         cells.append("%d/3" % round(m["score"] * 3) if m and not m.get("rejected") else "—")
+        g = by.get("en-%d-agg" % L)
+        cells.append("—" if not g or g.get("rejected") else "✔" if g["score"] >= 1 else "✘ %.0f%%" % (100 * g["score"]))
         md.append("| %dk | %s | %.0f%% |" % (L // 1024, " | ".join(cells), 100 * recall[L]))
     fa = [i for i in items if i["lang"] == "fa"]
     if fa:

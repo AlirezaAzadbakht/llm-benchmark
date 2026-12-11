@@ -23,8 +23,10 @@ make quick URL=http://localhost:8000/v1 LABEL=qwen-awq      # ~10 min smoke run
 ```
 
 ```bash
-make run URL=http://localhost:8000/v1 LABEL=qwen-awq        # full run, ~45 min
+make run URL=http://localhost:8000/v1 LABEL=qwen-awq        # full run: hours for reasoning models
 ```
+
+A full run of a reasoning model takes hours on a GPU server, and can take days when the model is offloaded to CPU (KTransformers, llama.cpp with offload). It resumes, so stop and restart it whenever you need to.
 
 ```bash
 make compare RUNS="results/qwen-bf16 results/qwen-awq results/qwen-q4km"
@@ -87,24 +89,30 @@ If the box can't reach GitHub at all, copy the run back with `scp -r box:llm-ben
 
 | suite | question it answers |
 |---|---|
-| `perf` | Avg time to first token, decode tok/s, prefill speed (1k–32k prompts), and **max concurrent users**: a sweep over 1, 2, 4, … 256 users finds the most that still get p95 TTFT ≤ `--sla-ttft` (2 s) and ≥ `--sla-tps` (10 tok/s) each |
+| `perf` | Avg time to first token, decode tok/s, prefill speed (1k–32k prompts), and **max concurrent users**: sweeps over 1, 2, 4, … 256 users find the most that still get p95 TTFT ≤ `--sla-ttft` (2 s) and ≥ `--sla-tps` (10 tok/s) each. There are three sweeps:<br>• **chat**: 1k-token prompts<br>• **mixed**: 70% chat, 20% 8k RAG, 10% 32k documents. Also reports the **longest pause mid-reply**, which shows when someone else's long prompt freezes your stream<br>• **shared**: every user shares one 4k system prompt, which shows whether prefix caching works<br>Then an **overload** test runs 2× the users the chat sweep could serve, back to back with mixed traffic, for 3 minutes. It reports errors, p95 TTFT, pauses, whether throughput drops as the load goes on, whether answers with a known result stay right under load (vs. the server idle), and whether the server serves a new user right afterwards |
 | `chat` | Which mixed-role histories the server accepts (multiple or mid-conversation system messages, consecutive turns, `developer` role, content parts, tool messages…), and whether the model then answers correctly. Also: recall across 20 turns, persona, latest instruction wins |
 | `json` | `response_format` json_schema / json_object support and validity, and JSON from prompting alone (EN + FA values) |
-| `tools` | Function calling: tool choice, argument types and enums, arrays, parallel calls, staying quiet when no tool fits, `tool_choice`, using tool results, Persian requests |
-| `persian` | 15 Persian prompts checked for script purity, Arabic ي/ك, leaked Chinese/Cyrillic, and repetition loops. **Full answers go in the report for you to judge fluency.** Also: Persian token cost vs English |
-| `rag` | Fictional knowledge base (EN + FA): answer in 1 of 5 / 1 of 20 chunks, multi-hop, conflicting versions, citations, and the **hallucination rate** when the answer isn't there |
-| `longctx` | Find one record among thousands of near-identical ones, at 1k to 128k tokens and 5 depths. Gives the **effective context**. Detects silent truncation |
-| `evals` | MMLU-Pro (420), GSM8K (250), Global-MMLU English vs Persian (the same 300 questions), each with a 95% confidence interval |
-| `agent` | (1) **Codex-ready?** Checks that `/v1/responses` covers what Codex CLI needs (streaming, function calls, tool results, `store:false` replay, developer messages). (2) An emulated Codex loop runs 17 tasks: Excel (aggregate, formulas, cleaning, lookups, charts, formats, Persian/RTL), PowerPoint (outline, edit, build a deck with a chart, notes, Persian deck, reorder/delete), and code (fix failing tests, write a script) |
+| `tools` | Function calling among 28 tools, 20 of them near-miss decoys: tool choice, argument types and enums, nested objects and arrays, up to 4 parallel calls, string arguments with quotes, newlines, JSON and Persian (these break weak tool-call parsers), staying quiet when no tool fits, `tool_choice`, using tool results, referring back 8 turns, Persian requests |
+| `persian` | 15 open Persian prompts checked for script purity, Arabic ي/ك, leaked Chinese/Cyrillic, and repetition loops. **Full answers go in the report for you to judge fluency.** Plus 10 manager-style prompts (briefing, decision memo, KPI table, board minutes…), each with 3–5 constraints checked by code: item counts, word limits, required words, Persian digits only, no Latin letters. Also: Persian token cost vs English |
+| `rag` | Fictional knowledge base (EN + FA): answer in 1 of 5 / 20 / 100 chunks, multi-hop, conflicting versions, "which product has the longest warranty" over 40 chunks, citations, and the **hallucination rate** on three traps: the product isn't there, the product is there but the fact asked for isn't, and a near-identical name ("Router 41" when only "Router 14" exists) |
+| `analysis` | Business analysis for managers (EN + FA): a 288-row sales table (24 months × 4 regions × 3 products) in the prompt, with exact questions (YoY growth, which region drove the Q3 drop, margin, months below target, revenue share, best month) and a 5-bullet CEO briefing that must name the planted problem and **must not invent percentages** |
+| `longctx` | Find one record among thousands of near-identical ones, from 1k up to 1M tokens (as far as the server allows) and 5 depths. Gives the **effective context**. Also, at every length, list and count 4–7 records scattered through the context (**aggregation**, which separates models long after single-needle recall is perfect). Detects silent truncation |
+| `evals` | MMLU-Pro (420), SuperGPQA hard (400 graduate-level questions with 10 options), Global-MMLU English vs Persian (the same 300 questions), each with a 95% confidence interval and the number of replies cut at max_tokens |
+| `agent` | (1) **Codex-ready?** Checks that `/v1/responses` covers what Codex CLI needs (streaming, function calls, tool results, `store:false` replay, developer messages). (2) An emulated Codex loop runs 21 tasks: Excel (aggregate, formulas, cleaning, lookups, charts, formats, Persian/RTL, reconcile bank vs ledger, monthly pivot with growth), PowerPoint (outline, edit, build a deck with a chart, notes, Persian deck, reorder/delete, Persian executive deck from data), and code (fix failing tests, write a script, fix 3 bugs across a package). Also reports median tokens per task |
 
 ### Execution order and concurrency
 - `perf` runs first and alone, so its timings are clean.
 - Every other suite then runs in parallel. They share one cap on in-flight requests (`--workers`, default 32).
 - Agent tasks run 8 at a time (`--agent-workers`).
 
-### Comparing quantizations
-- Read the ±CI next to each eval score. Two quantizations whose intervals overlap aren't meaningfully different on that test.
-- The full run uses bigger samples, so its intervals are tighter.
+### Comparing models and quantizations
+- `compare` ends with **"Can these runs be told apart?"**: one line per suite (and per eval set) on the items every run answered.
+  - Runs are ranked by accuracy on those shared items.
+  - Neighbours are compared item by item with an exact McNemar test: `>` (p < 0.05) is a real difference, `≈` is not.
+  - This is far more sensitive than checking whether ±CIs overlap, because every run answers the same questions.
+- **all pass** is the share of items every run got right. When it is near 100%, that suite is too easy to rank those models.
+- A quick run and a full run compare on the items they share, so a slow box can run `--quick` and still be ranked, with less certainty.
+- An eval score followed by "N cut" lost N answers to the token cap. Raise `--max-tokens` before reading it as a weaker model.
 
 ## Options
 
@@ -113,8 +121,8 @@ If the box can't reach GitHub at all, copy the run back with `scp -r box:llm-ben
 --quick                 small samples
 --model NAME            if the server hosts several models (default: auto)
 --api-key KEY           or env OPENAI_API_KEY
---max-context N         override detected context length
---max-tokens N          generation cap for quality tests (default 4096; thinking models need room)
+--max-context N         override detected context length (longctx stops at 128k when the server doesn't report one)
+--max-tokens N          generation cap for quality tests (default 32768: reasoning models think for a long time)
 --extra-body JSON       merged into every chat request, e.g. '{"chat_template_kwargs":{"enable_thinking":false}}'
 --sla-ttft S --sla-tps N   what "a user is served well" means for the concurrency sweep
 --max-users N           concurrency sweep ceiling (default 256)
@@ -132,6 +140,7 @@ make run URL=... ARGS="--sla-ttft 3 --max-users 128"
   - Tool calls need `--enable-auto-tool-choice --tool-call-parser <hermes|llama3_json|mistral|…>`.
   - Codex needs a vLLM version with the Responses API.
 - **llama.cpp:** tool calls and proper chat templates need `--jinja`. Set `-c` to the context you want tested.
+- **Comparing several models:** run each one in the same mode (for example thinking on, with its recommended sampling via `--extra-body`) and put the mode in `LABEL`. Otherwise you compare settings, not models.
 - **Ollama:** the default context is small, and it **silently truncates** longer prompts. The report warns when that happens. Raise it with `OLLAMA_CONTEXT_LENGTH`.
 
 ## Agent suite notes

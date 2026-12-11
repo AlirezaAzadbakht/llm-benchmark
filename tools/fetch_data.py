@@ -30,11 +30,11 @@ def hf(endpoint, **q):
     return json.loads(get(HF + endpoint + "?" + urllib.parse.urlencode(q)))
 
 
-def rows_at(dataset, config, offsets, where=None):
+def rows_at(dataset, config, offsets, where=None, split="test"):
     """Rows at the given offsets, fetched one 100-row page at a time (the API rate-limits bursts)."""
     pages = {}
     for p in sorted(set(o // 100 for o in offsets)):
-        q = dict(dataset=dataset, config=config, split="test", offset=p * 100, length=100)
+        q = dict(dataset=dataset, config=config, split=split, offset=p * 100, length=100)
         if where:
             q["where"] = where
         pages[p] = [r["row"] for r in hf("/filter" if where else "/rows", **q)["rows"]]
@@ -63,13 +63,13 @@ def mmlu_pro(per_cat=30):
     write("mmlu_pro.jsonl", out)
 
 
-def gsm8k(n=250):
-    rows = []
-    for off in range(0, 1319, 100):
-        rows += [r["row"] for r in hf("/rows", dataset="openai/gsm8k", config="main", split="test", offset=off, length=100)["rows"]]
-    idx = random.Random(2).sample(range(len(rows)), n)
-    write("gsm8k.jsonl", [{"id": "gsm8k-%d" % i, "question": rows[i]["question"],
-                           "answer": rows[i]["answer"].split("####")[-1].strip().replace(",", "")} for i in idx])
+def supergpqa(n=400):
+    """Graduate-level 10-option MCQ, 'hard' rows only: frontier models still have headroom here (GSM8K is saturated)."""
+    where = "\"difficulty\"='hard'"
+    total = hf("/filter", dataset="m-a-p/SuperGPQA", config="default", split="train", where=where, offset=0, length=1)["num_rows_total"]
+    rows = rows_at("m-a-p/SuperGPQA", "default", random.Random(4).sample(range(total), n), where, split="train")
+    write("supergpqa.jsonl", [{"id": "sgpqa-%s" % r["uuid"], "category": r["discipline"], "question": r["question"],
+                               "options": r["options"], "answer": r["answer_letter"]} for r in rows])
 
 
 def global_mmlu(n=300):
@@ -99,6 +99,6 @@ def agent_assets():
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
-    for fn in (agent_assets, gsm8k, global_mmlu, mmlu_pro):
+    for fn in (agent_assets, supergpqa, global_mmlu, mmlu_pro):
         if len(sys.argv) < 2 or fn.__name__ in sys.argv[1:]:
             fn()

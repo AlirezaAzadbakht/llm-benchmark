@@ -42,7 +42,7 @@ def sse(resp):
 
 
 class Client:
-    def __init__(self, url, model=None, api_key=None, extra_body=None, timeout=900, sem=None):
+    def __init__(self, url, model=None, api_key=None, extra_body=None, timeout=3600, sem=None):
         self.url = url.rstrip("/")
         self.root = re.sub(r"/v1$", "", self.url)
         self.model, self.api_key, self.timeout, self.sem = model, api_key, timeout, sem
@@ -118,8 +118,8 @@ class Client:
 
         def fn():
             t0 = time.perf_counter()
-            first = None
-            chunks, text, usage = 0, [], {}
+            first = last = None
+            chunks, text, usage, stall = 0, [], {}, 0.0
             with self._open(self.url + "/chat/completions", body) as resp:
                 for ev in sse(resp):
                     if ev.get("usage"):
@@ -129,8 +129,10 @@ class Client:
                         piece = (d.get("content") or "") + (d.get("reasoning_content") or d.get("reasoning") or "")
                         if piece or d.get("tool_calls"):
                             chunks += 1
-                            if first is None:
-                                first = time.perf_counter()
+                            now = time.perf_counter()
+                            first = first or now
+                            stall = max(stall, now - (last or now))  # longest pause mid-reply: other users' prefills block it
+                            last = now
                             text.append(d.get("content") or "")
             t1 = time.perf_counter()
             ctoks = usage.get("completion_tokens") or chunks
@@ -141,7 +143,7 @@ class Client:
             burst = tps is not None and tps > 5000
             return {"ttft": first - t0, "total": t1 - t0, "completion_tokens": ctoks,
                     "prompt_tokens": usage.get("prompt_tokens"), "counted": "usage" if usage else "chunks",
-                    "decode_tps": ctoks / (t1 - t0) if burst else tps, "burst": burst,
+                    "decode_tps": ctoks / (t1 - t0) if burst else tps, "burst": burst, "stall": stall,
                     "text": strip_think("".join(text))}
         return self._call(fn, retries=0)
 

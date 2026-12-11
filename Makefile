@@ -22,7 +22,7 @@ RUN_ARGS = --url $(URL) --model $(MODEL) $(if $(LABEL),--label $(LABEL)) $(if $(
 
 .PHONY: run quick suite report compare push deploy-key test vendor
 
-run:      ## full benchmark (~45 min), resumable: rerun the same command after an interruption
+run:      ## full benchmark (hours for reasoning models), resumable: rerun the same command after an interruption
 	$(PY) bench.py run $(RUN_ARGS)
 
 quick:    ## ~10 min smoke run (results go to results/<label>-quick)

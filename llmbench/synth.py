@@ -25,14 +25,14 @@ def person(rng, lang):
     return rng.choice(FIRST[lang]) + " " + rng.choice(LAST[lang])
 
 
-def record(rng, lang, name=None):
+def record(rng, lang, name=None, dept=None):
     """One haystack line: a person with an employee code. Every line is a near-identical distractor."""
-    name, city, dept, c = name or person(rng, lang), rng.choice(CITY[lang]), rng.choice(DEPT[lang]), code(rng)
+    name, city, dept, c = name or person(rng, lang), rng.choice(CITY[lang]), dept or rng.choice(DEPT[lang]), code(rng)
     if lang == "fa":
         s = "%s از %s در بخش %s کار می‌کند و کد کارمندی او %s است." % (name, city, dept, c)
     else:
         s = "%s from %s works in the %s department and has employee code %s." % (name, city, dept, c)
-    return {"name": name, "code": c, "text": s}
+    return {"name": name, "code": c, "city": city, "text": s}
 
 
 def haystack(rng, lang, n_chars, avoid=()):

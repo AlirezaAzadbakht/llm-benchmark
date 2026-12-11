@@ -26,12 +26,48 @@ TOOLS = [
     fn("lookup_order", "Look up an order by id.", {"order_id": S}, ["order_id"]),
     fn("set_thermostat", "Set a room's temperature.", {"room": {"type": "string", "enum": ["living", "bedroom", "office"]},
                                                        "temperature": {"type": "number"}}, ["room", "temperature"]),
+    fn("create_invoice", "Create an invoice.", {
+        "customer": {"type": "object", "properties": {"name": S, "email": S}, "required": ["name", "email"]},
+        "lines": {"type": "array", "items": {"type": "object", "properties": {"sku": S, "qty": {"type": "integer"}, "price": {"type": "number"}},
+                                             "required": ["sku", "qty", "price"]}},
+        "due_date": {"type": "string", "description": "YYYY-MM-DD"}}, ["customer", "lines"]),
 ]
+# Near-miss decoys: real catalogs are big and full of look-alikes. None of them is the right answer to any case below.
+TOOLS += [fn(n, d, {k: S for k in a}, a[:1]) for n, d, a in [
+    ("get_weather_forecast", "Weather forecast for the coming days (not current conditions).", ["city", "days"]),
+    ("get_weather_history", "Weather on a past date.", ["city", "date"]),
+    ("get_air_quality", "Air quality index for a city.", ["city"]),
+    ("search_hotels", "Search hotels.", ["city", "check_in", "nights"]),
+    ("search_trains", "Search train connections.", ["origin", "destination", "date"]),
+    ("get_flight_status", "Live status of a flight by flight number.", ["flight_number"]),
+    ("book_flight", "Book a flight id returned by search_flights.", ["flight_id"]),
+    ("create_task", "Add a to-do item.", ["title", "due"]),
+    ("update_event", "Move an existing calendar event.", ["event_id", "start"]),
+    ("cancel_event", "Cancel a calendar event.", ["event_id"]),
+    ("draft_email", "Save an email as a draft without sending it.", ["to", "subject", "body"]),
+    ("reply_email", "Reply to a received email by message id.", ["message_id", "body"]),
+    ("send_sms", "Send a text message to a phone number.", ["phone", "text"]),
+    ("send_slack_message", "Post to a Slack channel.", ["channel", "text"]),
+    ("get_exchange_rate", "Today's exchange rate between two currencies (no amount).", ["from_currency", "to_currency"]),
+    ("lookup_customer", "Look up a customer by customer id.", ["customer_id"]),
+    ("lookup_invoice", "Look up an existing invoice by invoice id.", ["invoice_id"]),
+    ("refund_order", "Refund an order.", ["order_id", "amount"]),
+    ("get_thermostat", "Read a room's current temperature setting.", ["room"]),
+    ("set_lights", "Set a room's light level.", ["room", "level"]),
+]]
 U = lambda t: {"role": "user", "content": t}
 
 
 def call(name, args, cid="c1"):
     return {"id": cid, "type": "function", "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}}
+
+
+def lines(*want):
+    """Invoice lines as an unordered set of (sku, qty, price)."""
+    return lambda v: sorted((synth.normalize(l["sku"]), float(l["qty"]), float(l["price"])) for l in v) == sorted(want)
+
+
+BODY = 'Hi team,\nplease set "retries": 3 in {"net": {"retries": 3}} and don\'t use C:\\temp.\nمرسی'
 
 
 # expect: list of (name, {arg: value-or-callable}) calls, "none" for no call, or ("text", substring) for final answer
@@ -72,6 +108,23 @@ CASES = [
     ("fa_use_result", [U("هوای تبریز چطوره؟ به فارسی جواب بده."), {"role": "assistant", "content": None, "tool_calls": [call("get_weather", {"city": "Tabriz"})]},
                        {"role": "tool", "tool_call_id": "c1", "content": '{"temp_c": -4, "sky": "snow"}'}],
      ("text", lambda t: "4" in synth.normalize(t) and synth.script_stats(t)["fa"] > 0.6)),
+    ("nested_args", [U("Create an invoice for Lena Ortiz (lena@ortiz.io): 3 x SKU-A1 at 19.99 and 1 x SKU-Z9 at 250, due 2026-07-01.")],
+     [("create_invoice", {"customer": lambda v: synth.normalize(v["name"]) == "lena ortiz" and v["email"] == "lena@ortiz.io",
+                          "lines": lines(("sku-a1", 3, 19.99), ("sku-z9", 1, 250)), "due_date": "2026-07-01"})]),
+    ("escaping_args", [U("Send an email to ops@x.io with subject 'Config fix' and exactly this body (keep the line breaks):\n" + BODY)],
+     [("send_email", {"to": "ops@x.io", "body": lambda v: v.strip() == BODY})]),
+    ("parallel_4", [U("What's the weather right now in Oslo, Cairo, Lima and Perth?")],
+     [("get_weather", {"city": c}) for c in ("oslo", "cairo", "lima", "perth")]),
+    ("refers_to_turn_1", [U("My work email is mina@corp.io, remember it."), {"role": "assistant", "content": "Got it."},
+                          U("What's 15% of 80?"), {"role": "assistant", "content": "12."},
+                          U("Weather in Rome?"), {"role": "assistant", "content": None, "tool_calls": [call("get_weather", {"city": "Rome"})]},
+                          {"role": "tool", "tool_call_id": "c1", "content": '{"temp_c": 18, "sky": "sunny"}'},
+                          {"role": "assistant", "content": "It's 18°C and sunny in Rome."},
+                          U("Email that weather to my work email with the subject 'Rome weather'.")],
+     [("send_email", {"to": "mina@corp.io", "subject": "rome weather", "body": lambda v: "18" in v})]),
+    ("fa_invoice", [U("یک فاکتور برای سارا کریمی (sara@karimi.ir) صادر کن: ۲ عدد SKU-F1 به قیمت ۱۲۰ و ۵ عدد SKU-F2 به قیمت ۴۰.")],
+     [("create_invoice", {"customer": lambda v: "سارا" in v["name"] and v["email"] == "sara@karimi.ir",
+                          "lines": lines(("sku-f1", 2, 120), ("sku-f2", 5, 40))})]),
 ]
 
 

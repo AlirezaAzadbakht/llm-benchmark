@@ -8,7 +8,7 @@
 import argparse, json, os, random, re, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from llmbench import agent, chat, evals, longctx, perf, persian, rag, report, synth, tools
+from llmbench import agent, analysis, chat, evals, longctx, perf, persian, rag, report, synth, tools
 from llmbench.client import APIError, Client
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +20,7 @@ SUITES = {
     "tools": (tools.run, tools.summarize),
     "persian": (persian.run, persian.summarize),
     "rag": (rag.run, rag.summarize),
+    "analysis": (analysis.run, analysis.summarize),
     "longctx": (longctx.run, longctx.summarize),
     "evals": (evals.run, evals.summarize),
     "agent": (agent.run, agent.summarize),
@@ -198,7 +199,7 @@ def main():
     r.add_argument("--workers", type=int, default=32, help="max requests in flight across all suites")
     r.add_argument("--agent-workers", type=int, default=8, help="agent tasks run at once")
     r.add_argument("--max-context", type=int, help="override detected context length")
-    r.add_argument("--max-tokens", type=int, default=4096, help="generation cap for quality tests (thinking models need room)")
+    r.add_argument("--max-tokens", type=int, default=32768, help="generation cap for quality tests (thinking models need room)")
     r.add_argument("--extra-body", help="JSON merged into every chat request, e.g. '{\"chat_template_kwargs\":{\"enable_thinking\":false}}'")
     r.add_argument("--sla-ttft", type=float, default=2.0, help="p95 TTFT seconds a user tolerates")
     r.add_argument("--sla-tps", type=float, default=10.0, help="median decode tok/s each user needs")

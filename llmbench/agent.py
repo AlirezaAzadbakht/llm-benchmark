@@ -5,7 +5,7 @@ The loop mirrors what Codex CLI sends a third-party model: its default base inst
 context message, over /v1/responses with store=false and full-history replay. If the endpoint fails conformance,
 it falls back to chat completions so the model is still measured.
 """
-import glob, json, os, platform, re, shutil, signal, subprocess, tarfile, time
+import glob, json, os, platform, re, shutil, signal, statistics, subprocess, tarfile, time
 
 from .client import AccountError, APIError, output_text
 
@@ -438,6 +438,8 @@ def summarize(items, meta):
         calls = sum(i["tool_calls"] for i in tasks)
         rows.append(("agent.malformed", "Malformed agent tool calls", "%d of %d" % (sum(i["malformed"] for i in tasks), calls),
                      sum(i["malformed"] for i in tasks) / max(1, calls)))
+        tok = statistics.median(i["tokens"] for i in tasks)
+        rows.append(("agent.tokens", "Agent tokens per task (median)", "%d" % tok, tok))
         if tasks[0]["mode"] != "responses":
             md.append("**Tasks ran over chat completions because the Responses API checks failed: Codex CLI cannot use this endpoint as served.**\n")
         md += ["| task | lang | result | turns | tool calls | malformed | failed cmds | tokens | seconds | detail |",

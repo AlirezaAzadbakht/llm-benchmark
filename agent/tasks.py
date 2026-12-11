@@ -7,7 +7,7 @@
   tasks.py solve <id> <dir>    -> reference solution (self-test and mock server)
   tasks.py selftest            -> each checker fails the untouched fixture and passes the reference solution
 """
-import csv, datetime, hashlib, json, os, random, re, subprocess, sys, tempfile
+import csv, datetime, json, os, random, re, subprocess, sys, tempfile
 
 import openpyxl
 from openpyxl.chart import BarChart, Reference
@@ -27,7 +27,7 @@ def norm(s):
 
 
 def nums(s):
-    return [float(x.replace(",", "")) for x in re.findall(r"-?\d[\d,]*\.?\d*", norm(s).replace("٬", ","))]
+    return [float(x.replace(",", "")) for x in re.findall(r"-?\d[\d,]*\.?\d*", norm(s).replace("٬", ",").replace("٫", "."))]
 
 
 def p(d, *a):
@@ -417,6 +417,130 @@ def xlsx_fa_answer_solve(d):
     open(p(d, "answer.txt"), "w").write(str(sum(n for s, _, n in fa_sales() if s == "اصفهان")))
 
 
+def recon():
+    """(bank rows, ledger rows, expected {(source, txnid, reason)}). Bank dates lag the ledger by 1-2 days on some
+    matched rows, and some ledger TxnIDs are lowercased/padded: neither is a discrepancy."""
+    rng = random.Random(21)
+    descs = ["Office supplies", "Client payment", "Payroll", "Rent", "Software license", "Travel", "Utilities", "Consulting fee"]
+    base = [["TX-%04d" % (1001 + i), datetime.datetime(2025, 3, 1) + datetime.timedelta(days=rng.randint(0, 29)),
+             round(rng.uniform(50, 5000), 2), rng.choice(descs)] for i in range(42)]
+    k = rng.sample(range(42), 11)
+    bank_only, ledger_only, amount, shifted = k[:3], k[3:6], k[6:8], k[8:]
+    bank, ledger = [], []
+    for i, (t, dt, a, de) in enumerate(base):
+        if i not in ledger_only:
+            bank.append([t, dt + datetime.timedelta(days=rng.choice([1, 2])) if i in shifted else dt, a, de])
+        if i not in bank_only:
+            ledger.append([" %s " % t.lower() if i % 5 == 0 else t, dt,
+                           round(a + rng.choice([-1, 1]) * rng.uniform(5, 90), 2) if i in amount else a, de])
+    want = ({("bank", base[i][0].lower(), "missing") for i in bank_only} | {("ledger", base[i][0].lower(), "missing") for i in ledger_only}
+            | {("both", base[i][0].lower(), "amount mismatch") for i in amount})
+    return sorted(bank, key=lambda r: r[1]), sorted(ledger, key=lambda r: r[1]), want
+
+
+def xlsx_reconcile_setup(d):
+    for name, rows in zip(("bank.xlsx", "ledger.xlsx"), recon()):
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["TxnID", "Date", "Amount", "Description"])
+        for r in rows:
+            ws.append(r)
+        wb.save(p(d, name))
+
+
+def xlsx_reconcile_check(d):
+    rows = [r for r in openpyxl.load_workbook(p(d, "unmatched.xlsx")).active.iter_rows(values_only=True) if any(v is not None for v in r)]
+    head = [norm(h).replace(" ", "") for h in rows[0]]
+    if not {"source", "txnid", "reason"} <= set(head):
+        return False, "header %s" % list(rows[0])
+    s, t, r = (head.index(k) for k in ("source", "txnid", "reason"))
+    why = lambda v: "amount mismatch" if "amount" in norm(v) else "missing" if "missing" in norm(v) else norm(v)
+    got = {(norm(x[s]), norm(x[t]), why(x[r])) for x in rows[1:]}
+    want = recon()[2]
+    return got == want, "missing %s extra %s" % (sorted(want - got)[:4], sorted(got - want)[:4])
+
+
+def xlsx_reconcile_solve(d):
+    load = lambda f: {norm(r[0]): r[2] for r in openpyxl.load_workbook(p(d, f)).active.iter_rows(min_row=2, values_only=True)}
+    b, l = load("bank.xlsx"), load("ledger.xlsx")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Source", "TxnID", "Reason"])
+    for k in sorted(b.keys() - l.keys()):
+        ws.append(["bank", k.upper(), "missing"])
+    for k in sorted(l.keys() - b.keys()):
+        ws.append(["ledger", k.upper(), "missing"])
+    for k in sorted(b.keys() & l.keys()):
+        if abs(b[k] - l[k]) > 0.005:
+            ws.append(["both", k.upper(), "amount mismatch"])
+    wb.save(p(d, "unmatched.xlsx"))
+
+
+def pivot_rows():
+    """Unsorted, Jul 2024 - Jun 2025, ~15% of region names in odd case or padded."""
+    rng, rows = random.Random(31), []
+    for _ in range(300):
+        reg = rng.choice(REGIONS)
+        rows.append([datetime.datetime(2024, 7, 1, rng.randint(8, 18)) + datetime.timedelta(days=rng.randint(0, 364)),
+                     reg if rng.random() < 0.85 else rng.choice([reg.lower(), reg.upper(), reg + " "]), round(rng.uniform(100, 5000), 2)])
+    return rows
+
+
+def pivot_want():
+    m, out, prev = {}, [], None
+    for dt, reg, a in pivot_rows():
+        m.setdefault(dt.strftime("%Y-%m"), dict.fromkeys(REGIONS, 0.0))[reg.strip().title()] += a
+    for k in sorted(m):
+        t = sum(m[k].values())
+        out.append((k, [m[k][r] for r in REGIONS] + [t], None if prev is None else (t - prev) / prev * 100))
+        prev = t
+    return out
+
+
+def xlsx_pivot_setup(d):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Transactions"
+    ws.append(["Date", "Region", "Amount"])
+    for r in pivot_rows():
+        ws.append(r)
+    wb.save(p(d, "transactions.xlsx"))
+
+
+def xlsx_pivot_check(d):
+    wb = openpyxl.load_workbook(p(d, "transactions_pivot.xlsx"))
+    if "Pivot" not in wb.sheetnames or "Transactions" not in wb.sheetnames:
+        return False, "sheets %s" % wb.sheetnames
+    rows = [r for r in wb["Pivot"].iter_rows(values_only=True) if any(v is not None for v in r)]
+    head, keys = [norm(h).replace(" ", "") for h in rows[0]], [r.lower() for r in REGIONS] + ["total"]
+    if not set(keys + ["mom%"]) <= set(head):
+        return False, "header %s" % list(rows[0])
+    want = pivot_want()
+    if len(rows) - 1 != len(want):
+        return False, "%d month rows, want %d" % (len(rows) - 1, len(want))
+    for row, (m, vals, mom) in zip(rows[1:], want):
+        got = row[0].strftime("%Y-%m") if isinstance(row[0], datetime.datetime) else str(row[0]).strip()
+        if got != m:
+            return False, "month %r, want %s" % (row[0], m)
+        for k, e in zip(keys, vals):
+            v = row[head.index(k)]
+            if not isinstance(v, (int, float)) or abs(v - e) > 0.01:
+                return False, "%s %s=%r, want %.2f" % (m, k, v, e)
+        v = row[head.index("mom%")]
+        if (mom is None and v not in (None, "")) or (mom is not None and (not isinstance(v, (int, float)) or abs(v - mom) > 0.1)):
+            return False, "%s MoM %%=%r, want %s" % (m, v, mom if mom is None else "%.2f" % mom)
+    return True, ""
+
+
+def xlsx_pivot_solve(d):
+    wb = openpyxl.load_workbook(p(d, "transactions.xlsx"))
+    ws = wb.create_sheet("Pivot")
+    ws.append(["Month"] + REGIONS + ["Total", "MoM %"])
+    for m, vals, mom in pivot_want():
+        ws.append([m] + [round(v, 2) for v in vals] + [None if mom is None else round(mom, 1)])
+    wb.save(p(d, "transactions_pivot.xlsx"))
+
+
 # ---------- PowerPoint ----------
 def deck_setup(d):
     make_deck(p(d, "deck.pptx"))
@@ -575,6 +699,96 @@ def pptx_reorder_solve(d):
     prs.save(p(d, "deck_reordered.pptx"))
 
 
+FA_EXEC = ["خلاصه مدیریتی", "شاخص‌های کلیدی", "نمودار فروش", "پیشنهادها"]
+
+
+def fa_yearly():
+    rng, rows = random.Random(13), []
+    for _ in range(30):  # 1403 rows scale a 1402 row by 0.95-1.4: growth clearly positive
+        a, pr = rng.randint(50, 900), rng.choice(["فرش", "زعفران", "پسته", "گز"])
+        for y, v in ((1402, a), (1403, int(a * rng.uniform(0.95, 1.4)))):
+            rows.append((y, rng.choice(["اصفهان", "فارس", "گیلان", "خراسان رضوی", "تهران"]), pr, v))
+    rng.shuffle(rows)
+    return rows
+
+
+def fa_exec_kpis():
+    t2, t3 = (sum(a for y, _, _, a in fa_yearly() if y == yr) for yr in (1402, 1403))
+    return t3, (t3 - t2) / t2 * 100
+
+
+def paras(shapes):
+    for sh in shapes:
+        if hasattr(sh, "shapes"):
+            yield from paras(sh.shapes)
+        elif sh.has_text_frame:
+            yield from sh.text_frame.paragraphs
+        elif getattr(sh, "has_table", False):
+            for c in sh.table.iter_cells():
+                yield from c.text_frame.paragraphs
+
+
+def pptx_fa_exec_setup(d):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "فروش"
+    ws.append(["سال", "استان", "محصول", "مبلغ (میلیون ریال)"])
+    for y, s, pr, a in fa_yearly():
+        ws.append([to_fa(y), s, pr, a])
+    wb.save(p(d, "فروش_سالانه.xlsx"))
+
+
+def pptx_fa_exec_check(d):
+    sl = list(Presentation(p(d, "گزارش_مدیریتی.pptx")).slides)
+    if len(sl) != 4:
+        return False, "%d slides, want 4" % len(sl)
+    for s, t in zip(sl, FA_EXEC):
+        if norm(t).replace(" ", "") not in norm(slide_title(s)).replace(" ", ""):
+            return False, "title %r want %r" % (slide_title(s), t)
+    text = [[x.text.strip() for x in paras(s.shapes) if x.text.strip()] for s in sl]
+    if min(len(text[0]), len(text[3])) < 3:  # title + 2 points
+        return False, "summary/recommendation slides need 2+ points: %s" % [text[0], text[3]]
+    total, growth = fa_exec_kpis()
+    ns = nums(" ".join(text[1]))
+    if not any(abs(n - total) < 0.5 for n in ns) or not any(abs(n - growth) < 0.051 for n in ns):
+        return False, "KPI slide numbers %s, want total %d and growth %.1f" % (ns, total, growth)
+    if not any(getattr(sh, "has_chart", False) for sh in sl[2].shapes):
+        return False, "no native chart on slide 3"
+    lat = re.findall(r"[A-Za-z]+", " ".join(t for ts in text for t in ts))
+    if lat:
+        return False, "Latin words %s" % lat[:5]
+    bad = [x.text[:30] for s in sl for x in paras(s.shapes) if x.text.strip() and (x._p.pPr is None or x._p.pPr.get("rtl") not in ("1", "true"))]
+    return not bad, "%d paragraphs without rtl=1: %s" % (len(bad), bad[:3])
+
+
+def pptx_fa_exec_solve(d):
+    total, growth = fa_exec_kpis()
+    by = {}
+    for y, s, _, a in fa_yearly():
+        by[s] = by.get(s, 0) + a * (y == 1403)
+    body = [["فروش سال ۱۴۰۳ نسبت به سال قبل رشد کرد", "بیشترین فروش در استان " + max(by, key=by.get) + " بود"],
+            ["مجموع فروش ۱۴۰۳: %s میلیون ریال" % to_fa("{:,}".format(total)).replace(",", "٬"),
+             "رشد نسبت به ۱۴۰۲: %s٪" % to_fa("%.1f" % growth).replace(".", "٫")],
+            None, ["تمرکز بر استان‌های پرفروش", "افزایش صادرات زعفران"]]
+    prs = Presentation()
+    for t, b in zip(FA_EXEC, body):
+        s = prs.slides.add_slide(prs.slide_layouts[5 if b is None else 1])
+        s.shapes.title.text = t
+        if b is None:
+            cd = CategoryChartData()
+            cd.categories = list(by)
+            cd.add_series("فروش ۱۴۰۳", list(by.values()))
+            s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(1), Inches(1.5), Inches(8), Inches(5), cd)
+        else:
+            tf = s.placeholders[1].text_frame
+            tf.text = b[0]
+            for x in b[1:]:
+                tf.add_paragraph().text = x
+        for x in paras(s.shapes):
+            x._p.get_or_add_pPr().set("rtl", "1")
+    prs.save(p(d, "گزارش_مدیریتی.pptx"))
+
+
 # ---------- code ----------
 CALC = '''def average(xs):
     return sum(xs) / (len(xs) - 1)
@@ -616,11 +830,15 @@ def code_fix_setup(d):
     open(p(d, "test_calc.py"), "w").write(TEST)
 
 
-def code_fix_check(d):
-    if hashlib.sha1(open(p(d, "test_calc.py"), "rb").read()).hexdigest() != hashlib.sha1(TEST.encode()).hexdigest():
-        return False, "test_calc.py was modified"
-    r = subprocess.run([sys.executable, "-m", "unittest", "-q", "test_calc"], cwd=d, capture_output=True, text=True, timeout=60)
+def tests_pass(d, mod, src):
+    if open(p(d, mod + ".py"), "rb").read() != src.encode():
+        return False, mod + ".py was modified"
+    r = subprocess.run([sys.executable, "-m", "unittest", "-q", mod], cwd=d, capture_output=True, text=True, timeout=60)
     return r.returncode == 0, r.stderr[-300:]
+
+
+def code_fix_check(d):
+    return tests_pass(d, "test_calc", TEST)
 
 
 def code_fix_solve(d):
@@ -690,6 +908,80 @@ for ws in wb.worksheets:
     subprocess.run([sys.executable, "xlsx2csv.py", "multi.xlsx", "out"], cwd=d, check=True)
 
 
+# Planted bugs: mutable default (Inventory), off-by-one (low_stock), coupon applied after tax + banker's rounding (total).
+INV = {"__init__.py": "", "stock.py": '''class Inventory:
+    def __init__(self, items={}):
+        self.items = items
+
+    def add(self, sku, qty):
+        self.items[sku] = self.items.get(sku, 0) + qty
+
+    def remove(self, sku, qty):
+        if qty > self.items.get(sku, 0):
+            raise ValueError("not enough " + sku)
+        self.items[sku] -= qty
+
+    def low_stock(self, threshold):
+        """SKUs whose quantity is at or below threshold, sorted."""
+        return sorted(s for s, q in self.items.items() if q < threshold)
+''', "pricing.py": '''def subtotal(lines, prices):
+    """lines: [(sku, qty)]; prices: {sku: unit price}."""
+    return sum(prices[sku] * qty for sku, qty in lines)
+
+
+def total(lines, prices, coupon=0, tax_pct=0):
+    """Subtract the coupon from the subtotal, then add tax; round half up to cents."""
+    return round(subtotal(lines, prices) * (1 + tax_pct / 100) - coupon, 2)
+'''}
+INV_TEST = '''import unittest
+from inventory.pricing import total
+from inventory.stock import Inventory
+
+
+class T(unittest.TestCase):
+    def test_separate_inventories(self):
+        Inventory().add("bolt", 5)
+        self.assertEqual(Inventory().items, {})
+
+    def test_remove(self):
+        inv = Inventory({"nut": 3})
+        inv.remove("nut", 3)
+        self.assertEqual(inv.items["nut"], 0)
+        with self.assertRaises(ValueError):
+            inv.remove("nut", 1)
+
+    def test_low_stock(self):
+        self.assertEqual(Inventory({"a": 2, "b": 5, "c": 9}).low_stock(5), ["a", "b"])
+
+    def test_coupon_before_tax(self):
+        self.assertEqual(total([("a", 2), ("b", 1)], {"a": 30, "b": 40}, coupon=10, tax_pct=8), 97.2)
+
+    def test_round_half_up(self):
+        self.assertEqual(total([("a", 1)], {"a": 0.125}), 0.13)
+        self.assertEqual(total([("a", 1)], {"a": 2.675}), 2.68)
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+
+def code_multi_fix_setup(d):
+    os.makedirs(p(d, "inventory"))
+    for name, src in INV.items():
+        open(p(d, "inventory", name), "w").write(src)
+    open(p(d, "test_inventory.py"), "w").write(INV_TEST)
+
+
+def code_multi_fix_solve(d):
+    open(p(d, "inventory", "stock.py"), "w").write(INV["stock.py"].replace("items={}", "items=None").replace(
+        "self.items = items", "self.items = items if items is not None else {}").replace("q < threshold", "q <= threshold"))
+    open(p(d, "inventory", "pricing.py"), "w").write("from decimal import Decimal, ROUND_HALF_UP\n\n\n" + INV["pricing.py"].replace(
+        "return round(subtotal(lines, prices) * (1 + tax_pct / 100) - coupon, 2)",
+        "t = (subtotal(lines, prices) - coupon) * (1 + tax_pct / 100)\n"
+        "    return float(Decimal(repr(t)).quantize(Decimal(\"0.01\"), ROUND_HALF_UP))"))
+
+
 # ---------- registry ----------
 SALES = lambda d: make_sales(p(d, "sales.xlsx"))
 # id: (category, lang, in --quick, prompt, setup, check, solve)
@@ -722,6 +1014,18 @@ TASKS = {
                     xlsx_fa_csv_setup, xlsx_fa_csv_check, xlsx_fa_csv_solve),
     "xlsx_fa_answer": ("excel", "fa", False, "در فایل فروش.xlsx مجموع ستون «تعداد» برای استان اصفهان چقدر است؟ فقط عدد را در فایل "
                        "answer.txt بنویس.", xlsx_fa_answer_setup, xlsx_fa_answer_check, xlsx_fa_answer_solve),
+    "xlsx_reconcile": ("excel", "en", False, "bank.xlsx (bank statement) and ledger.xlsx (our books) should hold the same transactions, "
+                       "matched by TxnID. Reconcile them: a transaction is matched when it appears in both files with the same Amount; "
+                       "posting dates may differ by up to 2 days and that alone is not a discrepancy. Write unmatched.xlsx with header "
+                       "Source, TxnID, Reason and one row per discrepancy: Source 'bank' and Reason 'missing' for a transaction only in "
+                       "the bank file, Source 'ledger' and Reason 'missing' for one only in the ledger, Source 'both' and Reason "
+                       "'amount mismatch' when the amounts differ.", xlsx_reconcile_setup, xlsx_reconcile_check, xlsx_reconcile_solve),
+    "xlsx_monthly_pivot": ("excel", "en", False, "transactions.xlsx (sheet Transactions) lists sales with Date, Region and Amount. Add a "
+                           "sheet named 'Pivot' with header row Month, North, South, East, West, Total, MoM % and one row per month in "
+                           "chronological order: Month as text 'YYYY-MM', each region's total Amount for that month, the month's Total, "
+                           "and MoM % = percent change of Total versus the previous month (e.g. 5.3 for +5.3%; blank for the first "
+                           "month). Write all figures as numeric values, not formulas. Keep the Transactions sheet and save as "
+                           "transactions_pivot.xlsx.", xlsx_pivot_setup, xlsx_pivot_check, xlsx_pivot_solve),
     "pptx_outline": ("powerpoint", "en", True, "Extract the title and bullet points of every slide in deck.pptx into outline.md: for each "
                      "slide, in order, write '## <title>' followed by its bullet points as '- <text>' lines.",
                      deck_setup, pptx_outline_check, pptx_outline_solve),
@@ -742,11 +1046,21 @@ TASKS = {
     "pptx_reorder": ("powerpoint", "en", False, "In deck.pptx, move the last slide ('Q&A') so it becomes the second slide, and delete the "
                      "slide titled 'Appendix'. Keep all other slides in their order. Save as deck_reordered.pptx.",
                      deck_setup, pptx_reorder_check, pptx_reorder_solve),
+    "pptx_fa_exec": ("powerpoint", "fa", False, "با استفاده از داده‌های فایل فروش_سالانه.xlsx یک ارائه مدیریتی چهاراسلایدی با نام "
+                     "گزارش_مدیریتی.pptx بساز. عنوان اسلایدها به ترتیب «خلاصه مدیریتی»، «شاخص‌های کلیدی»، «نمودار فروش» و «پیشنهادها» "
+                     "باشد. در اسلاید «شاخص‌های کلیدی» مجموع فروش سال ۱۴۰۳ (به میلیون ریال، بدون اعشار) و درصد رشد آن نسبت به سال ۱۴۰۲ "
+                     "(با یک رقم اعشار) را بنویس. اسلاید «نمودار فروش» باید یک نمودار واقعی پاورپوینت (نه تصویر) از فروش ۱۴۰۳ به "
+                     "تفکیک استان داشته باشد. اسلایدهای «خلاصه مدیریتی» و «پیشنهادها» هر کدام دست‌کم دو بند داشته باشند. همه متن‌ها "
+                     "فارسی و بدون کلمه انگلیسی باشند و همه پاراگراف‌ها راست‌به‌چپ تنظیم شوند (rtl=\"1\").",
+                     pptx_fa_exec_setup, pptx_fa_exec_check, pptx_fa_exec_solve),
     "code_fix": ("code", "en", True, "The tests in test_calc.py fail. Fix calc.py so that all tests pass. Do not modify test_calc.py.",
                  code_fix_setup, code_fix_check, code_fix_solve),
     "code_xlsx2csv": ("code", "en", False, "Write a Python script xlsx2csv.py that takes an .xlsx path and an output directory as "
                       "arguments and writes one UTF-8 CSV file per sheet, named '<sheet name>.csv'. Then run it on multi.xlsx with "
                       "output directory out/.", code_xlsx2csv_setup, code_xlsx2csv_check, code_xlsx2csv_solve),
+    "code_multi_fix": ("code", "en", False, "The tests in test_inventory.py fail. Fix the bugs in the inventory package so that all tests "
+                       "pass (run them with `python3 -m unittest test_inventory`). Do not modify test_inventory.py.",
+                       code_multi_fix_setup, lambda d: tests_pass(d, "test_inventory", INV_TEST), code_multi_fix_solve),
 }
 
 
@@ -769,7 +1083,7 @@ def selftest():
         status = "ok" if not before["pass"] and after["pass"] else "BROKEN"
         if status != "ok":
             bad.append(tid)
-        print("%-16s %s  untouched=%s solved=%s %s" % (tid, status, before["pass"], after["pass"], after["detail"]))
+        print("%-18s %s  untouched=%s solved=%s %s" % (tid, status, before["pass"], after["pass"], after["detail"]))
     print("selftest:", "FAILED " + str(bad) if bad else "all checkers ok")
     return not bad
 

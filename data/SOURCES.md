@@ -3,7 +3,7 @@
 | file | source | license |
 |---|---|---|
 | `data/mmlu_pro.jsonl` | [TIGER-Lab/MMLU-Pro](https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro), test split, 30 random questions per category (seed 1) | MIT |
-| `data/gsm8k.jsonl` | [openai/gsm8k](https://huggingface.co/datasets/openai/gsm8k), main/test, 250 random (seed 2) | MIT |
+| `data/supergpqa.jsonl` | [m-a-p/SuperGPQA](https://huggingface.co/datasets/m-a-p/SuperGPQA), train split, 400 random rows with `difficulty == "hard"` (seed 4) | ODC-BY |
 | `data/gmmlu_en.jsonl`, `data/gmmlu_fa.jsonl` | [CohereLabs/Global-MMLU](https://huggingface.co/datasets/CohereLabs/Global-MMLU), en and fa test splits, the same 300 random rows (seed 3) | Apache-2.0 |
 | `agent/codex_prompt.md` | [openai/codex](https://github.com/openai/codex) `codex-rs/models-manager/prompt.md` (Codex CLI's default instructions for third-party models) | Apache-2.0 |
 | `agent/skills/spreadsheet/` | [openai/skills](https://github.com/openai/skills) `skills/.curated/spreadsheet` at commit `e6afb0d` (removed from the repo in April 2026) | Apache-2.0 (`LICENSE.txt` inside) |
