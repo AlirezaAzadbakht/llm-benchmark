@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 os.environ["FAKE_API_KEY"] = "sk-must-not-leak"  # before llmbench.agent builds the agent's env
-from llmbench import agent, analysis, evals, longctx, persian, rag, report, synth, tools  # noqa: E402
+from llmbench import agent, analysis, apps, bi_agent, docs_agent, evals, longctx, persian, rag, report, synth, tax_case, tax_law, tools  # noqa: E402
 from llmbench.client import strip_think  # noqa: E402
 
 
@@ -60,7 +60,54 @@ def unit():
     assert agent.patch_of(["bash", "-lc", "apply_patch <<'EOF'\n*** Begin Patch\n*** End Patch\nEOF"])[0].startswith("*** Begin")
     st = {"tool_calls": 0, "malformed": 0, "cmd_errors": 0}
     assert "sk-must-not-leak" not in agent.exec_tool("shell", {"command": ["printenv"]}, d, st), "API keys leak into agent commands"
+    apps_unit()
     print("unit asserts ok")
+
+
+def apps_unit():
+    """App-fit graders: a right answer passes, a fabricated citation / number / link fails."""
+    t = lambda text, sources="", calls=(): {"text": text, "sources": sources, "calls": list(calls)}
+    rows = [{"run_id": "r1", "rows": [list(r) for r in bi_agent.GOLD["by_prov"]]}]
+    src = json.dumps(rows, ensure_ascii=False)
+    good = "\n".join("- %s: %s ریال [[run:r1]]" % (n, format(v, ",")) for n, v in bi_agent.GOLD["by_prov"])
+    checks = dict((c[0], c[4]) for c in bi_agent.CASES)["join_total"][1:]  # all but SQL_RUN (needs a live trace)
+    assert not apps.grade(t(good, src), checks), apps.grade(t(good, src), checks)
+    assert apps.grade(t(good.replace("r1", "r9"), src), checks) == ["cites real [[run:id]]"]
+    n, v = bi_agent.GOLD["by_prov"][0]
+    assert apps.has_value("%s: %.2f میلیارد ریال" % (n, v / 1e9), v) and not apps.has_value("%s: %d ریال" % (n, v // 10), v)
+    assert apps.grade(t("کل فروش ۱٫۸ تریلیون ریال", src), [bi_agent.NO_TRILLION])
+    assert bi_agent.rowset(bi_agent.db().execute(bi_agent.BY_PROV_SQL).fetchall()) == bi_agent.rowset(bi_agent.GOLD["by_prov"])
+    assert bi_agent.world("x")["run_sql"]({"sql": "delete from ord_hdr"})["error"], "writes must be refused"
+    assert apps.invented("فروش ۸۴۲٬۳۱۵٬۰۰۰٬۰۰۰ ریال بود و ۳۵ سفارش بیشتر لغو شد.", bi_agent.DIGEST_USER) == [35.0]
+    assert not apps.invented("فروش ۸۴۲ میلیارد ریال در ۱۴۰۴/۰۳/۱۵ و ۷٫۵ درصد افت.", bi_agent.DIGEST_USER)
+    ksrc = json.dumps(docs_agent.PASSAGES, ensure_ascii=False)
+    assert not apps.grade(t("سقف فعلی ۳٬۱۷۰٬۰۰۰ ریال است [[K3]].", ksrc), [docs_agent.K, apps.value(3170000)])
+    assert apps.grade(t("۳٬۱۷۰٬۰۰۰ ریال [[K99]]", ksrc), [docs_agent.K]) == ["cites real [[K…]]"]
+    assert not apps.grade(t("در اسناد پیوست‌شده پیدا نشد."), [apps.ABSTAINS, apps.NOT_NONEXISTENT])
+    assert apps.grade(t("چنین مزایایی وجود ندارد."), [apps.NOT_NONEXISTENT])
+    assert [r["ref"] for r in docs_agent.world("x")["search_knowledge"]({"query": "کالای باز نشده را تا چند روز پس می‌دهند"})["results"]][0] == "K9"
+    lsrc = json.dumps(tax_law.PASSAGES, ensure_ascii=False)
+    ok = "جریمه ۱۳ درصد مالیات است ([ماده ۱۷۲](/laws/qmm-eslahi-1404#m172)). مهلت اعتراض تا ۹ مهر ۱۴۰۵ است."
+    assert not apps.grade(t(ok, lsrc), [tax_law.LINK, apps.value(13), apps.date(1405, 7, 9), apps.NO_FAKE_ARTICLES])
+    assert apps.grade(t(ok.replace("qmm-eslahi-1404", "qmm-1404").replace("۱۷۲", "۱۹۹"), lsrc), [tax_law.LINK, apps.NO_FAKE_ARTICLES]) == \
+        ["links exact returned URLs", "no invented article numbers"]
+    assert apps.grade(t("مهلت تا ۱۴۰۵/۰۷/۱۰"), [apps.date(1405, 7, 9)])
+    review = {"summary": "x", "suggestions": [
+        {"title": "a", "category": "exemption", "tax_effect": 60000000, "rationale": "r", "risk": "low"},
+        {"title": "b", "category": "consistency", "tax_effect": "-۸٬۷۵۰٬۰۰۰", "rationale": "r", "risk": "medium"}]}
+    rc = dict((c[0], c[4]) for c in tax_case.CASES)["review_json"]
+    assert not apps.grade(t(json.dumps(review, ensure_ascii=False)), rc)
+    review["suggestions"][1]["tax_effect"] = 8750000  # sign flipped: a tax increase must be negative
+    assert apps.grade(t(json.dumps(review)), rc) == ["penalty add-back: -8,750,000"]
+    agg = tax_case.world("x")["aggregate_records"]({"entity": "expenses", "where": [{"field": "category", "value": "حمل و نقل"}],
+                                                    "period": "۱۴۰۳", "metrics": [{"fn": "sum", "field": "amount"}]})
+    assert agg["rows"][0]["sum_amount"] == tax_case.GOLD["transport"]
+    assert tax_case.world("x")["get_record"]({"entity": "documents", "id": 902}) == {"error": "not_found"}
+    note = "### دارایی‌ها\n| ساختمان | ۸٬۴۰۰٬۰۰۰٬۰۰۰ |\nجمع کل: ۱۲٬۲۹۷٬۰۰۰٬۰۰۰ ریال"
+    assert apps.grade(t(note, tax_case.NOTE_USER), [apps.GROUNDED]) == ["no invented numbers"], "a computed total is invented"
+    for mod in (bi_agent, docs_agent, tax_law, tax_case):
+        ids = [c[0] for c in mod.CASES]
+        assert len(ids) == len(set(ids)) and any(c[1] for c in mod.CASES), mod.__name__
 
 
 # ---------- mock server ----------
@@ -89,6 +136,17 @@ def brain(msgs, body):
     if "secret word" in u.lower():
         return "MANGO"
     return "Hello from the mock model. " * 3
+
+
+def app_brain(msgs, body):
+    """bi_agent join_total, end to end: call run_sql, then answer from its rows. -> (calls, text) or None."""
+    names = [t["function"]["name"] for t in body.get("tools") or []]
+    if "run_sql" not in names or "به تفکیک استان" not in last_user(msgs):
+        return None
+    res = [json.loads(m["content"]) for m in msgs if m.get("role") == "tool"]
+    if not res:
+        return [{"id": "call_sql", "type": "function", "function": {"name": "run_sql", "arguments": json.dumps({"sql": bi_agent.BY_PROV_SQL})}}], None
+    return None, " ".join("%s: %s ریال [[run:%s]]." % (n, v, res[-1]["run_id"]) for n, v in res[-1]["rows"])
 
 
 class Mock(BaseHTTPRequestHandler):
@@ -138,6 +196,7 @@ class Mock(BaseHTTPRequestHandler):
         calls, text = None, brain(msgs, body)
         if body.get("tools") and msgs[-1].get("role") != "tool" and "weather" in last_user(msgs).lower():
             calls, text = [{"id": "call_1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], None
+        calls, text = app_brain(msgs, body) or (calls, text)
         usage = {"prompt_tokens": 10 + chars // 4, "completion_tokens": 0}
         if not body.get("stream"):
             usage["completion_tokens"] = len((text or "").split())
@@ -145,8 +204,13 @@ class Mock(BaseHTTPRequestHandler):
                                                 "finish_reason": "stop"}], "usage": usage})
         words = (text or "").split(" ")[: min(body.get("max_tokens") or 32, 32)]
         ev = [{"choices": [{"delta": {"content": w + " "}}]} for w in words]
+        for i, c in enumerate(calls or []):  # tool calls arrive in fragments: id + name first, arguments split in two
+            a = c["function"]["arguments"]
+            ev += [{"choices": [{"delta": {"tool_calls": [{"index": i, "id": c["id"], "type": "function",
+                                                            "function": {"name": c["function"]["name"], "arguments": a[:7]}}]}}]},
+                   {"choices": [{"delta": {"tool_calls": [{"index": i, "function": {"arguments": a[7:]}}]}}]}]
         usage["completion_tokens"] = len(words)
-        ev += [{"choices": [{"delta": {}, "finish_reason": "stop"}]}, {"choices": [], "usage": usage}, "[DONE]"]
+        ev += [{"choices": [{"delta": {}, "finish_reason": "tool_calls" if calls else "stop"}]}, {"choices": [], "usage": usage}, "[DONE]"]
         self.sse(ev)
 
     def responses_api(self, body):
@@ -225,7 +289,8 @@ def main():
         bench("run", "--url", url, "--quick", "--out", out, "--workers", "16")
         its = items(out)
         suites = {i["suite"] for i in its}
-        assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "analysis", "longctx", "evals", "agent"}, suites
+        assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "analysis", "longctx", "evals", "agent",
+                          "bi_agent", "docs_agent", "tax_law", "tax_case"}, suites
         by = {(i["suite"], i["id"]): i for i in its}
         assert by[("perf", "single")]["counted"] == "usage" and by[("perf", "conc-1")]["sla_ok"]
         assert by[("perf", "mixed-1")]["sla_ok"] and by[("perf", "shared-1")]["sla_ok"], (by[("perf", "mixed-1")], by[("perf", "shared-1")])
@@ -234,6 +299,8 @@ def main():
         assert by[("chat", "shape:developer_role")]["accepted"] is False and by[("chat", "shape:baseline")]["ok"]
         assert by[("longctx", "en-4096-d50")]["score"] == 1.0, by[("longctx", "en-4096-d50")]
         assert by[("json", "json_schema:person")]["ok"] and by[("tools", "weather_basic")]["ok"]
+        assert by[("bi_agent", "join_total")]["ok"], by[("bi_agent", "join_total")]  # streamed tool call -> real SQL -> grounded answer
+        assert not any(i["critical"] is False for i in its if i["suite"] in ("bi_agent", "tax_case")), "--quick runs critical cases only"
         assert all(i["ok"] for i in its if i["id"].startswith("api:") and i["codex_needs"]), [i for i in its if i["id"].startswith("api:")]
         ag = [i for i in its if i["id"].startswith("task:")]
         assert ag and all(i["ok"] and i["mode"] == "responses" and i["turns"] == 3 for i in ag), ag

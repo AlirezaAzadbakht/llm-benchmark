@@ -110,8 +110,9 @@ class Client:
                 "tool_calls": msg.get("tool_calls") or [], "finish": ch.get("finish_reason"),
                 "usage": r.get("usage") or {}}
 
-    def stream_chat(self, messages, **kw):
-        """Streamed chat with timings. ttft = first token of any kind (reasoning or content)."""
+    def stream_chat(self, messages, retries=0, **kw):
+        """Streamed chat with timings and reassembled tool calls. ttft = first token of any kind (reasoning or content).
+        retries=0 by default: perf must not hide a failed request behind a retry."""
         body = self._body(messages, kw)
         body["stream"] = True
         body.setdefault("stream_options", {"include_usage": True})
@@ -119,13 +120,20 @@ class Client:
         def fn():
             t0 = time.perf_counter()
             first = last = None
-            chunks, text, usage, stall = 0, [], {}, 0.0
+            chunks, text, usage, stall, calls, finish = 0, [], {}, 0.0, {}, None
             with self._open(self.url + "/chat/completions", body) as resp:
                 for ev in sse(resp):
                     if ev.get("usage"):
                         usage = ev["usage"]
                     for ch in ev.get("choices") or []:
                         d = ch.get("delta") or {}
+                        finish = ch.get("finish_reason") or finish
+                        for tc in d.get("tool_calls") or []:  # fragments: id and name once, arguments in pieces
+                            c = calls.setdefault(tc.get("index", 0), {"id": None, "type": "function", "function": {"name": "", "arguments": ""}})
+                            c["id"] = tc.get("id") or c["id"]
+                            f = tc.get("function") or {}
+                            c["function"]["name"] += f.get("name") or ""
+                            c["function"]["arguments"] += f.get("arguments") or ""
                         piece = (d.get("content") or "") + (d.get("reasoning_content") or d.get("reasoning") or "")
                         if piece or d.get("tool_calls"):
                             chunks += 1
@@ -144,8 +152,8 @@ class Client:
             return {"ttft": first - t0, "total": t1 - t0, "completion_tokens": ctoks,
                     "prompt_tokens": usage.get("prompt_tokens"), "counted": "usage" if usage else "chunks",
                     "decode_tps": ctoks / (t1 - t0) if burst else tps, "burst": burst, "stall": stall,
-                    "text": strip_think("".join(text))}
-        return self._call(fn, retries=0)
+                    "text": strip_think("".join(text)), "tool_calls": [calls[k] for k in sorted(calls)], "finish": finish}
+        return self._call(fn, retries=retries)
 
     def responses(self, body, stream=False):
         """POST /v1/responses. Streamed: returns {response, events} built from the SSE events."""

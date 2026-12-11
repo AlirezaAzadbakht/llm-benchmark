@@ -8,7 +8,7 @@
 import argparse, json, os, random, re, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from llmbench import agent, analysis, chat, evals, longctx, perf, persian, rag, report, synth, tools
+from llmbench import agent, analysis, bi_agent, chat, docs_agent, evals, longctx, perf, persian, rag, report, synth, tax_case, tax_law, tools
 from llmbench.client import APIError, Client
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +24,11 @@ SUITES = {
     "longctx": (longctx.run, longctx.summarize),
     "evals": (evals.run, evals.summarize),
     "agent": (agent.run, agent.summarize),
+    # app fit: one suite per product contract, each ending in READY / RISKY / NOT READY
+    "bi_agent": (bi_agent.run, bi_agent.summarize),
+    "docs_agent": (docs_agent.run, docs_agent.summarize),
+    "tax_law": (tax_law.run, tax_law.summarize),
+    "tax_case": (tax_case.run, tax_case.summarize),
 }
 
 
