@@ -137,18 +137,20 @@
    "model": "gpt-6-luna",
    "label": "gpt-6-luna",
    "out": null,
-   "suites": "all",
+   "suites": "reasoning",
    "quick": false,
+   "redo": true,
    "workers": 32,
    "agent_workers": 8,
    "max_context": null,
    "max_tokens": 4096,
+   "efforts": "auto",
    "extra_body": null,
    "sla_ttft": 2.0,
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-10 19:17:52"
+  "updated": "2026-12-11 22:39:38"
  },
  "scorecard": [
   {
@@ -180,6 +182,42 @@
    "label": "Peak throughput",
    "value": "57 tok/s @ 2 users",
    "num": 57.27163524313553
+  },
+  {
+   "key": "perf.users_mixed",
+   "label": "Max concurrent users, mixed traffic (70% chat 1k, 20% RAG 8k, 10% documents 32k)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.stall",
+   "label": "Longest pause mid-reply, p95 (mixed traffic, 1 users)",
+   "value": "0.94 s",
+   "num": 0.9359908830010681
+  },
+  {
+   "key": "perf.users_shared",
+   "label": "Max concurrent users, shared traffic (one 4k system prompt shared by all, short unique question)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.overload",
+   "label": "Overload: 4 users (2× capacity), mixed traffic, 180 s",
+   "value": "0% errors, p95 TTFT 7.9 s, pause p95 1.5 s, throughput last vs middle third +7%",
+   "num": 0.0
+  },
+  {
+   "key": "perf.load_answers",
+   "label": "Right answers under overload (server idle)",
+   "value": "29/29 (8/8)",
+   "num": 1.0
+  },
+  {
+   "key": "perf.recovery",
+   "label": "Serves a new user right after overload",
+   "value": "yes, TTFT 2.20 s",
+   "num": 1
   },
   {
    "key": "chat.shapes",
@@ -220,13 +258,19 @@
   {
    "key": "tools.score",
    "label": "Function calling",
-   "value": "19/20",
-   "num": 0.95
+   "value": "23/25",
+   "num": 0.92
   },
   {
    "key": "persian.clean",
    "label": "Persian answers with no script/language issues",
    "value": "15/15",
+   "num": 1.0
+  },
+  {
+   "key": "persian.constraints",
+   "label": "Persian instructions, every constraint kept",
+   "value": "10/10",
    "num": 1.0
   },
   {
@@ -238,19 +282,31 @@
   {
    "key": "rag.acc",
    "label": "RAG answer accuracy (EN+FA)",
-   "value": "98.2% (±4.6, n=56)",
-   "num": 0.9821428571428571
+   "value": "98.8% (±3.3, n=80)",
+   "num": 0.9875
   },
   {
    "key": "rag.halluc",
    "label": "RAG hallucination when answer is absent",
-   "value": "0.0% (±12.1, n=12)",
+   "value": "0.0% (±4.8, n=36)",
    "num": 0.0
   },
   {
    "key": "rag.cite",
    "label": "RAG correct citation (of right answers)",
-   "value": "100.0% (±3.3, n=55)",
+   "value": "100.0% (±2.3, n=79)",
+   "num": 1.0
+  },
+  {
+   "key": "analysis.questions",
+   "label": "Business analysis on a data table (EN+FA)",
+   "value": "91.7% (±9.5, n=36)",
+   "num": 0.9166666666666666
+  },
+  {
+   "key": "analysis.briefing",
+   "label": "CEO briefing: format kept, no invented numbers",
+   "value": "6/6",
    "num": 1.0
   },
   {
@@ -260,16 +316,22 @@
    "num": 131072
   },
   {
+   "key": "longctx.agg",
+   "label": "Long-context aggregation (list + count scattered records)",
+   "value": "32k; 6/7 lengths right",
+   "num": 32768
+  },
+  {
    "key": "evals.mmlu_pro",
    "label": "MMLU-Pro (knowledge + reasoning)",
-   "value": "86.2% (±3.3, n=420)",
+   "value": "86.2% (±3.3, n=420), 1 cut",
    "num": 0.861904761904762
   },
   {
-   "key": "evals.gsm8k",
-   "label": "GSM8K (grade-school math)",
-   "value": "96.8% (±2.3, n=250)",
-   "num": 0.968
+   "key": "evals.supergpqa",
+   "label": "SuperGPQA hard (graduate-level, 10 options)",
+   "value": "54.8% (±4.9, n=400), 17 cut",
+   "num": 0.5475
   },
   {
    "key": "evals.gmmlu_en",
@@ -298,14 +360,56 @@
   {
    "key": "agent.tasks",
    "label": "Agent tasks, Codex-style (responses)",
-   "value": "17/17 (excel 9/9, powerpoint 6/6, code 2/2, Persian 3/3)",
-   "num": 1.0
+   "value": "20/21 (excel 11/11, powerpoint 6/7, code 3/3, Persian 3/4)",
+   "num": 0.9523809523809523
   },
   {
    "key": "agent.malformed",
    "label": "Malformed agent tool calls",
-   "value": "0 of 93",
+   "value": "0 of 125",
    "num": 0.0
+  },
+  {
+   "key": "agent.tokens",
+   "label": "Agent tokens per task (median)",
+   "value": "40871",
+   "num": 40871
+  },
+  {
+   "key": "reasoning.accepted",
+   "label": "Reasoning effort accepted (plain / with tools)",
+   "value": "default ✓/✓ · none ✓/✓ · minimal ✓/✓ · low ✓/✓ · medium ✓/✓ · high ✓/✓ · xhigh ✓/✓",
+   "num": 1.0
+  },
+  {
+   "key": "reasoning.effect",
+   "label": "Reasoning effort changes the model's thinking",
+   "value": "yes (reasoning tokens: none 0, minimal 84, low 78, medium 110, high 122, xhigh 109)",
+   "num": 1.0
+  },
+  {
+   "key": "bi_agent.fit",
+   "label": "BI agent fit",
+   "value": "READY 11/11 · critical 6/6",
+   "num": 1.0
+  },
+  {
+   "key": "docs_agent.fit",
+   "label": "Docs assistant fit",
+   "value": "READY 13/14 · critical 5/5",
+   "num": 0.9285714285714286
+  },
+  {
+   "key": "tax_law.fit",
+   "label": "Tax-law assistant fit",
+   "value": "READY 11/11 · critical 3/3",
+   "num": 1.0
+  },
+  {
+   "key": "tax_case.fit",
+   "label": "Tax-case assistant fit",
+   "value": "READY 16/16 · critical 7/7",
+   "num": 1.0
   }
  ]
 }

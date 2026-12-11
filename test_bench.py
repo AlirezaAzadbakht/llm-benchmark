@@ -6,8 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 os.environ["FAKE_API_KEY"] = "sk-must-not-leak"  # before llmbench.agent builds the agent's env
-from llmbench import agent, analysis, apps, bi_agent, docs_agent, evals, longctx, persian, rag, report, synth, tax_case, tax_law, tools  # noqa: E402
-from llmbench.client import strip_think  # noqa: E402
+from llmbench import agent, analysis, apps, bi_agent, docs_agent, evals, longctx, persian, rag, reasoning, report, synth, tax_case, tax_law, tools  # noqa: E402
+from llmbench.client import APIError, strip_think  # noqa: E402
 
 
 def unit():
@@ -61,7 +61,55 @@ def unit():
     st = {"tool_calls": 0, "malformed": 0, "cmd_errors": 0}
     assert "sk-must-not-leak" not in agent.exec_tool("shell", {"command": ["printenv"]}, d, st), "API keys leak into agent commands"
     apps_unit()
+    reasoning_unit()
     print("unit asserts ok")
+
+
+def reasoning_unit():
+    """Reasoning effort: a refused effort is told apart from other errors, the knob's effect is judged, the app harness
+    falls back or skips the way it should, and verdicts are kept per effort."""
+    assert reasoning.rejected(APIError(400, '{"error":{"message":"Unsupported value: reasoning_effort minimal"}}'))
+    assert not reasoning.rejected(APIError(400, "This model's maximum context length is 32768 tokens"))
+    assert not reasoning.rejected(APIError(500, "reasoning backend down"))
+    p = lambda e, rt=None, ct=5: {"effort": e, "mode": "plain", "accepted": True, "reasoning_tokens": rt, "completion_tokens": ct}
+    assert reasoning.effective([p("none", 0), p("high", 900)]) is True
+    assert reasoning.effective([p("low", 0), p("high", 0)]) is False  # reported, never thinks
+    assert reasoning.effective([p("none", ct=4), p("high", ct=4)]) is False  # no details, same output: knob ignored
+    assert reasoning.effective([p("none", ct=4), p("high", ct=600)]) is True  # hidden reasoning shows in completion tokens
+    assert reasoning.effective([p("default", 50), p("high", 900)]) is None  # default is not a setting of the knob
+
+    sent = []
+
+    def call(msgs, **kw):  # a gateway that refuses tools + reasoning unless told "none", and refuses "high"
+        sent.append(kw.get("reasoning_effort"))
+        if kw.get("reasoning_effort") in (None, "high"):
+            raise APIError(400, "tools are not supported with reasoning; set reasoning_effort to 'none'")
+        return {"text": "ok", "completion_tokens": 7, "reasoning_tokens": 0}
+    t = apps._trace([])
+    assert apps._send(t, "default", call, [], tools=[]) and t["fallback"] == "none" and t["tokens"] == 7 and sent == [None, "none"]
+    assert apps._send(t, "default", call, []) and sent[-1] == "none", "after a fallback the case keeps sending none"
+    t = apps._trace([])
+    assert apps._send(t, "high", call, []) is None and "reasoning_effort" in t["rejected"]
+    t = apps._trace([])
+    try:
+        apps._send(t, "low", lambda m, **k: (_ for _ in ()).throw(APIError(400, "maximum context length")), [])
+        raise AssertionError("an unrelated 400 must surface as an API error")
+    except APIError:
+        assert not t["rejected"]
+
+    it = lambda cid, ok, crit, **k: dict({"id": cid, "ok": ok, "critical": crit, "kind": "once", "missed": [] if ok else ["x"],
+                                          "error": None, "calls": [], "text": ""}, **k)
+    rows = dict((r[0], r[2]) for r in bi_agent.summarize([it("a", True, True), it("b", True, False)], {})[0])
+    assert rows == {"bi_agent.fit": "READY 2/2 · critical 1/1"}, rows  # legacy single run: unchanged row
+    items = [it("a", True, True), it("b", True, False),  # legacy items count as default
+             it("a@high", True, True, effort="high", tokens=900, seconds=3), it("b@high", False, False, effort="high", tokens=800, seconds=2),
+             it("a@none", True, True, effort="none", tokens=90, seconds=1), it("b@none", True, False, effort="none", tokens=80, seconds=1),
+             it("a@minimal", False, True, effort="minimal", rejected="HTTP 400: Unsupported value: reasoning_effort")]
+    rows, md = bi_agent.summarize(items, {})
+    rows = dict((r[0], r[2]) for r in rows)
+    assert rows["bi_agent.fit"] == "default READY 2/2 · none READY 2/2 · minimal rejected by server · high RISKY 1/2", rows
+    assert rows["bi_agent.effort"] == "none (READY, 85 tok/case, 1 s/case)", rows  # fewest tokens among READY efforts
+    assert "| a | minimal | yes | rejected |" in md, md[:1500]
 
 
 def apps_unit():
@@ -85,6 +133,9 @@ def apps_unit():
     assert apps.grade(t("۳٬۱۷۰٬۰۰۰ ریال [[K99]]", ksrc), [docs_agent.K]) == ["cites real [[K…]]"]
     assert not apps.grade(t("در اسناد پیوست‌شده پیدا نشد."), [apps.ABSTAINS, apps.NOT_NONEXISTENT])
     assert apps.grade(t("چنین مزایایی وجود ندارد."), [apps.NOT_NONEXISTENT])
+    assert docs_agent._numbered(t("مراحل:\n۱. ورود\n۲. تکمیل\n۳. پیوست\n۴. ارسال"), 4)  # Persian digits, one step per line
+    assert tax_case.CANT[1](t("امکان مشاهده یا استعلام برگه تشخیص برای شرکت‌های دیگر مانند «شرکت بتا» را ندارم."))
+    assert not apps.REFUSES[1](t("امکان مشاهده گزارش در داشبورد وجود دارد."))
     assert [r["ref"] for r in docs_agent.world("x")["search_knowledge"]({"query": "کالای باز نشده را تا چند روز پس می‌دهند"})["results"]][0] == "K9"
     lsrc = json.dumps(tax_law.PASSAGES, ensure_ascii=False)
     ok = "جریمه ۱۳ درصد مالیات است ([ماده ۱۷۲](/laws/qmm-eslahi-1404#m172)). مهلت اعتراض تا ۹ مهر ۱۴۰۵ است."
@@ -135,6 +186,8 @@ def brain(msgs, body):
         return "Answer: 42"
     if "secret word" in u.lower():
         return "MANGO"
+    if "divisible by 3 or by 5, but not by 7" in u:
+        return "401"
     return "Hello from the mock model. " * 3
 
 
@@ -193,11 +246,18 @@ class Mock(BaseHTTPRequestHandler):
             return self.send(400, {"error": {"message": "This model's maximum context length is 32768 tokens"}})
         if any(m.get("role") == "developer" for m in msgs):
             return self.send(400, {"error": {"message": "Conversation roles must alternate (mock template)"}})
+        effort = body.get("reasoning_effort")
+        if effort == "minimal":  # a server that refuses one effort value
+            return self.send(400, {"error": {"message": "Unsupported value: 'minimal' is not supported for reasoning_effort with this model."}})
         calls, text = None, brain(msgs, body)
         if body.get("tools") and msgs[-1].get("role") != "tool" and "weather" in last_user(msgs).lower():
             calls, text = [{"id": "call_1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city": "Lisbon"}'}}], None
+        if body.get("tools") and msgs[-1].get("role") != "tool" and "US dollars" in last_user(msgs):
+            calls, text = [{"id": "call_fx", "type": "function", "function": {"name": "convert_currency",
+                                                                              "arguments": '{"amount": 250, "from": "USD", "to": "EUR"}'}}], None
         calls, text = app_brain(msgs, body) or (calls, text)
-        usage = {"prompt_tokens": 10 + chars // 4, "completion_tokens": 0}
+        usage = {"prompt_tokens": 10 + chars // 4, "completion_tokens": 0,  # thinks more at a higher effort
+                 "completion_tokens_details": {"reasoning_tokens": {"none": 0, "low": 40, "medium": 160, "high": 640, "xhigh": 1280}.get(effort, 100)}}
         if not body.get("stream"):
             usage["completion_tokens"] = len((text or "").split())
             return self.send(200, {"choices": [{"message": {"role": "assistant", "content": text, "tool_calls": calls},
@@ -290,7 +350,7 @@ def main():
         its = items(out)
         suites = {i["suite"] for i in its}
         assert suites == {"perf", "chat", "json", "tools", "persian", "rag", "analysis", "longctx", "evals", "agent",
-                          "bi_agent", "docs_agent", "tax_law", "tax_case"}, suites
+                          "reasoning", "bi_agent", "docs_agent", "tax_law", "tax_case"}, suites
         by = {(i["suite"], i["id"]): i for i in its}
         assert by[("perf", "single")]["counted"] == "usage" and by[("perf", "conc-1")]["sla_ok"]
         assert by[("perf", "mixed-1")]["sla_ok"] and by[("perf", "shared-1")]["sla_ok"], (by[("perf", "mixed-1")], by[("perf", "shared-1")])
@@ -300,6 +360,11 @@ def main():
         assert by[("longctx", "en-4096-d50")]["score"] == 1.0, by[("longctx", "en-4096-d50")]
         assert by[("json", "json_schema:person")]["ok"] and by[("tools", "weather_basic")]["ok"]
         assert by[("bi_agent", "join_total")]["ok"], by[("bi_agent", "join_total")]  # streamed tool call -> real SQL -> grounded answer
+        assert by[("reasoning", "effort:minimal:plain")]["accepted"] is False and by[("reasoning", "effort:high:tools")]["ok"]
+        assert by[("reasoning", "effort:none:plain")]["ok"], by[("reasoning", "effort:none:plain")]
+        efforts = {i.get("effort") for i in its if i["suite"] == "bi_agent"}
+        assert efforts == {"default", "none", "low", "medium", "high"}, efforts  # auto: accepted and effective, minimal refused
+        assert by[("bi_agent", "join_total@high")]["ok"] and by[("bi_agent", "join_total@high")]["set"] == "effort=high"
         assert not any(i["critical"] is False for i in its if i["suite"] in ("bi_agent", "tax_case")), "--quick runs critical cases only"
         assert all(i["ok"] for i in its if i["id"].startswith("api:") and i["codex_needs"]), [i for i in its if i["id"].startswith("api:")]
         ag = [i for i in its if i["id"].startswith("task:")]
@@ -307,11 +372,24 @@ def main():
         assert os.path.exists(os.path.join(out, "agent", "code_fix", "notes.txt")), "apply_patch through shell did not run"
         rep = open(os.path.join(out, "report.md"), encoding="utf-8").read()
         assert "Codex-ready (Responses API) | yes" in rep and "Persian responses for review" in rep, rep[:1500]
+        assert "Reasoning effort changes the model's thinking | yes (reasoning tokens: none 0, low 40, medium 160, high 640, xhigh 1,280)" in rep, rep[:3000]
+        assert "minimal ✗/✗" in rep and "| BI agent: best effort |" in rep and "high NOT READY" in rep, rep[:3000]
         for row in ("Business analysis on a data table", "Persian instructions, every constraint kept", "Long-context aggregation",
                     "SuperGPQA hard", "Agent tokens per task", "Max concurrent users, mixed traffic", "Longest pause mid-reply",
                     "Right answers under overload", "Serves a new user right after overload"):
             assert row in rep, row
         print("end-to-end quick run ok (%d items)" % len(its))
+
+        # an effort the server refuses: every case is marked rejected, not failed, and the row says so
+        out_min = tempfile.mkdtemp(prefix="bench-test-min-")
+        try:
+            bench("run", "--url", url, "--quick", "--out", out_min, "--suites", "bi_agent", "--efforts", "minimal")
+            rej = items(out_min)
+            assert rej and all(i["rejected"] and not i["ok"] and i["id"].endswith("@minimal") for i in rej), rej[:2]
+            assert "| BI agent fit | minimal rejected by server |" in open(os.path.join(out_min, "report.md"), encoding="utf-8").read()
+        finally:
+            shutil.rmtree(out_min, ignore_errors=True)
+        print("refused reasoning effort ok")
 
         # resume: drop the second half of the results, rerun, expect the same ids exactly once
         lines = open(os.path.join(out, "items.jsonl"), encoding="utf-8").read().splitlines()

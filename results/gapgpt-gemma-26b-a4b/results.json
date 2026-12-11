@@ -1,0 +1,415 @@
+{
+ "meta": {
+  "url": "https://api.gapgpt.ir/v1",
+  "model": "gapgpt-gemma-26b-a4b",
+  "label": "gapgpt-gemma-26b-a4b",
+  "quick": false,
+  "info": {
+   "server": "unknown",
+   "max_ctx": null,
+   "models": [
+    "gpt-5.6-sol",
+    "gemini-3.1-flash-lite",
+    "grok-4.6",
+    "claude-haiku-4-5",
+    "text-embedding-ada-002",
+    "gpt-5.4",
+    "gapgpt/whisper-1",
+    "deepseek-reasoner",
+    "gpt-5.3-codex",
+    "gpt-6-sol",
+    "gapgpt-qwen-3.6",
+    "gpt-4o",
+    "claude-opus-4-5",
+    "gpt-5",
+    "claude-opus-4-8",
+    "gpt-image-2.6-flare",
+    "gapgpt-qwen-3.5-thinking",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-pro-preview",
+    "gpt-6.1-terra",
+    "gemini-3.8-flash",
+    "gpt-image-1-mini",
+    "o3",
+    "gapgpt/deepseek-v4.1-flash",
+    "claude-fable-5",
+    "gapgpt/z-image",
+    "qwen3.8-flash",
+    "gpt-6.2-sol",
+    "gpt-5.4-nano",
+    "gemini-4-argon",
+    "text-embedding-3-small",
+    "gpt-5-mini",
+    "text-embedding-3-large",
+    "glm-5.3",
+    "gemini-3.1-flash-lite-image",
+    "gpt-4o-mini",
+    "deepseek-v4.1-flash",
+    "mimo-v2.6-pro",
+    "grok-4.5",
+    "claude-opus-4-6",
+    "gemini-2.5-flash-lite",
+    "gapgpt/deepseek-v4.1-flash-1017",
+    "gapgpt-deepseek-v4.1-flash",
+    "deepseek-r1",
+    "gemini-3.6-flash",
+    "gpt-5.2-pro",
+    "gpt-image-2",
+    "gemini-embedding-2",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna",
+    "gemini-2.5-pro",
+    "gemini-3.8-flash-tts",
+    "gemini-4-hydrogen",
+    "claude-sonnet-5",
+    "glm-4-flash",
+    "deepseek-v4-flash",
+    "gemini-4-carbon",
+    "minimax-m3",
+    "gapgpt-qwen-3.6-thinking",
+    "deepseek-chat",
+    "claude-sonnet-5-5",
+    "gemini-3.5-flash",
+    "claude-opus-5",
+    "kimi-k3",
+    "gemini-3-pro-image-preview",
+    "gpt-6-astra",
+    "glm-5.3-flash",
+    "gpt-5.1",
+    "gapgpt-qwen-3.5",
+    "gemini-embedding-001",
+    "gemini-2.5-flash",
+    "gapgpt-gemma-26b-a4b",
+    "typesafe/jev-1.14",
+    "qwen3-coder",
+    "gapgpt-agent",
+    "gpt-6-luna",
+    "gpt-4.1-mini",
+    "gapgpt/qwen-image-2.1",
+    "gpt-image-2.5-sunburst",
+    "qwen3.6-35b-a3b",
+    "whisper-1",
+    "gpt-image-2.6-sunburst",
+    "typesafe/jev-1.13",
+    "glm-4.7",
+    "claude-opus-5-5",
+    "gemma-3-27b-it",
+    "qwen-plus",
+    "gemini-flash-lite-latest",
+    "glm-5.2",
+    "claude-fable-5-2",
+    "gpt-5.4-mini",
+    "gpt-4.1",
+    "claude-fable-5-1",
+    "claude-sonnet-4-6",
+    "claude-opus-4-7",
+    "grok-4.3",
+    "gpt-4o-mini-tts",
+    "claude-haiku-5-5",
+    "gpt-5.2",
+    "gpt-image-2.5-flare",
+    "gpt-4.1-nano",
+    "deepseek-v4-pro",
+    "mimo-v2.6-flash",
+    "gpt-5.5",
+    "deepseek-v4-flash-vision-exp",
+    "claude-sonnet-4-5",
+    "kimi-3",
+    "gpt-5-nano",
+    "gemini-2.5-flash-image",
+    "gemini-3-flash-preview",
+    "gpt-chat-latest",
+    "gpt-6.1-sol",
+    "gemini-3.7-flash"
+   ],
+   "cpt": {
+    "en": 4.042914171656687,
+    "fa": 2.579654510556622
+   },
+   "tokens_per_record": {
+    "en": 22.266666666666666,
+    "fa": 28.418181818181818
+   }
+  },
+  "args": {
+   "cmd": "run",
+   "url": "https://api.gapgpt.ir/v1",
+   "model": "gapgpt-gemma-26b-a4b",
+   "label": "gapgpt-gemma-26b-a4b",
+   "out": null,
+   "suites": "reasoning",
+   "quick": false,
+   "redo": true,
+   "workers": 32,
+   "agent_workers": 8,
+   "max_context": null,
+   "max_tokens": 4096,
+   "efforts": "auto",
+   "extra_body": null,
+   "sla_ttft": 2.0,
+   "sla_tps": 10.0,
+   "max_users": 256
+  },
+  "updated": "2026-12-11 22:41:09"
+ },
+ "scorecard": [
+  {
+   "key": "perf.ttft",
+   "label": "Avg time to first token (1 user, ~1k prompt)",
+   "value": "22.554 s",
+   "num": 22.5538567577496
+  },
+  {
+   "key": "perf.tps",
+   "label": "Decode speed (1 user)",
+   "value": "19.2 tok/s (reply arrives in one burst)",
+   "num": 19.198971522613046
+  },
+  {
+   "key": "perf.prefill",
+   "label": "Prefill speed (32750-token prompt)",
+   "value": "2302 tok/s, TTFT 14.93 s",
+   "num": 2301.7512075737745
+  },
+  {
+   "key": "perf.users",
+   "label": "Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.peak",
+   "label": "Peak throughput",
+   "value": "17 tok/s @ 1 users",
+   "num": 17.233551983197803
+  },
+  {
+   "key": "perf.users_mixed",
+   "label": "Max concurrent users, mixed traffic (70% chat 1k, 20% RAG 8k, 10% documents 32k)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.stall",
+   "label": "Longest pause mid-reply, p95 (mixed traffic, 1 users)",
+   "value": "0.00 s",
+   "num": 5.339099880075082e-05
+  },
+  {
+   "key": "perf.users_shared",
+   "label": "Max concurrent users, shared traffic (one 4k system prompt shared by all, short unique question)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.overload",
+   "label": "Overload: 4 users (2× capacity), mixed traffic, 180 s",
+   "value": "0% errors, p95 TTFT 8.9 s, pause p95 3.6 s, throughput last vs middle third +12%",
+   "num": 0.0
+  },
+  {
+   "key": "perf.load_answers",
+   "label": "Right answers under overload (server idle)",
+   "value": "25/25 (7/8)",
+   "num": 1.0
+  },
+  {
+   "key": "perf.recovery",
+   "label": "Serves a new user right after overload",
+   "value": "yes, TTFT 2.15 s",
+   "num": 1
+  },
+  {
+   "key": "chat.shapes",
+   "label": "Mixed-role histories accepted by server",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.correct",
+   "label": "...and answered correctly",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.behavior",
+   "label": "Multi-turn behavior (recall, persona, instructions)",
+   "value": "4/4",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_schema",
+   "label": "JSON schema mode (response_format)",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_object",
+   "label": "JSON object mode",
+   "value": "2/2 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.prompt_only",
+   "label": "JSON by prompt only",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "tools.score",
+   "label": "Function calling",
+   "value": "9/25",
+   "num": 0.36
+  },
+  {
+   "key": "persian.clean",
+   "label": "Persian answers with no script/language issues",
+   "value": "15/15",
+   "num": 1.0
+  },
+  {
+   "key": "persian.constraints",
+   "label": "Persian instructions, every constraint kept",
+   "value": "9/10",
+   "num": 0.9
+  },
+  {
+   "key": "persian.tokens",
+   "label": "Persian token cost vs English (same content)",
+   "value": "1.28x",
+   "num": 1.2762656505171475
+  },
+  {
+   "key": "rag.acc",
+   "label": "RAG answer accuracy (EN+FA)",
+   "value": "95.0% (±5.1, n=80)",
+   "num": 0.95
+  },
+  {
+   "key": "rag.halluc",
+   "label": "RAG hallucination when answer is absent",
+   "value": "0.0% (±4.8, n=36)",
+   "num": 0.0
+  },
+  {
+   "key": "rag.cite",
+   "label": "RAG correct citation (of right answers)",
+   "value": "98.7% (±3.4, n=76)",
+   "num": 0.9868421052631579
+  },
+  {
+   "key": "analysis.questions",
+   "label": "Business analysis on a data table (EN+FA)",
+   "value": "41.7% (±15.3, n=36)",
+   "num": 0.4166666666666667
+  },
+  {
+   "key": "analysis.briefing",
+   "label": "CEO briefing: format kept, no invented numbers",
+   "value": "5/6",
+   "num": 0.8333333333333334
+  },
+  {
+   "key": "longctx.eff",
+   "label": "Effective context (needle recall ≥ 90%)",
+   "value": "8k of ? (16k: 80% recall; 1 replies hit max_tokens)",
+   "num": 8192
+  },
+  {
+   "key": "longctx.agg",
+   "label": "Long-context aggregation (list + count scattered records)",
+   "value": "8k; 4/7 lengths right",
+   "num": 8192
+  },
+  {
+   "key": "evals.mmlu_pro",
+   "label": "MMLU-Pro (knowledge + reasoning)",
+   "value": "80.7% (±3.8, n=420), 7 cut",
+   "num": 0.8071428571428572
+  },
+  {
+   "key": "evals.supergpqa",
+   "label": "SuperGPQA hard (graduate-level, 10 options)",
+   "value": "50.0% (±4.9, n=400), 60 cut",
+   "num": 0.5
+  },
+  {
+   "key": "evals.gmmlu_en",
+   "label": "Global-MMLU English",
+   "value": "88.3% (±3.6, n=300), 1 cut",
+   "num": 0.8833333333333333
+  },
+  {
+   "key": "evals.gmmlu_fa",
+   "label": "Global-MMLU Persian (same questions)",
+   "value": "80.3% (±4.5, n=300)",
+   "num": 0.8033333333333333
+  },
+  {
+   "key": "evals.fa_gap",
+   "label": "Persian vs English gap (Global-MMLU)",
+   "value": "-8.0 points",
+   "num": -0.07999999999999996
+  },
+  {
+   "key": "agent.codex_ready",
+   "label": "Codex-ready (Responses API)",
+   "value": "yes",
+   "num": 1
+  },
+  {
+   "key": "agent.tasks",
+   "label": "Agent tasks, Codex-style (responses)",
+   "value": "4/21 (excel 2/11, powerpoint 1/7, code 1/3, Persian 1/4)",
+   "num": 0.19047619047619047
+  },
+  {
+   "key": "agent.malformed",
+   "label": "Malformed agent tool calls",
+   "value": "13 of 586",
+   "num": 0.02218430034129693
+  },
+  {
+   "key": "agent.tokens",
+   "label": "Agent tokens per task (median)",
+   "value": "222714",
+   "num": 222714
+  },
+  {
+   "key": "reasoning.accepted",
+   "label": "Reasoning effort accepted (plain / with tools)",
+   "value": "default ✓/✓ · none ✓/✓ · minimal ✓/✓ · low ✓/✓ · medium ✓/✓ · high ✓/✓ · xhigh ✓/✓",
+   "num": 1.0
+  },
+  {
+   "key": "reasoning.effect",
+   "label": "Reasoning effort changes the model's thinking",
+   "value": "yes (reasoning tokens: none 0, minimal 0, low 14,013, medium 7,614, high 5,951, xhigh 0)",
+   "num": 1.0
+  },
+  {
+   "key": "bi_agent.fit",
+   "label": "BI agent fit",
+   "value": "NOT READY 3/11 · critical 2/6",
+   "num": 0.2727272727272727
+  },
+  {
+   "key": "docs_agent.fit",
+   "label": "Docs assistant fit",
+   "value": "NOT READY 4/14 · critical 2/5",
+   "num": 0.2857142857142857
+  },
+  {
+   "key": "tax_law.fit",
+   "label": "Tax-law assistant fit",
+   "value": "NOT READY 3/11 · critical 0/3",
+   "num": 0.2727272727272727
+  },
+  {
+   "key": "tax_case.fit",
+   "label": "Tax-case assistant fit",
+   "value": "NOT READY 9/16 · critical 4/7",
+   "num": 0.5625
+  }
+ ]
+}

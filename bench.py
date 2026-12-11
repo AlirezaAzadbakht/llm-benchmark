@@ -8,7 +8,7 @@
 import argparse, json, os, random, re, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from llmbench import agent, analysis, bi_agent, chat, docs_agent, evals, longctx, perf, persian, rag, report, synth, tax_case, tax_law, tools
+from llmbench import agent, analysis, bi_agent, chat, docs_agent, evals, longctx, perf, persian, rag, reasoning, report, synth, tax_case, tax_law, tools
 from llmbench.client import APIError, Client
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +24,9 @@ SUITES = {
     "longctx": (longctx.run, longctx.summarize),
     "evals": (evals.run, evals.summarize),
     "agent": (agent.run, agent.summarize),
-    # app fit: one suite per product contract, each ending in READY / RISKY / NOT READY
+    # which reasoning_effort values the server accepts, and whether they change anything; the app suites below use it
+    "reasoning": (reasoning.run, reasoning.summarize),
+    # app fit: one suite per product contract, each ending in READY / RISKY / NOT READY (per reasoning effort)
     "bi_agent": (bi_agent.run, bi_agent.summarize),
     "docs_agent": (docs_agent.run, docs_agent.summarize),
     "tax_law": (tax_law.run, tax_law.summarize),
@@ -127,13 +129,16 @@ def probe(c, args):
                 except Exception:
                     pass
             break
-    # chars per token, measured from usage.prompt_tokens on equivalent EN / FA records
-    base = c.chat([{"role": "user", "content": "hi"}], max_tokens=1)["usage"].get("prompt_tokens")
+    # chars per token, measured from usage.prompt_tokens on equivalent EN / FA records. Ask for a one-word reply with
+    # the full budget: some gateways answer HTTP 400 instead of finish_reason "length" when a reasoning model is cut off.
+    def prompt_tokens(text):
+        return c.chat([{"role": "user", "content": text + "\n\nReply with only: OK"}], max_tokens=args.max_tokens)["usage"].get("prompt_tokens")
+    base = prompt_tokens("")
     info["cpt"], info["tokens_per_record"] = {"en": 4.0, "fa": 2.5}, {}
     for lang in ("en", "fa"):
         recs = synth.haystack(random.Random(7), lang, 4000)
         text = "\n".join(r["text"] for r in recs)
-        pt = c.chat([{"role": "user", "content": text}], max_tokens=1)["usage"].get("prompt_tokens")
+        pt = prompt_tokens(text)
         if base and pt and pt > base:
             info["cpt"][lang] = len(text) / (pt - base)
             info["tokens_per_record"][lang] = (pt - base) / len(recs)
@@ -205,6 +210,9 @@ def main():
     r.add_argument("--agent-workers", type=int, default=8, help="agent tasks run at once")
     r.add_argument("--max-context", type=int, help="override detected context length")
     r.add_argument("--max-tokens", type=int, default=32768, help="generation cap for quality tests (thinking models need room)")
+    r.add_argument("--efforts", default="auto", help="reasoning efforts the app-fit suites run at: auto (default, not sent, "
+                   "plus every accepted effort among %s that changes the model's thinking), default (not sent, one run), "
+                   "or a comma list such as none,high" % ",".join(reasoning.AUTO))
     r.add_argument("--extra-body", help="JSON merged into every chat request, e.g. '{\"chat_template_kwargs\":{\"enable_thinking\":false}}'")
     r.add_argument("--sla-ttft", type=float, default=2.0, help="p95 TTFT seconds a user tolerates")
     r.add_argument("--sla-tps", type=float, default=10.0, help="median decode tok/s each user needs")

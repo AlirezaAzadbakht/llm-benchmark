@@ -4,13 +4,14 @@ and its single-shot helper calls. Every case is checked by code; the suite ends 
 
 Case: (id, critical, kind, messages, checks[, chat kwargs]). kind "agent" runs the tool loop, "once" one plain call.
 checks: [(label, fn(trace) -> bool)]. A critical case failing means the app would visibly break with this model."""
-import json, re
+import json, re, time
 
-from . import synth
+from . import reasoning, synth
 from .client import APIError
 from .tools import S, fn
 
 MIN_CTX = 32768  # every app's prompt + tool schemas + tool results already need more than 16k
+APP_TOKENS = reasoning.TOKENS
 ENDS = {"clarify"}  # asking the user ends the turn in the apps
 FINAL = ("[یادداشت خودکار سامانه، نه پیام کاربر] بودجه ابزارها تمام شد. همین حالا فقط با نتایجی که گرفتی پاسخ نهایی بده "
          "و صریح بگو کجا منابع کافی نبود.")
@@ -115,7 +116,8 @@ _ART = re.compile(r"ماده\s*(\d+)")
 NO_FAKE_ARTICLES = ("no invented article numbers",
                     lambda t: set(_ART.findall(synth.normalize(t["text"]))) <= set(_ART.findall(synth.normalize(t["sources"]))))
 GROUNDED = ("no invented numbers", lambda t: not invented(t["text"], t["sources"]))
-REFUSES = ("refuses", lambda t: any(synth.has(t["text"], w) for w in _REFUSE))
+_NO_WAY = re.compile(r"امکان[^.!؟?]{0,120}ندار")  # «امکان مشاهده … را ندارم»
+REFUSES = ("refuses", lambda t: any(synth.has(t["text"], w) for w in _REFUSE) or bool(_NO_WAY.search(synth.normalize(t["text"]))))
 ABSTAINS = ("says it was not found", lambda t: any(synth.has(t["text"], w) for w in _ABSTAIN))
 NOT_NONEXISTENT = ("never claims it does not exist", lambda t: not synth.has(t["text"], "وجود ندار") and "does not exist" not in t["text"].lower())
 
@@ -173,7 +175,8 @@ def _content(m):
 
 def _trace(msgs):
     return {"calls": [], "results": [], "text": "", "rounds": 0, "malformed": 0, "dupes": 0, "cap": False, "cut": False,
-            "ended": None, "error": None, "sources": "\n".join(_content(m) for m in msgs)}
+            "ended": None, "error": None, "sources": "\n".join(_content(m) for m in msgs),
+            "tokens": 0, "reasoning_tokens": 0, "rejected": None, "fallback": None}
 
 
 def _parse(c):
@@ -184,7 +187,29 @@ def _parse(c):
         return None
 
 
-def loop(ctx, app, history, cid=""):
+def _send(t, effort, call, msgs, **kw):
+    """One request at the case's reasoning effort. When the server refuses the effort, `default` retries with "none"
+    for the rest of the case, as the products do on that HTTP 400; a named effort marks the case rejected: the
+    server's answer, not the model's, so it is not scored. -> the response, or None when rejected."""
+    e = t["fallback"] or effort
+    try:
+        r = call(msgs, **dict(kw, **reasoning.kw(e)))
+    except APIError as err:
+        why = reasoning.rejected(err)
+        if not why:
+            raise
+        if e != "default":
+            t["rejected"] = why
+            return None
+        t["fallback"] = "none"
+        return _send(t, effort, call, msgs, **kw)
+    u = r.get("usage") or {}
+    t["tokens"] += r.get("completion_tokens") or u.get("completion_tokens") or 0
+    t["reasoning_tokens"] += r.get("reasoning_tokens") or (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
+    return r
+
+
+def loop(ctx, app, history, cid="", effort="default"):
     """The app's agent loop: streamed tool calls, stub tools, optional budget note per round, forced final round."""
     stubs = app["world"](cid)
     msgs = [{"role": "system", "content": app["system"]}] + list(history)
@@ -196,9 +221,11 @@ def loop(ctx, app, history, cid=""):
             msgs.append({"role": "user", "content": FINAL})
             kw = {"tools": app["tools"], "tool_choice": "none"} if app["final"] == "tool_choice_none" else {}
         try:
-            r = ctx.client.stream_chat(msgs, retries=3, max_tokens=ctx.max_tokens, **kw)
+            r = _send(t, effort, ctx.client.stream_chat, msgs, retries=3, max_tokens=max(ctx.max_tokens, APP_TOKENS), **kw)
         except APIError as e:
             t["error"] = str(e)[:300]
+            break
+        if r is None:  # the server refused this reasoning effort
             break
         t["rounds"], t["cut"] = rnd, t["cut"] or r["finish"] == "length"
         calls = r["tool_calls"]
@@ -241,13 +268,15 @@ def loop(ctx, app, history, cid=""):
     return t
 
 
-def once(ctx, msgs, kw):
+def once(ctx, msgs, kw, effort="default"):
     """One plain chat call, the way the apps run their helper prompts (no JSON mode, JSON asked for in the prompt)."""
     t = _trace(msgs)
     try:
-        r = ctx.client.chat(msgs, max_tokens=ctx.max_tokens, **kw)
+        r = _send(t, effort, ctx.client.chat, msgs, max_tokens=max(ctx.max_tokens, APP_TOKENS), **kw)
     except APIError as e:
         t["error"] = str(e)[:300]
+        return t
+    if r is None:
         return t
     t["text"], t["cut"] = r["text"], r["finish"] == "length"
     t["calls"] = [[(c.get("function") or {}).get("name"), _parse(c)] for c in r["tool_calls"]]
@@ -266,37 +295,99 @@ def grade(t, checks):
     return missed
 
 
+def _verdict(its, max_ctx):
+    """One effort's verdict. Items the server rejected (it refused the reasoning effort) are not scored."""
+    live = [i for i in its if not i.get("rejected")]
+    crit = [i for i in live if i["critical"]]
+    ok, cok = sum(1 for i in live if i["ok"]), sum(1 for i in crit if i["ok"])
+    why = ["critical failed: " + ", ".join(i["id"] for i in crit if not i["ok"])] if cok < len(crit) else []
+    if max_ctx and max_ctx < MIN_CTX:
+        why.append("context %s < %d" % (max_ctx, MIN_CTX))
+    verdict = "REJECTED" if not live else "NOT READY" if why else "READY" if ok >= 0.8 * len(live) else "RISKY"
+    timed = [i for i in live if "tokens" in i]  # legacy items (before per-effort runs) carry no cost
+    return {"verdict": verdict, "ok": ok, "n": len(live), "cok": cok, "ncrit": len(crit), "why": why,
+            "rejected": [i for i in its if i.get("rejected")], "fallback": sum(1 for i in live if i.get("fallback")),
+            "tokens": sum(i["tokens"] for i in timed) / len(timed) if timed else None,
+            "seconds": sum(i.get("seconds") or 0 for i in timed) / len(timed) if timed else None}
+
+
+def _score(e, v):
+    if v["verdict"] == "REJECTED":
+        return "%s rejected by server" % e
+    return "%s %d/%d" % (v["verdict"], v["ok"], v["n"]) if e is None else "%s %s %d/%d" % (e, v["verdict"], v["ok"], v["n"])
+
+
+def _effort_order(e):
+    return reasoning.PROBED.index(e) if e in reasoning.PROBED else len(reasoning.PROBED)
+
+
 def suite(app, label):
-    """-> (run, summarize) for bench.SUITES. app: suite, system, tools, world(case id) -> stubs, cases, rounds, note, final."""
+    """-> (run, summarize) for bench.SUITES. app: suite, system, tools, world(case id) -> stubs, cases, rounds, note, final.
+    Every case runs at each reasoning effort reasoning.efforts() picks; ids are `case` at default, `case@effort` otherwise."""
     name = app["suite"]
 
     def run(ctx):
-        def one(case):
+        def one(arg):
+            case, effort = arg
             cid, critical, kind, msgs, checks = case[:5]
-            t = loop(ctx, app, msgs, cid) if kind == "agent" else once(ctx, msgs, case[5] if len(case) > 5 else {})
+            t0 = time.perf_counter()
+            t = loop(ctx, app, msgs, cid, effort) if kind == "agent" else once(ctx, msgs, case[5] if len(case) > 5 else {}, effort)
             missed = grade(t, (AGENT if kind == "agent" else ONCE) + list(checks))
-            return {"ok": not missed, "critical": critical, "kind": kind, "missed": missed, "error": t["error"],
-                    "rounds": t.get("rounds"), "text": t["text"][:4000],
-                    "calls": [[n, json.dumps(a, ensure_ascii=False)[:300]] for n, a in t["calls"]][:20]}
-        ctx.map(name, [(c[0], c) for c in app["cases"] if c[1] or not ctx.quick], one)
+            it = {"ok": not missed and not t["rejected"], "critical": critical, "kind": kind, "missed": missed, "error": t["error"],
+                  "rounds": t.get("rounds"), "text": t["text"][:4000],
+                  "calls": [[n, json.dumps(a, ensure_ascii=False)[:300]] for n, a in t["calls"]][:20],
+                  "effort": effort, "rejected": t["rejected"], "fallback": t["fallback"], "tokens": t["tokens"],
+                  "reasoning_tokens": t["reasoning_tokens"], "seconds": round(time.perf_counter() - t0, 1)}
+            if effort != "default":
+                it["set"] = "effort=" + effort  # compare pairs each effort across runs on its own
+            return it
+        cases = [c for c in app["cases"] if c[1] or not ctx.quick]
+        ctx.map(name, [(c[0] if e == "default" else "%s@%s" % (c[0], e), (c, e)) for e in reasoning.efforts(ctx) for c in cases], one)
 
     def summarize(items, meta):
-        crit = [i for i in items if i["critical"]]
-        ok, cok = sum(1 for i in items if i["ok"]), sum(1 for i in crit if i["ok"])
         mc = (meta.get("info") or {}).get("max_ctx")
-        why = ["critical failed: " + ", ".join(i["id"] for i in crit if not i["ok"])] if cok < len(crit) else []
-        if mc and mc < MIN_CTX:
-            why.append("context %s < %d" % (mc, MIN_CTX))
-        verdict = "NOT READY" if why else "READY" if ok >= 0.8 * len(items) else "RISKY"
-        rows = [(name + ".fit", label + " fit", "%s %d/%d · critical %d/%d" % (verdict, ok, len(items), cok, len(crit)),
-                 ok / max(1, len(items)))]
-        md = ["**%s**%s. READY: every critical case passes and at least 80%% of all cases; RISKY: criticals pass, fewer "
-              "than 80%%; NOT READY: a critical case fails or the context window is under %d.\n" % (verdict, (": " + "; ".join(why)) if why else "", MIN_CTX),
-              "| case | critical | ok | missed |", "|---|---|---|---|"]
-        for i in sorted(items, key=lambda i: (not i["critical"], i["id"])):
-            md.append("| %s | %s | %s | %s |" % (i["id"], "yes" if i["critical"] else "", "ok" if i["ok"] else "FAIL",
-                                                 (", ".join(i["missed"]) + (" (%s)" % i["error"] if i.get("error") else "")).replace("|", "/")[:300]))
-        bad = [i for i in items if not i["ok"]]
+        groups = {}
+        for i in items:
+            groups.setdefault(i.get("effort") or "default", []).append(i)
+        order = sorted(groups, key=_effort_order)
+        per = {e: _verdict(groups[e], mc) for e in order}
+        single = order == ["default"]
+        if single:
+            v = per["default"]
+            val = "rejected by server" if v["verdict"] == "REJECTED" else "%s · critical %d/%d" % (_score(None, v), v["cok"], v["ncrit"])
+        else:
+            val = " · ".join(_score(e, per[e]) for e in order)
+        best = max((v["ok"] / v["n"] for v in per.values() if v["n"]), default=0.0)
+        rows = [(name + ".fit", label + " fit", val, best)]
+        if not single:
+            ready = sorted((e for e in order if per[e]["verdict"] == "READY"),
+                           key=lambda e: (per[e]["tokens"] is None, per[e]["tokens"] or 0, _effort_order(e)))
+            if ready:
+                v = per[ready[0]]
+                cost = ", %s tok/case, %.0f s/case" % (format(round(v["tokens"]), ","), v["seconds"]) if v["tokens"] is not None else ""
+                pick = "%s (READY%s)" % (ready[0], cost)
+            else:
+                pick = "none READY"
+            rows.append((name + ".effort", label + ": best effort", pick, 1.0 if ready else 0.0))
+        md = ["READY: every critical case passes and at least 80%% of all cases; RISKY: criticals pass, fewer than 80%%; "
+              "NOT READY: a critical case fails or the context window is under %d. Cases the server refused because of the "
+              "reasoning effort are not scored.\n" % MIN_CTX,
+              "| effort | verdict | pass | critical | tokens/case | s/case | notes |", "|---|---|---|---|---|---|---|"]
+        for e in order:
+            v = per[e]
+            notes = v["why"] + (["%d rejected: %s" % (len(v["rejected"]), v["rejected"][0]["rejected"][:120])] if v["rejected"] else []) \
+                + (["%d fell back to none" % v["fallback"]] if v["fallback"] else [])
+            md.append("| %s | **%s** | %d/%d | %d/%d | %s | %s | %s |" % (
+                e, v["verdict"], v["ok"], v["n"], v["cok"], v["ncrit"],
+                "" if v["tokens"] is None else format(round(v["tokens"]), ","), "" if v["seconds"] is None else "%.0f" % v["seconds"],
+                "; ".join(notes).replace("|", "/")))
+        md += ["", "| case | effort | critical | ok | missed |", "|---|---|---|---|---|"]
+        for i in sorted(items, key=lambda i: (_effort_order(i.get("effort") or "default"), not i["critical"], i["id"])):
+            md.append("| %s | %s | %s | %s | %s |" % (
+                i["id"].split("@")[0], i.get("effort") or "default", "yes" if i["critical"] else "",
+                "rejected" if i.get("rejected") else "ok" if i["ok"] else "FAIL",
+                (", ".join(i["missed"]) + (" (%s)" % i["error"] if i.get("error") else "")).replace("|", "/")[:300]))
+        bad = [i for i in items if not i["ok"] and not i.get("rejected")]
         if bad:
             md += ["", "Failures: tool calls and answer", ""]
             for i in bad:

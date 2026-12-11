@@ -120,7 +120,7 @@ class Client:
         def fn():
             t0 = time.perf_counter()
             first = last = None
-            chunks, text, usage, stall, calls, finish = 0, [], {}, 0.0, {}, None
+            chunks, text, usage, stall, calls, finish, rchars = 0, [], {}, 0.0, {}, None, 0
             with self._open(self.url + "/chat/completions", body) as resp:
                 for ev in sse(resp):
                     if ev.get("usage"):
@@ -134,7 +134,9 @@ class Client:
                             f = tc.get("function") or {}
                             c["function"]["name"] += f.get("name") or ""
                             c["function"]["arguments"] += f.get("arguments") or ""
-                        piece = (d.get("content") or "") + (d.get("reasoning_content") or d.get("reasoning") or "")
+                        think = d.get("reasoning_content") or d.get("reasoning") or ""
+                        rchars += len(think) if isinstance(think, str) else 0
+                        piece = (d.get("content") or "") + (think if isinstance(think, str) else "")
                         if piece or d.get("tool_calls"):
                             chunks += 1
                             now = time.perf_counter()
@@ -152,7 +154,8 @@ class Client:
             return {"ttft": first - t0, "total": t1 - t0, "completion_tokens": ctoks,
                     "prompt_tokens": usage.get("prompt_tokens"), "counted": "usage" if usage else "chunks",
                     "decode_tps": ctoks / (t1 - t0) if burst else tps, "burst": burst, "stall": stall,
-                    "text": strip_think("".join(text)), "tool_calls": [calls[k] for k in sorted(calls)], "finish": finish}
+                    "text": strip_think("".join(text)), "tool_calls": [calls[k] for k in sorted(calls)], "finish": finish,
+                    "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"), "reasoning_chars": rchars}
         return self._call(fn, retries=retries)
 
     def responses(self, body, stream=False):

@@ -136,16 +136,18 @@
   "model": "gpt-6-luna",
   "label": "gpt-6-luna",
   "out": null,
-  "suites": "json",
+  "suites": "reasoning,bi_agent,docs_agent,tax_law,tax_case",
   "quick": true,
+  "redo": false,
   "workers": 32,
   "agent_workers": 8,
   "max_context": null,
   "max_tokens": 4096,
+  "efforts": "auto",
   "extra_body": null,
   "sla_ttft": 2.0,
   "sla_tps": 10.0,
   "max_users": 256
  },
- "updated": "2026-12-10 19:14:56"
+ "updated": "2026-12-11 22:44:11"
 }
