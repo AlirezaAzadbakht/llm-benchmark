@@ -1,7 +1,7 @@
 # LLM benchmark: gpt-oss-120b-low
 
 - model: `gpt-oss:120b`  server: vllm  url: http://192.168.5.240:8765/v1
-- max context: 131072  chars/token: {'en': 4.31, 'fa': 2.62}  quick: False  updated: 2026-12-10 17:46:22
+- max context: 131072  chars/token: {'en': 4.31, 'fa': 2.62}  quick: False  updated: 2026-12-10 18:22:00
 
 ## Scorecard
 
@@ -12,21 +12,21 @@
 | Prefill speed (32642-token prompt) | 3627 tok/s, TTFT 9.00 s |
 | Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each) | 4 |
 | Peak throughput | 188 tok/s @ 16 users |
-| Mixed-role histories accepted by server | 12/12 |
-| ...and answered correctly | 11/12 |
-| Multi-turn behavior (recall, persona, instructions) | 0/0 |
+| Mixed-role histories accepted by server | 13/13 |
+| ...and answered correctly | 12/13 |
+| Multi-turn behavior (recall, persona, instructions) | 2/2 |
 | JSON schema mode (response_format) | 3/3 valid |
 | JSON object mode | 2/2 valid |
 | JSON by prompt only | 3/3 valid |
-| Function calling | 15/16 |
+| Function calling | 19/20 |
 | Persian answers with no script/language issues | 12/13 |
 | Persian token cost vs English (same content) | 1.34x |
-| RAG answer accuracy (EN+FA) | 100.0% (±3.3, n=55) |
+| RAG answer accuracy (EN+FA) | 100.0% (±3.2, n=56) |
 | RAG hallucination when answer is absent | 0.0% (±12.1, n=12) |
-| RAG correct citation (of right answers) | 100.0% (±3.3, n=55) |
-| Effective context (needle recall ≥ 90%) | 32k of 128k |
-| MMLU-Pro (knowledge + reasoning) | 75.5% (±6.6, n=159) |
-| Codex-ready (Responses API) | yes |
+| RAG correct citation (of right answers) | 100.0% (±3.2, n=56) |
+| Effective context (needle recall ≥ 90%) | 32k of 128k (64k: 67% recall) |
+| MMLU-Pro (knowledge + reasoning) | 76.9% (±5.3, n=238) |
+| Codex-ready (Responses API) | NO (fails: developer_message) |
 
 ## perf
 
@@ -53,10 +53,13 @@ Concurrency sweep (SLA: p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each):
 
 | case | server | model | reply / error |
 |---|---|---|---|
+| behavior:latest_instruction_wins | accepted | ok | blue |
+| behavior:recall_turn1_of_20 | accepted | ok | Your locker code is **ZX-4417**. |
 | shape:assistant_first | accepted | ok | MANGO |
 | shape:baseline | accepted | ok | MANGO |
 | shape:consecutive_assistant | accepted | ok | MANGO |
 | shape:consecutive_user | accepted | ok | MANGO |
+| shape:content_parts | accepted | ok | MANGO |
 | shape:developer_role | accepted | ok | MANGO |
 | shape:empty_assistant_turn | accepted | ok | MANGO |
 | shape:name_field | accepted | ok | MANGO |
@@ -88,6 +91,8 @@ Concurrency sweep (SLA: p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each):
 | enum_arg | ok |  |
 | fa_email_args | ok |  |
 | fa_flights | ok |  |
+| fa_no_call | ok |  |
+| fa_use_result | ok |  |
 | fa_weather | ok |  |
 | many_args | ok |  |
 | no_call_chitchat | ok |  |
@@ -98,6 +103,8 @@ Concurrency sweep (SLA: p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each):
 | pick_right_tool | ok |  |
 | tool_choice_named | ok |  |
 | tool_choice_required | ok |  |
+| tool_error_handled | ok |  |
+| use_tool_result | ok |  |
 | weather_basic | ok |  |
 
 ## persian
@@ -354,7 +361,7 @@ Artificial intelligence has rapidly advanced in recent years. Large language mod
 | kind | EN | FA |
 |---|---|---|
 | single5 | 8/8 | 8/8 |
-| single20 | 7/7 | 8/8 |
+| single20 | 8/8 | 8/8 |
 | multihop | 6/6 | 6/6 |
 | conflict | 6/6 | 6/6 |
 | unanswerable | 6/6 | 6/6 |
@@ -368,33 +375,37 @@ Needle grid (EN, one record among near-identical distractors; cell = found?):
 | 1k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
 | 4k | ✔ | ✔ | ✔ | ✔ | ✔ | 2/3 | 100% |
 | 8k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
-| 16k | ✔ | ✔ | — | ✔ | — | 3/3 | 100% |
-| 32k | ✔ | ✔ | ✔ | ✔ | ✔ | — | 100% |
+| 16k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
+| 32k | ✔ | ✔ | ✔ | ✔ | ✔ | 3/3 | 100% |
+| 64k | ✔ | — | ✘ | — | ✔ | — | 67% |
+| 128k | ✘ | ✘ | — | — | ✔ | — | 33% |
+
+Persian needle: 4k ✔, 16k ✔, 32k ✔
 
 ## evals
 
 | set | accuracy (95% CI) | hit max_tokens | repetition loops |
 |---|---|---|---|
-| mmlu_pro | 75.5% (±6.6, n=159) | 0 | 0 |
+| mmlu_pro | 76.9% (±5.3, n=238) | 0 | 0 |
 
 MMLU-Pro by category:
 
 | category | accuracy |
 |---|---|
-| biology | 14/15 |
-| business | 9/12 |
-| chemistry | 7/8 |
-| computer science | 6/10 |
-| economics | 8/10 |
-| engineering | 3/7 |
-| health | 9/13 |
-| history | 9/15 |
-| law | 7/13 |
-| math | 8/9 |
-| other | 11/12 |
-| philosophy | 11/13 |
-| physics | 10/13 |
-| psychology | 8/9 |
+| biology | 20/21 |
+| business | 14/17 |
+| chemistry | 13/14 |
+| computer science | 11/17 |
+| economics | 13/18 |
+| engineering | 7/11 |
+| health | 14/20 |
+| history | 11/20 |
+| law | 8/18 |
+| math | 12/13 |
+| other | 15/16 |
+| philosophy | 16/19 |
+| physics | 14/18 |
+| psychology | 15/16 |
 
 ## agent
 
@@ -404,6 +415,6 @@ Responses API conformance (what Codex CLI needs):
 |---|---|---|
 | basic | ok | Hello |
 | instructions | ok | PINEAPPLE |
-| developer_message | ok | MANGO |
+| developer_message | FAIL | I’m sorry, but I can’t comply with that. |
 | stream_events | ok | 64 events |
 

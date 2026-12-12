@@ -26,6 +26,7 @@
   "out": null,
   "suites": "all",
   "quick": false,
+  "redo": false,
   "workers": 32,
   "agent_workers": 8,
   "max_context": null,
@@ -35,5 +36,5 @@
   "sla_tps": 10.0,
   "max_users": 256
  },
- "updated": "2026-12-10 17:46:22"
+ "updated": "2026-12-10 18:22:00"
 }

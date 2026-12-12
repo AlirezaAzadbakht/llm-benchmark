@@ -24,17 +24,18 @@
   "model": "auto",
   "label": "gpt-oss-120b",
   "out": null,
-  "suites": "longctx,chat",
+  "suites": "all",
   "quick": false,
-  "redo": true,
+  "redo": false,
   "workers": 32,
   "agent_workers": 8,
   "max_context": null,
-  "max_tokens": 4096,
+  "max_tokens": 32768,
+  "efforts": "auto",
   "extra_body": null,
   "sla_ttft": 2.0,
   "sla_tps": 10.0,
   "max_users": 256
  },
- "updated": "2026-12-10 17:57:18"
+ "updated": "2026-12-12 06:55:16"
 }

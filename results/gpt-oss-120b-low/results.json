@@ -27,6 +27,7 @@
    "out": null,
    "suites": "all",
    "quick": false,
+   "redo": false,
    "workers": 32,
    "agent_workers": 8,
    "max_context": null,
@@ -36,7 +37,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-10 17:46:22"
+  "updated": "2026-12-10 18:22:00"
  },
  "scorecard": [
   {
@@ -72,20 +73,20 @@
   {
    "key": "chat.shapes",
    "label": "Mixed-role histories accepted by server",
-   "value": "12/12",
+   "value": "13/13",
    "num": 1.0
   },
   {
    "key": "chat.correct",
    "label": "...and answered correctly",
-   "value": "11/12",
-   "num": 0.9166666666666666
+   "value": "12/13",
+   "num": 0.9230769230769231
   },
   {
    "key": "chat.behavior",
    "label": "Multi-turn behavior (recall, persona, instructions)",
-   "value": "0/0",
-   "num": 0.0
+   "value": "2/2",
+   "num": 1.0
   },
   {
    "key": "json.json_schema",
@@ -108,8 +109,8 @@
   {
    "key": "tools.score",
    "label": "Function calling",
-   "value": "15/16",
-   "num": 0.9375
+   "value": "19/20",
+   "num": 0.95
   },
   {
    "key": "persian.clean",
@@ -126,7 +127,7 @@
   {
    "key": "rag.acc",
    "label": "RAG answer accuracy (EN+FA)",
-   "value": "100.0% (±3.3, n=55)",
+   "value": "100.0% (±3.2, n=56)",
    "num": 1.0
   },
   {
@@ -138,26 +139,26 @@
   {
    "key": "rag.cite",
    "label": "RAG correct citation (of right answers)",
-   "value": "100.0% (±3.3, n=55)",
+   "value": "100.0% (±3.2, n=56)",
    "num": 1.0
   },
   {
    "key": "longctx.eff",
    "label": "Effective context (needle recall ≥ 90%)",
-   "value": "32k of 128k",
+   "value": "32k of 128k (64k: 67% recall)",
    "num": 32768
   },
   {
    "key": "evals.mmlu_pro",
    "label": "MMLU-Pro (knowledge + reasoning)",
-   "value": "75.5% (±6.6, n=159)",
-   "num": 0.7547169811320755
+   "value": "76.9% (±5.3, n=238)",
+   "num": 0.7689075630252101
   },
   {
    "key": "agent.codex_ready",
    "label": "Codex-ready (Responses API)",
-   "value": "yes",
-   "num": 1
+   "value": "NO (fails: developer_message)",
+   "num": 0
   }
  ]
 }
