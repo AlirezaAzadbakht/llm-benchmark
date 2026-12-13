@@ -1,0 +1,41 @@
+{
+ "url": "http://192.168.5.240:8765/v1",
+ "model": "qwen4-35b-a3b",
+ "label": "qwen4-dgx-spark",
+ "quick": false,
+ "info": {
+  "server": "vllm",
+  "max_ctx": 1048576,
+  "models": [
+   "qwen4-35b-a3b"
+  ],
+  "cpt": {
+   "en": 3.785981308411215,
+   "fa": 2.223938223938224
+  },
+  "tokens_per_record": {
+   "en": 23.77777777777778,
+   "fa": 32.96363636363636
+  }
+ },
+ "args": {
+  "cmd": "run",
+  "url": "http://192.168.5.240:8765/v1",
+  "model": "auto",
+  "label": "qwen4-dgx-spark",
+  "out": null,
+  "suites": "all",
+  "quick": false,
+  "redo": false,
+  "workers": 32,
+  "agent_workers": 8,
+  "max_context": null,
+  "max_tokens": 32768,
+  "efforts": "auto",
+  "extra_body": null,
+  "sla_ttft": 2.0,
+  "sla_tps": 10.0,
+  "max_users": 256
+ },
+ "updated": "2026-12-12 19:15:10"
+}
