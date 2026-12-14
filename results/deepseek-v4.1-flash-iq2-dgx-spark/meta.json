@@ -1,0 +1,42 @@
+{
+ "url": "http://192.168.5.240:10100/inference/v1",
+ "model": "hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf",
+ "label": "deepseek-v4.1-flash-iq2-dgx-spark",
+ "quick": false,
+ "info": {
+  "server": "unknown",
+  "max_ctx": null,
+  "models": [
+   "hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf",
+   "local:source-ga-q4_k_m:8a7408390560"
+  ],
+  "cpt": {
+   "en": 4.291313559322034,
+   "fa": 2.3000570450656017
+  },
+  "tokens_per_record": {
+   "en": 20.977777777777778,
+   "fa": 31.87272727272727
+  }
+ },
+ "args": {
+  "cmd": "run",
+  "url": "http://192.168.5.240:10100/inference/v1",
+  "model": "auto",
+  "label": "deepseek-v4.1-flash-iq2-dgx-spark",
+  "out": null,
+  "suites": "all",
+  "quick": false,
+  "redo": false,
+  "workers": 2,
+  "agent_workers": 8,
+  "max_context": null,
+  "max_tokens": 32768,
+  "efforts": "auto",
+  "extra_body": null,
+  "sla_ttft": 2.0,
+  "sla_tps": 10.0,
+  "max_users": 256
+ },
+ "updated": "2026-12-14 06:36:21"
+}

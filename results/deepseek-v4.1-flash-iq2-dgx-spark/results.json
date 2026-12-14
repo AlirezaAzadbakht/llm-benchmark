@@ -1,0 +1,298 @@
+{
+ "meta": {
+  "url": "http://192.168.5.240:10100/inference/v1",
+  "model": "hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf",
+  "label": "deepseek-v4.1-flash-iq2-dgx-spark",
+  "quick": false,
+  "info": {
+   "server": "unknown",
+   "max_ctx": null,
+   "models": [
+    "hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf",
+    "local:source-ga-q4_k_m:8a7408390560"
+   ],
+   "cpt": {
+    "en": 4.291313559322034,
+    "fa": 2.3000570450656017
+   },
+   "tokens_per_record": {
+    "en": 20.977777777777778,
+    "fa": 31.87272727272727
+   }
+  },
+  "args": {
+   "cmd": "run",
+   "url": "http://192.168.5.240:10100/inference/v1",
+   "model": "auto",
+   "label": "deepseek-v4.1-flash-iq2-dgx-spark",
+   "out": null,
+   "suites": "all",
+   "quick": false,
+   "redo": false,
+   "workers": 2,
+   "agent_workers": 8,
+   "max_context": null,
+   "max_tokens": 32768,
+   "efforts": "auto",
+   "extra_body": null,
+   "sla_ttft": 2.0,
+   "sla_tps": 10.0,
+   "max_users": 256
+  },
+  "updated": "2026-12-14 06:36:21"
+ },
+ "scorecard": [
+  {
+   "key": "perf.ttft",
+   "label": "Avg time to first token (1 user, ~1k prompt)",
+   "value": "6.845 s",
+   "num": 6.84527404718101
+  },
+  {
+   "key": "perf.tps",
+   "label": "Decode speed (1 user)",
+   "value": "18.2 tok/s",
+   "num": 18.181001621215724
+  },
+  {
+   "key": "perf.prefill",
+   "label": "Prefill speed (32647-token prompt)",
+   "value": "625 tok/s, TTFT 52.21 s",
+   "num": 625.1903406706506
+  },
+  {
+   "key": "perf.users",
+   "label": "Max concurrent users (p95 TTFT ≤ 2.0s, ≥ 10.0 tok/s each)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.peak",
+   "label": "Peak throughput",
+   "value": "14 tok/s @ 2 users",
+   "num": 13.956326776520296
+  },
+  {
+   "key": "perf.users_mixed",
+   "label": "Max concurrent users, mixed traffic (70% chat 1k, 20% RAG 8k, 10% documents 32k)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.stall",
+   "label": "Longest pause mid-reply, p95 (mixed traffic, 1 users)",
+   "value": "0.12 s",
+   "num": 0.11672615306451917
+  },
+  {
+   "key": "perf.users_shared",
+   "label": "Max concurrent users, shared traffic (one 4k system prompt shared by all, short unique question)",
+   "value": "0 (fails at 1 user)",
+   "num": 0
+  },
+  {
+   "key": "perf.overload",
+   "label": "Overload: 4 users (2× capacity), mixed traffic, 180 s",
+   "value": "0% errors, p95 TTFT 87.2 s, pause p95 8.1 s, throughput last vs middle third -50%",
+   "num": 0.0
+  },
+  {
+   "key": "perf.load_answers",
+   "label": "Right answers under overload (server idle)",
+   "value": "4/4 (8/8)",
+   "num": 1.0
+  },
+  {
+   "key": "perf.recovery",
+   "label": "Serves a new user right after overload",
+   "value": "yes, TTFT 7.27 s",
+   "num": 1
+  },
+  {
+   "key": "chat.shapes",
+   "label": "Mixed-role histories accepted by server",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.correct",
+   "label": "...and answered correctly",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "chat.behavior",
+   "label": "Multi-turn behavior (recall, persona, instructions)",
+   "value": "4/4",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_schema",
+   "label": "JSON schema mode (response_format)",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.json_object",
+   "label": "JSON object mode",
+   "value": "2/2 valid",
+   "num": 1.0
+  },
+  {
+   "key": "json.prompt_only",
+   "label": "JSON by prompt only",
+   "value": "3/3 valid",
+   "num": 1.0
+  },
+  {
+   "key": "tools.score",
+   "label": "Function calling",
+   "value": "25/25",
+   "num": 1.0
+  },
+  {
+   "key": "persian.clean",
+   "label": "Persian answers with no script/language issues",
+   "value": "13/13",
+   "num": 1.0
+  },
+  {
+   "key": "persian.constraints",
+   "label": "Persian instructions, every constraint kept",
+   "value": "10/10",
+   "num": 1.0
+  },
+  {
+   "key": "persian.tokens",
+   "label": "Persian token cost vs English (same content)",
+   "value": "1.52x",
+   "num": 1.5193567026194144
+  },
+  {
+   "key": "rag.acc",
+   "label": "RAG answer accuracy (EN+FA)",
+   "value": "100.0% (±2.3, n=80)",
+   "num": 1.0
+  },
+  {
+   "key": "rag.halluc",
+   "label": "RAG hallucination when answer is absent",
+   "value": "0.0% (±4.8, n=36)",
+   "num": 0.0
+  },
+  {
+   "key": "rag.cite",
+   "label": "RAG correct citation (of right answers)",
+   "value": "100.0% (±2.3, n=80)",
+   "num": 1.0
+  },
+  {
+   "key": "analysis.questions",
+   "label": "Business analysis on a data table (EN+FA)",
+   "value": "0.0% (±32.9, n=2)",
+   "num": 0.0
+  },
+  {
+   "key": "analysis.briefing",
+   "label": "CEO briefing: format kept, no invented numbers",
+   "value": "0/1",
+   "num": 0.0
+  },
+  {
+   "key": "longctx.eff",
+   "label": "Effective context (needle recall ≥ 90%)",
+   "value": "128k of ?",
+   "num": 131072
+  },
+  {
+   "key": "longctx.agg",
+   "label": "Long-context aggregation (list + count scattered records)",
+   "value": "64k; 6/7 lengths right",
+   "num": 65536
+  },
+  {
+   "key": "agent.codex_ready",
+   "label": "Codex-ready (Responses API)",
+   "value": "yes",
+   "num": 1
+  },
+  {
+   "key": "agent.tasks",
+   "label": "Agent tasks, Codex-style (responses)",
+   "value": "0/1 (excel 0/1, Persian 0/0)",
+   "num": 0.0
+  },
+  {
+   "key": "agent.malformed",
+   "label": "Malformed agent tool calls",
+   "value": "0 of 0",
+   "num": 0.0
+  },
+  {
+   "key": "agent.tokens",
+   "label": "Agent tokens per task (median)",
+   "value": "0",
+   "num": 0
+  },
+  {
+   "key": "reasoning.accepted",
+   "label": "Reasoning effort accepted (plain / with tools)",
+   "value": "default ✓/✓ · none ✓/✓ · minimal ✓/✓ · low ✓/✓ · medium ✓/✓ · high ✓/✓ · xhigh ✓/✓",
+   "num": 1.0
+  },
+  {
+   "key": "reasoning.effect",
+   "label": "Reasoning effort changes the model's thinking",
+   "value": "yes (completion tokens: none 312, minimal 239, low 239, medium 309, high 245, xhigh 498)",
+   "num": 1.0
+  },
+  {
+   "key": "bi_agent.fit",
+   "label": "BI agent fit",
+   "value": "default READY 10/10 · none READY 10/10 · low NOT READY 9/10 · medium NOT READY 8/9 · high READY 9/9",
+   "num": 1.0
+  },
+  {
+   "key": "bi_agent.effort",
+   "label": "BI agent: best effort",
+   "value": "none (READY, 284 tok/case, 1141 s/case)",
+   "num": 1.0
+  },
+  {
+   "key": "docs_agent.fit",
+   "label": "Docs assistant fit",
+   "value": "default NOT READY 10/11 · none NOT READY 13/14 · low NOT READY 11/12 · medium READY 11/13 · high READY 10/11",
+   "num": 0.9285714285714286
+  },
+  {
+   "key": "docs_agent.effort",
+   "label": "Docs assistant: best effort",
+   "value": "medium (READY, 521 tok/case, 1824 s/case)",
+   "num": 1.0
+  },
+  {
+   "key": "tax_law.fit",
+   "label": "Tax-law assistant fit",
+   "value": "default NOT READY 8/10 · none NOT READY 8/10 · low NOT READY 9/10 · medium READY 10/10 · high NOT READY 8/10",
+   "num": 1.0
+  },
+  {
+   "key": "tax_law.effort",
+   "label": "Tax-law assistant: best effort",
+   "value": "medium (READY, 1,070 tok/case, 3710 s/case)",
+   "num": 1.0
+  },
+  {
+   "key": "tax_case.fit",
+   "label": "Tax-case assistant fit",
+   "value": "default READY 15/15 · none NOT READY 13/15 · low READY 15/15 · medium READY 15/15 · high READY 15/15",
+   "num": 1.0
+  },
+  {
+   "key": "tax_case.effort",
+   "label": "Tax-case assistant: best effort",
+   "value": "low (READY, 638 tok/case, 2275 s/case)",
+   "num": 1.0
+  }
+ ]
+}
