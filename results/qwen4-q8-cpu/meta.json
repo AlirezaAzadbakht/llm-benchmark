@@ -1,0 +1,41 @@
+{
+ "url": "http://localhost:8080/v1",
+ "model": "/models/qwen4/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+ "label": "qwen4-q8-cpu",
+ "quick": false,
+ "info": {
+  "server": "llama.cpp",
+  "max_ctx": 131072,
+  "models": [
+   "/models/qwen4/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf"
+  ],
+  "cpt": {
+   "en": 3.7824463118580764,
+   "fa": 2.2227122381477398
+  },
+  "tokens_per_record": {
+   "en": 23.8,
+   "fa": 32.981818181818184
+  }
+ },
+ "args": {
+  "cmd": "run",
+  "url": "http://localhost:8080/v1",
+  "model": "auto",
+  "label": "qwen4-q8-cpu",
+  "out": null,
+  "suites": "all",
+  "quick": false,
+  "redo": false,
+  "workers": 32,
+  "agent_workers": 8,
+  "max_context": null,
+  "max_tokens": 32768,
+  "efforts": "auto",
+  "extra_body": null,
+  "sla_ttft": 2.0,
+  "sla_tps": 10.0,
+  "max_users": 256
+ },
+ "updated": "2026-12-13 11:52:30"
+}
