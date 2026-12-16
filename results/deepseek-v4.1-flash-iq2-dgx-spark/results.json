@@ -39,7 +39,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-14 06:36:21"
+  "updated": "2026-12-16 08:56:09"
  },
  "scorecard": [
   {
@@ -153,7 +153,7 @@
   {
    "key": "persian.clean",
    "label": "Persian answers with no script/language issues",
-   "value": "13/13",
+   "value": "15/15",
    "num": 1.0
   },
   {
@@ -189,14 +189,14 @@
   {
    "key": "analysis.questions",
    "label": "Business analysis on a data table (EN+FA)",
-   "value": "0.0% (±32.9, n=2)",
-   "num": 0.0
+   "value": "94.4% (±8.3, n=36)",
+   "num": 0.9444444444444444
   },
   {
    "key": "analysis.briefing",
    "label": "CEO briefing: format kept, no invented numbers",
-   "value": "0/1",
-   "num": 0.0
+   "value": "4/5",
+   "num": 0.8
   },
   {
    "key": "longctx.eff",
@@ -219,20 +219,20 @@
   {
    "key": "agent.tasks",
    "label": "Agent tasks, Codex-style (responses)",
-   "value": "0/1 (excel 0/1, Persian 0/0)",
-   "num": 0.0
+   "value": "15/16 (excel 10/11, powerpoint 4/4, code 1/1, Persian 2/2)",
+   "num": 0.9375
   },
   {
    "key": "agent.malformed",
    "label": "Malformed agent tool calls",
-   "value": "0 of 0",
+   "value": "0 of 102",
    "num": 0.0
   },
   {
    "key": "agent.tokens",
    "label": "Agent tokens per task (median)",
-   "value": "0",
-   "num": 0
+   "value": "63779",
+   "num": 63779.5
   },
   {
    "key": "reasoning.accepted",
@@ -249,49 +249,49 @@
   {
    "key": "bi_agent.fit",
    "label": "BI agent fit",
-   "value": "default READY 10/10 · none READY 10/10 · low NOT READY 9/10 · medium NOT READY 8/9 · high READY 9/9",
+   "value": "default READY 10/11 · none READY 11/11 · low NOT READY 10/11 · medium NOT READY 9/11 · high READY 10/11",
    "num": 1.0
   },
   {
    "key": "bi_agent.effort",
    "label": "BI agent: best effort",
-   "value": "none (READY, 284 tok/case, 1141 s/case)",
+   "value": "none (READY, 313 tok/case, 1053 s/case)",
    "num": 1.0
   },
   {
    "key": "docs_agent.fit",
    "label": "Docs assistant fit",
-   "value": "default NOT READY 10/11 · none NOT READY 13/14 · low NOT READY 11/12 · medium READY 11/13 · high READY 10/11",
+   "value": "default NOT READY 13/14 · none NOT READY 13/14 · low NOT READY 12/14 · medium READY 12/14 · high READY 13/14",
    "num": 0.9285714285714286
   },
   {
    "key": "docs_agent.effort",
    "label": "Docs assistant: best effort",
-   "value": "medium (READY, 521 tok/case, 1824 s/case)",
+   "value": "medium (READY, 611 tok/case, 1708 s/case)",
    "num": 1.0
   },
   {
    "key": "tax_law.fit",
    "label": "Tax-law assistant fit",
-   "value": "default NOT READY 8/10 · none NOT READY 8/10 · low NOT READY 9/10 · medium READY 10/10 · high NOT READY 8/10",
-   "num": 1.0
+   "value": "default NOT READY 9/11 · none NOT READY 8/11 · low NOT READY 10/11 · medium READY 10/11 · high NOT READY 9/11",
+   "num": 0.9090909090909091
   },
   {
    "key": "tax_law.effort",
    "label": "Tax-law assistant: best effort",
-   "value": "medium (READY, 1,070 tok/case, 3710 s/case)",
+   "value": "medium (READY, 1,998 tok/case, 3520 s/case)",
    "num": 1.0
   },
   {
    "key": "tax_case.fit",
    "label": "Tax-case assistant fit",
-   "value": "default READY 15/15 · none NOT READY 13/15 · low READY 15/15 · medium READY 15/15 · high READY 15/15",
+   "value": "default READY 16/16 · none NOT READY 14/16 · low READY 16/16 · medium READY 16/16 · high READY 16/16",
    "num": 1.0
   },
   {
    "key": "tax_case.effort",
    "label": "Tax-case assistant: best effort",
-   "value": "low (READY, 638 tok/case, 2275 s/case)",
+   "value": "low (READY, 814 tok/case, 2195 s/case)",
    "num": 1.0
   }
  ]

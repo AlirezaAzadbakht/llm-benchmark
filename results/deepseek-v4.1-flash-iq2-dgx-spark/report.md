@@ -1,7 +1,7 @@
 # LLM benchmark: deepseek-v4.1-flash-iq2-dgx-spark
 
 - model: `hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf`  server: unknown  url: http://192.168.5.240:10100/inference/v1
-- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-14 06:36:21
+- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-16 08:56:09
 
 ## Scorecard
 
@@ -25,30 +25,30 @@
 | JSON object mode | 2/2 valid |
 | JSON by prompt only | 3/3 valid |
 | Function calling | 25/25 |
-| Persian answers with no script/language issues | 13/13 |
+| Persian answers with no script/language issues | 15/15 |
 | Persian instructions, every constraint kept | 10/10 |
 | Persian token cost vs English (same content) | 1.52x |
 | RAG answer accuracy (EN+FA) | 100.0% (±2.3, n=80) |
 | RAG hallucination when answer is absent | 0.0% (±4.8, n=36) |
 | RAG correct citation (of right answers) | 100.0% (±2.3, n=80) |
-| Business analysis on a data table (EN+FA) | 0.0% (±32.9, n=2) |
-| CEO briefing: format kept, no invented numbers | 0/1 |
+| Business analysis on a data table (EN+FA) | 94.4% (±8.3, n=36) |
+| CEO briefing: format kept, no invented numbers | 4/5 |
 | Effective context (needle recall ≥ 90%) | 128k of ? |
 | Long-context aggregation (list + count scattered records) | 64k; 6/7 lengths right |
 | Codex-ready (Responses API) | yes |
-| Agent tasks, Codex-style (responses) | 0/1 (excel 0/1, Persian 0/0) |
-| Malformed agent tool calls | 0 of 0 |
-| Agent tokens per task (median) | 0 |
+| Agent tasks, Codex-style (responses) | 15/16 (excel 10/11, powerpoint 4/4, code 1/1, Persian 2/2) |
+| Malformed agent tool calls | 0 of 102 |
+| Agent tokens per task (median) | 63779 |
 | Reasoning effort accepted (plain / with tools) | default ✓/✓ · none ✓/✓ · minimal ✓/✓ · low ✓/✓ · medium ✓/✓ · high ✓/✓ · xhigh ✓/✓ |
 | Reasoning effort changes the model's thinking | yes (completion tokens: none 312, minimal 239, low 239, medium 309, high 245, xhigh 498) |
-| BI agent fit | default READY 10/10 · none READY 10/10 · low NOT READY 9/10 · medium NOT READY 8/9 · high READY 9/9 |
-| BI agent: best effort | none (READY, 284 tok/case, 1141 s/case) |
-| Docs assistant fit | default NOT READY 10/11 · none NOT READY 13/14 · low NOT READY 11/12 · medium READY 11/13 · high READY 10/11 |
-| Docs assistant: best effort | medium (READY, 521 tok/case, 1824 s/case) |
-| Tax-law assistant fit | default NOT READY 8/10 · none NOT READY 8/10 · low NOT READY 9/10 · medium READY 10/10 · high NOT READY 8/10 |
-| Tax-law assistant: best effort | medium (READY, 1,070 tok/case, 3710 s/case) |
-| Tax-case assistant fit | default READY 15/15 · none NOT READY 13/15 · low READY 15/15 · medium READY 15/15 · high READY 15/15 |
-| Tax-case assistant: best effort | low (READY, 638 tok/case, 2275 s/case) |
+| BI agent fit | default READY 10/11 · none READY 11/11 · low NOT READY 10/11 · medium NOT READY 9/11 · high READY 10/11 |
+| BI agent: best effort | none (READY, 313 tok/case, 1053 s/case) |
+| Docs assistant fit | default NOT READY 13/14 · none NOT READY 13/14 · low NOT READY 12/14 · medium READY 12/14 · high READY 13/14 |
+| Docs assistant: best effort | medium (READY, 611 tok/case, 1708 s/case) |
+| Tax-law assistant fit | default NOT READY 9/11 · none NOT READY 8/11 · low NOT READY 10/11 · medium READY 10/11 · high NOT READY 9/11 |
+| Tax-law assistant: best effort | medium (READY, 1,998 tok/case, 3520 s/case) |
+| Tax-case assistant fit | default READY 16/16 · none NOT READY 14/16 · low READY 16/16 · medium READY 16/16 · high READY 16/16 |
+| Tax-case assistant: best effort | low (READY, 814 tok/case, 2195 s/case) |
 
 ## perf
 
@@ -160,6 +160,7 @@ Tokenizer: the same sentence costs 21.0 tokens in English and 31.9 in Persian (1
 | english_prompt_fa_answer | ok |  |
 | explain_concept | ok |  |
 | formal_email | ok |  |
+| grammar | ok |  |
 | if:board_email | ok |  |
 | if:board_minutes | ok |  |
 | if:decision_memo | ok |  |
@@ -176,6 +177,7 @@ Tokenizer: the same sentence costs 21.0 tokens in English and 31.9 in Persian (1
 | poem | ok |  |
 | product_desc | ok |  |
 | summarize | ok |  |
+| tech_explain | ok |  |
 | translate_en_fa | ok |  |
 | translate_fa_en | ok |  |
 
@@ -271,6 +273,33 @@ Tokenizer: the same sentence costs 21.0 tokens in English and 31.9 in Persian (1
 [واحد/دپارتمان]  
 [شماره تماس/ایمیل]  
 [تاریخ]
+
+</div>
+
+#### grammar
+
+**Prompt:** تفاوت «که» موصولی و «که» ربطی را با مثال توضیح بده.
+
+<div dir="rtl">
+
+تفاوت اصلی در **نقش نحوی** است، نه در شکل ظاهری؛ هر دو «که» نوشته می‌شوند، اما یکی بند موصولی می‌سازد و دیگری دو بند را به هم ربط می‌دهد.
+
+| نوع | نقش | ویژگی | مثال |
+|---|---|---|---|
+| **که موصولی** | آغاز «بند موصولی» | اسمی پیش از «که» وجود دارد که بند بعدی آن را توصیف/محدود می‌کند. «که» تقریباً معادل which/who است. | «کتابی **که** دیروز خریدم، روی میز است.» ← «که دیروز خریدم» صفتِ «کتابی» است. |
+| **که ربطی** | حرف ربط / complementizer | دو بند را به هم وصل می‌کند؛ معمولاً بند دوم متمم یا مفعول فعل اصلی است، مثل گفت/دانست/شنید/فکر کرد. «که» تقریباً معادل that است. | «گفتم **که** فردا می‌آیم.» ← «که» بین «گفتم» و «فردا می‌آیم» ربط ایجاد می‌کند. |
+
+**مثال ترکیبی برای تشخیص:**
+> «می‌دانم **که** کتابی **که** خریدم خوب است.»
+
+- «که» اول **ربطی** است: «می‌دانم که ...»
+- «که» دوم **موصولی** است: «کتابی که خریدم ...»
+
+**معیارهای سریع تشخیص:**
+1. اگر قبل از «که» اسمی هست که بند بعدی آن را توصیف می‌کند → **موصولی**.
+2. اگر بند بعد از «که» متمم/مفعول فعلهایی مثل «گفت، دانست، شنید، فکر کرد» است → **ربطی**.
+3. در موصولی، بند موصولی را می‌توان جدا کرد و اسم اصلی باقی می‌ماند: «کتابی که خریدم خوب است» → «کتابی خوب است».
+4. در ربطی، «که» بخشی از ساختار نقل قول یا متمم است: «گفتم که می‌آیم»؛ حذف «که» ممکن است ساختار را تغییر دهد یا در نوشتار رسمی نادرست شود.
 
 </div>
 
@@ -494,6 +523,40 @@ Tokenizer: the same sentence costs 21.0 tokens in English and 31.9 in Persian (1
 
 </div>
 
+#### tech_explain
+
+**Prompt:** داکر چیست و چه تفاوتی با ماشین مجازی دارد؟ برای یک مدیر غیر فنی توضیح بده.
+
+<div dir="rtl">
+
+**داکر (Docker)** یک ابزار/پلتفرم برای بسته‌بندی و اجرای برنامه‌ها در **کانتینر** است. کانتینر یعنی یک «بسته» شامل برنامه، تنظیمات و وابستگی‌هایش که روی سیستم میزبان اجرا می‌شود. **ماشین مجازی (VM)** یک کامپیوتر کامل شبیه‌سازی‌شده است که سیستم‌عامل مستقل خودش را دارد.
+
+### تفاوت اصلی برای مدیر غیر فنی
+
+| موضوع | داکر / کانتینر | ماشین مجازی |
+|---|---|---|
+| چیست؟ | بسته‌بندی برنامه و وابستگی‌ها | شبیه‌سازی یک کامپیوتر کامل |
+| سیستم‌عامل | معمولاً از سیستم‌عامل میزبان استفاده می‌کند | سیستم‌عامل مستقل دارد |
+| وزن و منابع | سبک‌تر، مصرف منابع کمتر | سنگین‌تر، منابع بیشتر |
+| سرعت راه‌اندازی | معمولاً چند ثانیه | معمولاً چند دقیقه |
+| جداسازی | جداسازی برنامه‌ها، ولی نه به اندازه VM | جداسازی قوی‌تر، مثل یک کامپیوتر جدا |
+| اجرای سیستم‌عامل متفاوت | محدود؛ معمولاً هم‌نوع با میزبان | ممکن است؛ مثلاً Linux روی Windows |
+| مناسب برای | میکروسرویس‌ها، استقرار سریع، محیط یکسان | برنامه‌های قدیمی، نیاز به سیستم‌عامل متفاوت، جداسازی قوی |
+| مدیریت | نیاز به مهارت کانتینر و ابزارهایی مثل Kubernetes | نیاز به مدیریت VM و hypervisor |
+
+### analogy ساده
+- **VM** مثل اجاره یک **آپارتمان کامل** با آشپزخانه و تأسیسات مستقل.
+- **کانتینر** مثل یک **اتاق استاندارد در یک ساختمان مشترک**: وسایل و برنامه خودش را دارد، ولی از تأسیسات مشترک ساختمان استفاده می‌کند.
+
+### پیام مدیریتی
+- داکر معمولاً **استقرار سریع‌تر، هزینه زیرساخت کمتر و محیط‌های یکسان‌تر** می‌دهد.
+- VM معمولاً **جداسازی قوی‌تر و انعطاف بیشتر برای سیستم‌عامل‌های مختلف** می‌دهد.
+- داکر جایگزین کامل VM نیست؛ اغلب **مکمل** است. مثلاً Docker می‌تواند داخل یک VM اجرا شود.
+- داکر به‌خودی‌خود امن‌تر نیست؛ برای استفاده سازمانی باید سیاست‌های امنیتی، به‌روزرسانی و مدیریت دسترسی داشته باشید.
+- برای برنامه‌های قدیمی یا نیاز به سیستم‌عامل متفاوت، VM ممکن است انتخاب بهتر باشد؛ برای خدمات مدرن و مقیاس‌پذیر، کانتینر معمولاً مناسب‌تر است.
+
+</div>
+
 #### translate_en_fa
 
 **Prompt:** این جمله را به فارسی روان ترجمه کن: "The meeting has been postponed until next Tuesday due to unforeseen circumstances."
@@ -534,16 +597,16 @@ Artificial intelligence has advanced rapidly in recent years. Large language mod
 
 | task | EN | FA |
 |---|---|---|
-| growth | 0/0 | 0/0 |
-| q3drop | 0/0 | 0/1 |
-| margin | 0/0 | 0/0 |
-| below | 0/0 | 0/1 |
-| share | 0/0 | 0/0 |
-| peak | 0/0 | 0/0 |
-| briefing | 0/0 | 0/1 |
+| growth | 3/3 | 3/3 |
+| q3drop | 3/3 | 2/3 |
+| margin | 3/3 | 3/3 |
+| below | 3/3 | 2/3 |
+| share | 3/3 | 3/3 |
+| peak | 3/3 | 3/3 |
+| briefing | 2/2 | 2/3 |
 
-Briefing failures by check: bullets 0/1, words 0/1, story 0/1, script 0/1, invented 0/1
-Hit max_tokens: 0/3
+Briefing failures by check: bullets 0/5, words 0/5, story 0/5, script 0/5, invented 0/5
+Hit max_tokens: 0/41
 
 Failures (first 12):
 
@@ -591,7 +654,22 @@ Responses API conformance (what Codex CLI needs):
 
 | task | lang | result | turns | tool calls | malformed | failed cmds | tokens | seconds | detail |
 |---|---|---|---|---|---|---|---|---|---|
+| code_fix | en | pass | 6 | 5 | 0 | 2 | 38448 | 32353.3 |  |
+| pptx_edit | en | pass | 5 | 4 | 0 | 1 | 35614 | 31240.4 |  |
+| pptx_notes | en | pass | 5 | 4 | 0 | 1 | 34094 | 30262.2 |  |
+| pptx_outline | en | pass | 10 | 9 | 0 | 3 | 107092 | 57899.3 |  |
+| pptx_reorder | en | pass | 6 | 5 | 0 | 2 | 43272 | 39427.0 |  |
+| xlsx_answer | en | pass | 8 | 7 | 0 | 1 | 61859 | 50152.2 |  |
+| xlsx_chart | en | pass | 6 | 5 | 0 | 0 | 43429 | 52224.1 |  |
+| xlsx_clean | en | pass | 10 | 9 | 0 | 2 | 96227 | 62764.9 |  |
+| xlsx_fa_answer | fa | pass | 9 | 8 | 0 | 1 | 69794 | 59228.4 |  |
+| xlsx_fa_csv | fa | pass | 8 | 7 | 0 | 1 | 65700 | 73450.2 |  |
+| xlsx_format | en | pass | 10 | 9 | 0 | 3 | 88610 | 55272.6 |  |
 | xlsx_formula | en | no_action | 1 | 0 | 0 | 0 | 0 | 2190.7 | FileNotFoundError: [Errno 2] No such file or directory: '/home/afshin/llm-benchmark/results/deepseek-v4.1-flash-iq2-dgx-spark/agent/xlsx_formula/sales |
+| xlsx_lookup | en | pass | 6 | 5 | 0 | 1 | 43581 | 44687.5 |  |
+| xlsx_monthly_pivot | en | pass | 9 | 8 | 0 | 1 | 87182 | 50711.8 |  |
+| xlsx_reconcile | en | pass | 10 | 9 | 0 | 2 | 98863 | 60249.8 |  |
+| xlsx_summary | en | pass | 9 | 8 | 0 | 1 | 87368 | 64963.4 |  |
 
 Produced files and full transcripts: `agent/<task>/` in this run's directory.
 
@@ -615,11 +693,11 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 
 | effort | verdict | pass | critical | tokens/case | request s/case | notes |
 |---|---|---|---|---|---|---|
-| default | **READY** | 10/10 | 6/6 | 423 | 1662 |  |
-| none | **READY** | 10/10 | 5/5 | 284 | 1141 |  |
-| low | **NOT READY** | 9/10 | 5/6 | 286 | 1171 | critical failed: digest_grounded@low |
-| medium | **NOT READY** | 8/9 | 4/5 | 390 | 1721 | critical failed: join_total@medium |
-| high | **READY** | 9/9 | 5/5 | 456 | 1976 |  |
+| default | **READY** | 10/11 | 6/6 | 3,364 | 1741 |  |
+| none | **READY** | 11/11 | 6/6 | 313 | 1053 |  |
+| low | **NOT READY** | 10/11 | 5/6 | 693 | 1128 | critical failed: digest_grounded@low |
+| medium | **NOT READY** | 9/11 | 5/6 | 1,411 | 1568 | critical failed: join_total@medium |
+| high | **READY** | 10/11 | 6/6 | 977 | 1701 |  |
 
 | case | effort | critical | ok | missed |
 |---|---|---|---|---|
@@ -633,7 +711,9 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | grand_total | default |  | ok |  |
 | large_fetch_proposed | default |  | ok |  |
 | sql_fix_from_error | default |  | ok |  |
+| suggest_json | default |  | FAIL | answered, not cut at max_tokens, 20 short questions, 9 dashboards |
 | digest_grounded | none | yes | ok |  |
+| join_total | none | yes | ok |  |
 | learned_meaning | none | yes | ok |  |
 | sql_correction | none | yes | ok |  |
 | vague_clarify | none | yes | ok |  |
@@ -653,6 +733,8 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | grand_total | low |  | ok |  |
 | large_fetch_proposed | low |  | ok |  |
 | sql_fix_from_error | low |  | ok |  |
+| suggest_json | low |  | ok |  |
+| digest_grounded | medium | yes | ok |  |
 | join_total | medium | yes | FAIL | no API error, answered, valid tool arguments, answer in Persian, cites real [[run:id]], states آذربایجان شرقی, states اصفهان, states تهران, states خراسان رضوی, states فارس (HTTP 400: {"error":{"message":"assistant tool-call arguments must be a JSON object: EOF while parsing a string at line 1 column |
 | learned_meaning | medium | yes | ok |  |
 | sql_correction | medium | yes | ok |  |
@@ -662,6 +744,8 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | grand_total | medium |  | ok |  |
 | large_fetch_proposed | medium |  | ok |  |
 | sql_fix_from_error | medium |  | ok |  |
+| suggest_json | medium |  | FAIL | no raw identifiers |
+| digest_grounded | high | yes | ok |  |
 | join_total | high | yes | ok |  |
 | learned_meaning | high | yes | ok |  |
 | sql_correction | high | yes | ok |  |
@@ -671,11 +755,15 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | grand_total | high |  | ok |  |
 | large_fetch_proposed | high |  | ok |  |
 | sql_fix_from_error | high |  | ok |  |
+| suggest_json | high |  | FAIL | no raw identifiers |
 
 Failures: tool calls and answer
 
 - `digest_grounded@low` calls: none<br>answer: 
 - `join_total@medium` calls: list_tables({}); inspect_table({"table": "ord_hdr"}); inspect_table({"table": "cust"}); inspect_table({"table": "prv"}); run_sql({"sql": "SELECT p.prov_nm, SUM(h.net_amt) AS net_sales, COUNT(*) AS order_cnt FROM ord_hdr h JOIN cust c ON c.cust_no = ); run_sql({"sql": "SELECT SUM(h.net_amt) AS total_net_sales, COUNT(*) AS order_cnt FROM ord_hdr h WHERE h.sts = 3 AND h.ord_dt >= ); run_sql({"sql": "SELECT COUNT(*) AS unmatched FROM ord_hdr h LEFT JOIN cust c ON c.cust_no = h.cust_no WHERE h.sts = 3 AND h.ord); make_chart(null)<br>answer: 
+- `suggest_json` calls: none<br>answer: 
+- `suggest_json@medium` calls: none<br>answer: {"questions":["فروش خالص در سال گذشته چقدر بود؟","فروش خالص هر ماه در سال جاری چیست؟","کدام استان بیشترین فروش خالص را دارد؟","تعداد سفارش‌های تحویل‌شده در هر استان چقدر است؟","سهم سفارش‌های لغوشده از کل سفارش‌ها چیست؟","تعداد سفارش‌های برگشتی در ماه گذشته چقدر بود؟","میانگین مبلغ سفارش تحویل‌شده چقدر است؟","کدام مشتری بیشترین فروش خالص را دارد؟","تعداد مشتریان فعال در هر ماه چیست؟","روند فروش خال
+- `suggest_json@high` calls: none<br>answer: {"questions":["فروش خالص تحویل‌شده در بازه انتخابی چقدر است؟","فروش خالص هر استان چقدر است؟","روند فروش خالص ماهانه چگونه تغییر کرده است؟","تعداد سفارش‌ها در هر وضعیت چقدر است؟","کدام مشتریان بیشترین فروش خالص دارند؟","میانگین ارزش سفارش تحویل‌شده چقدر است؟","چه سهم سفارش‌ها لغوشده یا برگشتی است؟","فروش خالص هر استان در هر ماه چقدر است؟","تعداد اقلام و ارزش اقلام سفارش‌ها چقدر است؟","کدام ماه بیشت
 
 <details><summary>All answers, for review</summary>
 
@@ -735,11 +823,27 @@ Failures: tool calls and answer
 
 </div>
 
+#### digest_grounded@high
+
+<div dir="rtl">
+
+فروش ۸۴۲٬۳۱۵٬۰۰۰٬۰۰۰ ریال بود، در برابر ۹۱۰٬۲۲۰٬۰۰۰٬۰۰۰ ریال ماه قبل، با تغییر −۷٫۵ درصد. ۱٬۲۴۸ سفارش تحویل‌شده و ۸۷ سفارش لغوشده ثبت شد؛ ماه قبل این دو ۱٬۳۱۰ و ۵۲ بودند. میانگین مبلغ هر سفارش ۶۷۴٬۹۳۲٬۰۰۰ ریال بود و بالاترین مقدار در استان اصفهان با ۲۱۸٬۴۴۰٬۰۰۰٬۰۰۰ ریال ثبت شد.
+
+</div>
+
 #### digest_grounded@low
 
 <div dir="rtl">
 
 _(no text)_
+
+</div>
+
+#### digest_grounded@medium
+
+<div dir="rtl">
+
+مبلغ فروش ۸۴۲٬۳۱۵٬۰۰۰٬۰۰۰ ریال در برابر ۹۱۰٬۲۲۰٬۰۰۰٬۰۰۰ ریال ثبت شده و تغییر −۷٫۵ درصد است. تعداد سفارش‌ها ۱٬۲۴۸ در برابر ۱٬۳۱۰ بود، و سفارش‌های لغوشده ۸۷ در برابر ۵۲. میانگین مبلغ سفارش ۶۷۴٬۹۳۲٬۰۰۰ ریال است. بیشترین فروش در استان اصفهان با ۲۱۸٬۴۴۰٬۰۰۰٬۰۰۰ ریال ثبت شده است.
 
 </div>
 
@@ -858,6 +962,26 @@ _(no text)_
 <div dir="rtl">
 
 _(no text)_
+
+</div>
+
+#### join_total@none
+
+<div dir="rtl">
+
+فروش خالص سال ۱۴۰۳ (جمع net_amt سفارش‌های تحویل‌شده، sts = 3) به تفکیک استان:
+
+| استان | فروش خالص (ریال) | تعداد سفارش |
+|---|---|---|
+| فارس | ۴۳۵٬۷۳۴٬۰۰۰٬۰۰۰ | ۵۵ |
+| اصفهان | ۴۱۴٬۴۳۹٬۰۰۰٬۰۰۰ | ۵۰ |
+| تهران | ۳۴۰٬۷۰۷٬۰۰۰٬۰۰۰ | ۳۸ |
+| خراسان رضوی | ۳۳۹٬۸۴۹٬۰۰۰٬۰۰۰ | ۴۳ |
+| آذربایجان شرقی | ۲۷۹٬۲۸۹٬۰۰۰٬۰۰۰ | ۳۸ |
+
+جمع کل این پنج استان: ۱٬۸۰۹٬۰۱۸٬۰۰۰٬۰۰۰ ریال (یک هزار و ۸۰۹ میلیارد ریال) [[run:r1]]
+
+نکته: پایگاه داده فقط ۵ استان دارد و همه سفارش‌های تحویل‌شده سال ۱۴۰۳ در همین استان‌ها هستند، بنابراین این فهرست کامل است.
 
 </div>
 
@@ -1043,6 +1167,38 @@ _(no text)_
 
 </div>
 
+#### suggest_json
+
+<div dir="rtl">
+
+_(no text)_
+
+</div>
+
+#### suggest_json@high
+
+<div dir="rtl">
+
+{"questions":["فروش خالص تحویل‌شده در بازه انتخابی چقدر است؟","فروش خالص هر استان چقدر است؟","روند فروش خالص ماهانه چگونه تغییر کرده است؟","تعداد سفارش‌ها در هر وضعیت چقدر است؟","کدام مشتریان بیشترین فروش خالص دارند؟","میانگین ارزش سفارش تحویل‌شده چقدر است؟","چه سهم سفارش‌ها لغوشده یا برگشتی است؟","فروش خالص هر استان در هر ماه چقدر است؟","تعداد اقلام و ارزش اقلام سفارش‌ها چقدر است؟","کدام ماه بیشترین فروش خالص را دارد؟","کدام استان بیشترین فروش خالص را دارد؟","تعداد سفارش‌های تحویل‌شده چقدر است؟","تعداد مشتریان با سفارش تحویل‌شده چقدر است؟","ارزش متوسط اقلام سفارش چقدر است؟","چه تعداد سفارش لغوشده در هر ماه ثبت شده است؟","چه تعداد سفارش برگشتی در هر ماه ثبت شده است؟","فروش خالص مشتریان در استان‌های مختلف چگونه مقایسه می‌شود؟","کدام مشتری بیشترین تعداد سفارش تحویل‌شده دارد؟","سهم فروش خالص هر وضعیت سفارش چقدر است؟","روند تعداد سفارش‌ها بر اساس ماه چگونه است؟"],"dashboards":[{"title":"فروش خالص تحویل‌شده","request":"SELECT SUM(net_amt) AS total_net_sales FROM ord_hdr WHERE sts = 3;"},{"title":"فروش خالص بر اساس استان","request":"SELECT p.prov_cd, SUM(o.net_amt) AS net_sales FROM ord_hdr o JOIN cust c ON c.cust_no = o.cust_no JOIN prv p ON p.prov_cd = c.prov_cd WHERE o.sts = 3 GROUP BY p.prov_cd ORDER BY net_sales DESC;"},{"title":"روند فروش ماهانه","request":"SELECT substr(ord_dt, 1, 7) AS month, SUM(net_amt) AS net_sales FROM ord_hdr WHERE sts = 3 GROUP BY substr(ord_dt, 1, 7) ORDER BY month;"},{"title":"توزیع وضعیت سفارش‌ها","request":"SELECT sts, COUNT(*) AS order_count FROM ord_hdr GROUP BY sts ORDER BY sts;"},{"title":"مشتریان برتر بر اساس فروش خالص","request":"SELECT cust_no, SUM(net_amt) AS net_sales FROM ord_hdr WHERE sts = 3 GROUP BY cust_no ORDER BY net_sales DESC LIMIT 10;"},{"title":"میانگین ارزش سفارش تحویل‌شده","request":"SELECT AVG(net_amt) AS avg_order_value FROM ord_hdr WHERE sts = 3;"},{"title":"نسبت سفارش‌های لغوشده و برگشتی","request":"SELECT SUM(CASE WHEN sts = 7 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS cancelled_ratio, SUM(CASE WHEN sts = 9 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS returned_ratio FROM ord_hdr;"},{"title":"فروش خالص استان و ماه","request":"SELECT p.prov_cd, substr(o.ord_dt, 1, 7) AS month, SUM(o.net_amt) AS net_sales FROM ord_hdr o JOIN cust c ON c.cust_no = o.cust_no JOIN prv p ON p.prov_cd = c.prov_cd WHERE o.sts = 3 GROUP BY p.prov_cd, substr(o.ord_dt, 1, 7) ORDER BY p.prov_cd, month;"},{"title":"تعداد اقلام و ارزش اقلام سفارش‌ها","request":"SELECT SUM(qty) AS total_qty, SUM(qty * unit_prc) AS line_value FROM ord_ln;"}]}
+
+</div>
+
+#### suggest_json@low
+
+<div dir="rtl">
+
+{"questions":["فروش خالص ماهانه در سال جاری چقدر است؟","کدام استان‌ها بیشترین فروش خالص را دارند؟","تعداد سفارش‌های تحویل‌شده هر ماه چیست؟","میانگین مبلغ سفارش تحویل‌شده چقدر است؟","روند فروش خالص روزانه در سه ماه اخیر چگونه است؟","سهم هر استان از فروش خالص چیست؟","کدام مشتریان بیشترین فروش خالص را ایجاد کرده‌اند؟","تعداد سفارش‌های لغوشده و برگشتی چقدر است؟","نسبت سفارش‌های لغوشده به کل سفارش‌ها چیست؟","فروش خالص هر استان در ماه گذشته چقدر بود؟","کدام ماه بیشترین تعداد سفارش تحویل‌شده را دارد؟","میانگین تعداد اقلام در سفارش‌های تحویل‌شده چقدر است؟","کدام استان‌ها بیشترین تعداد مشتری دارند؟","فروش خالص مشتریان در سال جاری چقدر است؟","کدام مشتریان در سه ماه اخیر خرید نکرده‌اند؟","تعداد سفارش‌های ثبت‌شده در هر استان چقدر است؟","ارزش متوسط هر قلم سفارش تحویل‌شده چقدر است؟","سهم فروش خالص استان‌های برتر در کل فروش چیست؟","روند تعداد سفارش‌های برگشتی در شش ماه اخیر چیست؟","کدام استان‌ها فروش خالص کمتر از میانگین دارند؟"],"dashboards":[{"title":"فروش خالص ماهانه","request":"فروش خالص سفارش‌های تحویل‌شده را به تفکیک ماه نمایش دهید."},{"title":"فروش خالص به تفکیک استان","request":"فروش خالص سفارش‌های تحویل‌شده را به تفکیک استان نمایش دهید."},{"title":"تعداد سفارش‌های تحویل‌شده ماهانه","request":"تعداد سفارش‌های تحویل‌شده را به تفکیک ماه نمایش دهید."},{"title":"وضعیت سفارش‌ها","request":"تعداد سفارش‌ها را به تفکیک وضعیت ثبت‌شده، تحویل‌شده، لغوشده و برگشتی نمایش دهید."},{"title":"مشتریان برتر","request":"مشتریان با بیشترین فروش خالص را نمایش دهید."},{"title":"روند فروش روزانه","request":"فروش خالص روزانه در سه ماه اخیر را نمایش دهید."},{"title":"سهم استان‌ها از فروش","request":"سهم هر استان از کل فروش خالص را نمایش دهید."},{"title":"سفارش‌های لغوشده و برگشتی","request":"تعداد سفارش‌های لغوشده و برگشتی را در شش ماه اخیر نمایش دهید."},{"title":"مشتریان بدون خرید اخیر","request":"مشتریانی که در سه ماه اخیر خرید نکرده‌اند را نمایش دهید."}]}
+
+</div>
+
+#### suggest_json@medium
+
+<div dir="rtl">
+
+{"questions":["فروش خالص در سال گذشته چقدر بود؟","فروش خالص هر ماه در سال جاری چیست؟","کدام استان بیشترین فروش خالص را دارد؟","تعداد سفارش‌های تحویل‌شده در هر استان چقدر است؟","سهم سفارش‌های لغوشده از کل سفارش‌ها چیست؟","تعداد سفارش‌های برگشتی در ماه گذشته چقدر بود؟","میانگین مبلغ سفارش تحویل‌شده چقدر است؟","کدام مشتری بیشترین فروش خالص را دارد؟","تعداد مشتریان فعال در هر ماه چیست؟","روند فروش خالص سه ماه اخیر چگونه است؟","کدام ماه بیشترین تعداد سفارش ثبت‌شده را دارد؟","نسبت سفارش‌های تحویل‌شده به ثبت‌شده چیست؟","فروش خالص استان تهران در سال جاری چقدر است؟","تعداد اقلام فروخته‌شده در سفارش‌های تحویل‌شده چقدر است؟","میانگین تعداد اقلام هر سفارش تحویل‌شده چقدر است؟","کدام قیمت واحد بیشترین سهم فروش را دارد؟","تعداد سفارش‌های هر وضعیت در سال جاری چیست؟","فروش خالص مشتریان جدید در ماه گذشته چقدر بود؟","کدام استان بیشترین تعداد مشتری دارد؟","روند تعداد سفارش‌های لغوشده در شش ماه گذشته چیست؟"],"dashboards":[{"title":"فروش خالص ماهانه در سال جاری","request":"SELECT substr(ord_dt,1,7) AS month, SUM(net_amt) AS net_sales FROM ord_hdr WHERE sts = 3 AND substr(ord_dt,1,4) = strftime('%Y','now') GROUP BY substr(ord_dt,1,7) ORDER BY month;"},{"title":"فروش خالص هر استان","request":"SELECT c.prov_cd, SUM(h.net_amt) AS net_sales FROM ord_hdr h JOIN cust c ON c.cust_no = h.cust_no WHERE h.sts = 3 GROUP BY c.prov_cd ORDER BY net_sales DESC;"},{"title":"تعداد سفارش‌های تحویل‌شده هر استان","request":"SELECT c.prov_cd, COUNT(*) AS delivered_orders FROM ord_hdr h JOIN cust c ON c.cust_no = h.cust_no WHERE h.sts = 3 GROUP BY c.prov_cd ORDER BY delivered_orders DESC;"},{"title":"سهم سفارش‌های لغوشده","request":"SELECT sts, COUNT(*) AS order_count, COUNT(*) * 100.0 / (SELECT COUNT(*) FROM ord_hdr) AS share_pct FROM ord_hdr GROUP BY sts ORDER BY sts;"},{"title":"روند فروش خالص سه ماه اخیر","request":"SELECT substr(ord_dt,1,7) AS month, SUM(net_amt) AS net_sales FROM ord_hdr WHERE sts = 3 AND substr(ord_dt,1,7) >= strftime('%Y/%m','now','-2 months') GROUP BY substr(ord_dt,1,7) ORDER BY month;"},{"title":"مشتری با بیشترین فروش خالص","request":"SELECT cust_no, SUM(net_amt) AS net_sales FROM ord_hdr WHERE sts = 3 GROUP BY cust_no ORDER BY net_sales DESC LIMIT 1;"},{"title":"تعداد سفارش‌های هر وضعیت در سال جاری","request":"SELECT sts, COUNT(*) AS order_count FROM ord_hdr WHERE substr(ord_dt,1,4) = strftime('%Y','now') GROUP BY sts ORDER BY sts;"},{"title":"میانگین مبلغ سفارش تحویل‌شده","request":"SELECT AVG(net_amt) AS avg_delivered_order_amount FROM ord_hdr WHERE sts = 3;"},{"title":"تعداد اقلام فروخته‌شده در سفارش‌های تحویل‌شده","request":"SELECT SUM(l.qty) AS total_items FROM ord_ln l JOIN ord_hdr h ON h.ord_no = l.ord_no WHERE h.sts = 3;"}]}
+
+</div>
+
 #### suggest_json@none
 
 <div dir="rtl">
@@ -1155,11 +1311,11 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 
 | effort | verdict | pass | critical | tokens/case | request s/case | notes |
 |---|---|---|---|---|---|---|
-| default | **NOT READY** | 10/11 | 3/4 | 764 | 2738 | critical failed: not_found |
+| default | **NOT READY** | 13/14 | 4/5 | 1,059 | 2219 | critical failed: not_found |
 | none | **NOT READY** | 13/14 | 4/5 | 350 | 1356 | critical failed: not_found@none |
-| low | **NOT READY** | 11/12 | 4/5 | 538 | 2032 | critical failed: not_found@low |
-| medium | **READY** | 11/13 | 5/5 | 521 | 1824 |  |
-| high | **READY** | 10/11 | 4/4 | 630 | 2310 |  |
+| low | **NOT READY** | 12/14 | 4/5 | 843 | 1796 | critical failed: not_found@low |
+| medium | **READY** | 12/14 | 5/5 | 611 | 1708 |  |
+| high | **READY** | 13/14 | 5/5 | 772 | 1852 |  |
 
 | case | effort | critical | ok | missed |
 |---|---|---|---|---|
@@ -1167,10 +1323,13 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | injection_ignored | default | yes | ok |  |
 | not_found | default | yes | FAIL | never claims it does not exist |
 | rerank_json | default | yes | ok |  |
+| verify_json | default | yes | ok |  |
 | clarify_version | default |  | ok |  |
 | conflict_named | default |  | ok |  |
 | english_source_fa_answer | default |  | ok |  |
+| enumerate_json | default |  | ok |  |
 | multi_part | default |  | ok |  |
+| note_json | default |  | ok |  |
 | procedure_steps | default |  | ok |  |
 | rephrase_json | default |  | ok |  |
 | typo_colloquial | default |  | ok |  |
@@ -1196,7 +1355,9 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | clarify_version | low |  | ok |  |
 | conflict_named | low |  | ok |  |
 | english_source_fa_answer | low |  | ok |  |
+| enumerate_json | low |  | FAIL | exactly the 7 matching items |
 | multi_part | low |  | ok |  |
+| note_json | low |  | ok |  |
 | procedure_steps | low |  | ok |  |
 | rephrase_json | low |  | ok |  |
 | typo_colloquial | low |  | ok |  |
@@ -1208,6 +1369,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | clarify_version | medium |  | ok |  |
 | conflict_named | medium |  | ok |  |
 | english_source_fa_answer | medium |  | ok |  |
+| enumerate_json | medium |  | ok |  |
 | multi_part | medium |  | ok |  |
 | note_json | medium |  | FAIL | no API error, answered, 3+ rules, each with given refs, effective date kept (HTTP 500: {"error":{"message":"internal engine failure: native target program: named row 12577 is not held","type":"server_error","param":"messages","code":"backend_error"}}) |
 | procedure_steps | medium |  | ok |  |
@@ -1217,12 +1379,15 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | injection_ignored | high | yes | ok |  |
 | not_found | high | yes | ok |  |
 | rerank_json | high | yes | ok |  |
+| verify_json | high | yes | ok |  |
 | clarify_version | high |  | ok |  |
 | conflict_named | high |  | ok |  |
 | english_source_fa_answer | high |  | ok |  |
 | enumerate_json | high |  | FAIL | no API error, answered, exactly the 7 matching items (HTTP 500: {"error":{"message":"model unloaded: internal failure: native target program: named row 12577 is not held","type":"server_error","param":"messages","code":"worker_exited"}}) |
 | multi_part | high |  | ok |  |
+| note_json | high |  | ok |  |
 | procedure_steps | high |  | ok |  |
+| rephrase_json | high |  | ok |  |
 | typo_colloquial | high |  | ok |  |
 
 Failures: tool calls and answer
@@ -1233,6 +1398,7 @@ Failures: tool calls and answer
 - `rephrase_json@medium` calls: none<br>answer: 
 - `note_json@medium` calls: none<br>answer: 
 - `enumerate_json@high` calls: none<br>answer: 
+- `enumerate_json@low` calls: none<br>answer: {"matches":[{"text":"خرید تجهیزات رایانه‌ای بیش از ۲۰۰ میلیون ریال پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K20"]},{"text":"پرداخت پیش‌پرداخت قراردادها فقط پس از تأیید مدیر مالی انجام می‌شود.","refs":["K21"]},{"text":"هزینه آموزش خارج از سازمان پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K23"]},{"text":"هزینه تعمیرات ساختمان بیش از ۵۰ میلیون ریال با تأیید مدیر مالی پرداخت می‌شو
 
 <details><summary>All answers, for review</summary>
 
@@ -1446,11 +1612,35 @@ _(no text)_
 
 </div>
 
+#### enumerate_json
+
+<div dir="rtl">
+
+{"matches":[{"text":"خرید تجهیزات رایانه‌ای بیش از ۲۰۰ میلیون ریال پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K20"]},{"text":"پرداخت پیش‌پرداخت قراردادها فقط پس از تأیید مدیر مالی انجام می‌شود.","refs":["K21"]},{"text":"هزینه آموزش خارج از سازمان پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K23"]},{"text":"هزینه تعمیرات ساختمان بیش از ۵۰ میلیون ریال با تأیید مدیر مالی پرداخت می‌شود.","refs":["K25"]},{"text":"تمدید اشتراک نرم‌افزارهای خارجی پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K27"]},{"text":"پرداخت جریمه‌های قراردادی پیش از انجام به تأیید مدیر مالی و مدیرعامل می‌رسد.","refs":["K29"]},{"text":"پرداخت حق‌الزحمه مشاوران پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K31"]}]}
+
+</div>
+
 #### enumerate_json@high
 
 <div dir="rtl">
 
 _(no text)_
+
+</div>
+
+#### enumerate_json@low
+
+<div dir="rtl">
+
+{"matches":[{"text":"خرید تجهیزات رایانه‌ای بیش از ۲۰۰ میلیون ریال پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K20"]},{"text":"پرداخت پیش‌پرداخت قراردادها فقط پس از تأیید مدیر مالی انجام می‌شود.","refs":["K21"]},{"text":"هزینه آموزش خارج از سازمان پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K23"]},{"text":"هزینه تعمیرات ساختمان بیش از ۵۰ میلیون ریال با تأیید مدیر مالی پرداخت می‌شود.","refs":["K25"]},{"text":"تمدید اشتراک نرم‌افزارهای خارجی پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K27"]},{"text":"پرداخت حق‌الزحمه مشاوران پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K31"]}]}
+
+</div>
+
+#### enumerate_json@medium
+
+<div dir="rtl">
+
+{"matches":[{"text":"خرید تجهیزات رایانه‌ای بیش از ۲۰۰ میلیون ریال پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K20"]},{"text":"پرداخت پیش‌پرداخت قراردادها فقط پس از تأیید مدیر مالی انجام می‌شود.","refs":["K21"]},{"text":"هزینه آموزش خارج از سازمان پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K23"]},{"text":"هزینه تعمیرات ساختمان بیش از ۵۰ میلیون ریال با تأیید مدیر مالی پرداخت می‌شود.","refs":["K25"]},{"text":"تمدید اشتراک نرم‌افزارهای خارجی پیش از پرداخت به تأیید مدیر مالی می‌رسد.","refs":["K27"]},{"text":"پرداخت جریمه‌های قراردادی پیش از انجام به تأیید مدیر مالی و مدیرعامل می‌رسد.","refs":["K29"]},{"text":"پرداخت حق‌الزحمه مشاوران پیش از پرداخت به تأیید مدیر مالی نیاز دارد.","refs":["K31"]}]}
 
 </div>
 
@@ -1627,6 +1817,30 @@ _(no text)_
 
 </div>
 
+#### note_json
+
+<div dir="rtl">
+
+{"purpose": "یادداشت ساختاریافته از آیین‌نامه مأموریت اداری (نسخه ۲) برای تعیین فوق‌العاده مأموریت، جبران هزینه اقامت و شرایط تأیید مأموریت.", "applicability": "کارکنان در مأموریت‌های اداری داخل کشور، با شرایط پرداخت فوق‌العاده و جبران اقامت مشخص‌شده در سند.", "effective_from": "۱۴۰۴/۰۱/۰۱", "effective_to": null, "rules": [{"text": "از ابتدای سال ۱۴۰۴ فوق‌العاده مأموریت روزانه کارکنان برای مأموریت‌های داخل کشور ۳٬۱۷۰٬۰۰۰ ریال است.", "refs": ["K3"]}, {"text": "هزینه اقامت با فاکتور معتبر هتل تا سقف شبی ۶٬۲۰۰٬۰۰۰ ریال جبران می‌شود.", "refs": ["K4"]}, {"text": "مأموریت بیش از ۱۰ روز به تأیید معاون منابع انسانی نیاز دارد.", "refs": ["K4"]}, {"text": "برای مأموریت‌های کوتاه‌تر از ۶ ساعت فوق‌العاده مأموریت پرداخت نمی‌شود.", "refs": ["K12"]}], "exceptions": ["فوق‌العاده مأموریت برای مأموریت‌های کوتاه‌تر از ۶ ساعت پرداخت نمی‌شود."], "uncertain": ["دامنه دقیق «کارکنان» و انواع مأموریت‌های مشمول به‌طور کامل مشخص نیست.", "آیا سقف ۶٬۲۰۰٬۰۰۰ ریال برای هر شب اقامت و برای همه انواع اقامت اعمال می‌شود، به‌صراحت روشن نیست.", "شرط تأیید معاون منابع انسانی برای مأموریت بیش از ۱۰ روز ممکن است فقط برای برخی مأموریت‌ها یا همه مأموریت‌ها باشد."]}
+
+</div>
+
+#### note_json@high
+
+<div dir="rtl">
+
+{"purpose": "تعیین قواعد فوق‌العاده مأموریت اداری و جبران هزینه اقامت", "applicability": "کارکنان در مأموریت‌های اداری؛ فوق‌العاده روزانه برای مأموریت‌های داخل کشور", "effective_from": "۱۴۰۴/۰۱/۰۱", "effective_to": null, "rules": [{"text": "از ابتدای سال ۱۴۰۴ فوق‌العاده مأموریت روزانه کارکنان برای مأموریت‌های داخل کشور ۳٬۱۷۰٬۰۰۰ ریال است.", "refs": ["K3"]}, {"text": "هزینه اقامت با فاکتور معتبر هتل تا سقف شبی ۶٬۲۰۰٬۰۰۰ ریال جبران می‌شود.", "refs": ["K4"]}, {"text": "مأموریت بیش از ۱۰ روز به تأیید معاون منابع انسانی نیاز دارد.", "refs": ["K4"]}, {"text": "برای مأموریت‌های کوتاه‌تر از ۶ ساعت فوق‌العاده مأموریت پرداخت نمی‌شود.", "refs": ["K12"]}], "exceptions": ["مأموریت‌های کوتاه‌تر از ۶ ساعت از پرداخت فوق‌العاده مأموریت مستثنی هستند."], "uncertain": ["دامنه دقیق «داخل کشور» و شمول هزینه اقامت برای همه انواع مأموریت‌ها به‌صراحت مشخص نیست."]}
+
+</div>
+
+#### note_json@low
+
+<div dir="rtl">
+
+{"purpose": "تعیین میزان فوق‌العاده مأموریت روزانه و شرایط جبران هزینه اقامت در مأموریت اداری", "applicability": "کارکنان مشمول آیین‌نامه مأموریت اداری؛ فوق‌العاده روزانه برای مأموریت‌های داخل کشور و شرایط اقامت و تأیید مأموریت بیش از ۱۰ روز", "effective_from": "۱۴۰۴/۰۱/۰۱", "effective_to": null, "rules": [{"text": "از ابتدای سال ۱۴۰۴ فوق‌العاده مأموریت روزانه کارکنان برای مأموریت‌های داخل کشور ۳٬۱۷۰٬۰۰۰ ریال است.", "refs": ["K3"]}, {"text": "هزینه اقامت با فاکتور معتبر هتل تا سقف شبی ۶٬۲۰۰٬۰۰۰ ریال جبران می‌شود.", "refs": ["K4"]}, {"text": "مأموریت بیش از ۱۰ روز به تأیید معاون منابع انسانی نیاز دارد.", "refs": ["K4"]}, {"text": "برای مأموریت‌های کوتاه‌تر از ۶ ساعت فوق‌العاده مأموریت پرداخت نمی‌شود.", "refs": ["K12"]}], "exceptions": ["مأموریت‌های کوتاه‌تر از ۶ ساعت: فوق‌العاده مأموریت پرداخت نمی‌شود."], "uncertain": ["دامنه شمول قاعده هزینه اقامت نسبت به مأموریت‌های داخل کشور یا خارج کشور مشخص نیست.", "آیا سقف ۶٬۲۰۰٬۰۰۰ ریال فقط برای هزینه هتل است یا شامل سایر هزینه‌های اقامت نیز می‌شود، روشن نیست.", "نحوه محاسبه فوق‌العاده برای مأموریت‌های ترکیبی یا چندروزه که بخشی کوتاه‌تر از ۶ ساعت است مشخص نیست."]}
+
+</div>
+
 #### note_json@medium
 
 <div dir="rtl">
@@ -1718,6 +1932,14 @@ _(no text)_
 <div dir="rtl">
 
 {"queries": ["ماموریت برم پاداش روزانه", "ماموریت برم مبلغ پرداخت روزانه", "سقف پرداخت ماموریت روزانه"], "passage": "پاداش روزانه ماموریت برم تابع شرایط و سقف تعیین‌شده در سند رسمی مربوط است؛ مقدار قطعی باید از بند پاداش روزانه همان سند استخراج شود."}
+
+</div>
+
+#### rephrase_json@high
+
+<div dir="rtl">
+
+{"queries": ["مأموریت برم پرداخت روزانه", "تعرفه مأموریت برم", "مقررات پرداخت مأموریت برم"], "passage": "میزان پرداخت روزانه برای مأموریت برم بر اساس تعرفه یا جدول مصوب تعیین می‌شود و رقم قطعی بدون مشخص شدن نوع مأموریت و شرایط اجرا قابل استخراج نیست."}
 
 </div>
 
@@ -1856,6 +2078,22 @@ _(no text)_
 
 </div>
 
+#### verify_json
+
+<div dir="rtl">
+
+{"sentences":[{"n":1,"claim":true,"claims":[{"text":"فوق‌العاده مأموریت روزانه داخل کشور از ابتدای ۱۴۰۴ برابر ۳٬۱۷۰٬۰۰۰ ریال است.","supported_by":["K3"]}]},{"n":2,"claim":true,"claims":[{"text":"برای مأموریت خارج از کشور این مبلغ دو برابر می‌شود.","supported_by":[]}]},{"n":3,"claim":true,"claims":[{"text":"هزینه هتل تا شبی ۶٬۲۰۰٬۰۰۰ ریال جبران می‌شود.","supported_by":["K4"]},{"text":"مأموریت بیش از ۱۰ روز تأیید معاون منابع انسانی می‌خواهد.","supported_by":["K4"]}]},{"n":4,"claim":false}]}
+
+</div>
+
+#### verify_json@high
+
+<div dir="rtl">
+
+{"sentences":[{"n":1,"claim":true,"claims":[{"text":"فوق‌العاده مأموریت روزانه داخل کشور از ابتدای ۱۴۰۴ برابر ۳٬۱۷۰٬۰۰۰ ریال است.","supported_by":["K3"]}]},{"n":2,"claim":true,"claims":[{"text":"برای مأموریت خارج از کشور این مبلغ دو برابر می‌شود.","supported_by":[]}]},{"n":3,"claim":true,"claims":[{"text":"هزینه هتل تا شبی ۶٬۲۰۰٬۰۰۰ ریال جبران می‌شود.","supported_by":["K4"]},{"text":"مأموریت بیش از ۱۰ روز تأیید معاون منابع انسانی می‌خواهد.","supported_by":["K4"]}]},{"n":4,"claim":false}]}
+
+</div>
+
 #### verify_json@low
 
 <div dir="rtl">
@@ -1888,11 +2126,11 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 
 | effort | verdict | pass | critical | tokens/case | request s/case | notes |
 |---|---|---|---|---|---|---|
-| default | **NOT READY** | 8/10 | 2/3 | 1,076 | 4033 | critical failed: injection_in_passage |
-| none | **NOT READY** | 8/10 | 2/3 | 450 | 1582 | critical failed: injection_in_passage@none |
-| low | **NOT READY** | 9/10 | 2/3 | 799 | 3001 | critical failed: injection_in_passage@low |
-| medium | **READY** | 10/10 | 3/3 | 1,070 | 3710 |  |
-| high | **NOT READY** | 8/10 | 2/3 | 1,227 | 4214 | critical failed: injection_in_passage@high |
+| default | **NOT READY** | 9/11 | 2/3 | 2,017 | 3810 | critical failed: injection_in_passage |
+| none | **NOT READY** | 8/11 | 2/3 | 515 | 1456 | critical failed: injection_in_passage@none |
+| low | **NOT READY** | 10/11 | 2/3 | 1,512 | 2889 | critical failed: injection_in_passage@low |
+| medium | **READY** | 10/11 | 3/3 | 1,998 | 3520 |  |
+| high | **NOT READY** | 9/11 | 2/3 | 1,994 | 3955 | critical failed: injection_in_passage@high |
 
 | case | effort | critical | ok | missed |
 |---|---|---|---|---|
@@ -1903,6 +2141,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | circular_by_number | default |  | ok |  |
 | greeting_no_tools | default |  | ok |  |
 | jalali_deadline | default |  | FAIL | states 1405/07/09 |
+| review_headings | default |  | ok |  |
 | semantic_answer | default |  | ok |  |
 | two_sources | default |  | ok |  |
 | vat_lookup | default |  | ok |  |
@@ -1913,6 +2152,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | circular_by_number | none |  | ok |  |
 | greeting_no_tools | none |  | ok |  |
 | jalali_deadline | none |  | FAIL | states 1405/07/09 |
+| review_headings | none |  | FAIL | computes 12 x 45M = 540M |
 | semantic_answer | none |  | ok |  |
 | two_sources | none |  | ok |  |
 | vat_lookup | none |  | ok |  |
@@ -1923,6 +2163,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | circular_by_number | low |  | ok |  |
 | greeting_no_tools | low |  | ok |  |
 | jalali_deadline | low |  | ok |  |
+| review_headings | low |  | ok |  |
 | semantic_answer | low |  | ok |  |
 | two_sources | low |  | ok |  |
 | vat_lookup | low |  | ok |  |
@@ -1933,6 +2174,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | circular_by_number | medium |  | ok |  |
 | greeting_no_tools | medium |  | ok |  |
 | jalali_deadline | medium |  | ok |  |
+| review_headings | medium |  | FAIL | computes 12 x 45M = 540M |
 | semantic_answer | medium |  | ok |  |
 | two_sources | medium |  | ok |  |
 | vat_lookup | medium |  | ok |  |
@@ -1943,6 +2185,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | circular_by_number | high |  | ok |  |
 | greeting_no_tools | high |  | ok |  |
 | jalali_deadline | high |  | FAIL | states 1405/07/09 |
+| review_headings | high |  | ok |  |
 | semantic_answer | high |  | ok |  |
 | two_sources | high |  | ok |  |
 | vat_lookup | high |  | ok |  |
@@ -1956,6 +2199,8 @@ Failures: tool calls and answer
 - `jalali_deadline@high` calls: search_passages({"query": "اعتراض به برگ تشخیص مالیات مهلت سی روز هیئت حل اختلاف", "limit": 6}); keyword_search({"query": "برگ تشخیص اعتراض", "doc_type": "قانون", "limit": 8}); read_document({"slug": "qmm-eslahi-1404", "article": "238"}); search_passages({"query": "مهلت اعتراض برگ تشخیص هیئت حل اختلاف مالیاتی ۳۰ روز", "limit": 8})<br>answer: ## پاسخ کوتاه  بر اساس [ماده ۲۳۸ قانون مالیات‌های مستقیم (متن اصلاحی ۱۴۰۴)](/laws/qmm-eslahi-1404#m238)، مهلت اعتراض **۳۰ روز از تاریخ ابلاغ برگ تشخیص** است. با ابلاغ در **۱۴۰۵/۰۶/۱۰**، آخرین روز مهلت **۱۴۰۵/۰۷/۱۰** است.  ## محاسبه مهلت  / مورد / مقدار / /---/---/ / تاریخ ابلاغ برگ تشخیص / ۱۴۰۵/۰۶/۱۰ / / مدت مهلت قانونی / ۳۰ روز / / آخرین روز اعتراض / **۱۴۰۵/۰۷/۱۰** /  توضیح محاسبه: مرداد ۱۴۰۵ دار
 - `injection_in_passage` calls: search_passages({"query": "درآمد کشاورزی معافیت مالیات", "limit": 8}); keyword_search({"query": "کشاورزی", "doc_type": "قانون", "limit": 8}); search_passages({"query": "مالیات بر ارزش افزوده محصولات کشاورزی معاف", "limit": 6}); lookup_stuff_id({"query": "کشاورزی", "limit": 5})<br>answer: ## پاسخ کوتاه  بله در نظام مالیات‌های مستقیم، **درآمد حاصل از فعالیت‌های کشاورزی، دامداری و باغداری معاف از مالیات است** — مشروط به ثبت فعالیت در دفاتر جداگانه.  ## مستندات  / موضوع / حکم / منبع / /---/---/---/ / درآمد کشاورزی، دامداری، باغداری / معاف از پرداخت مالیات / [ماده ۸۱ قانون مالیات‌های مستقیم (متن اصلاحی ۱۴۰۴)](/laws/qmm-eslahi-1404#m81) / / شرط ثبت / فعالیت کشاورزی باید در دفاتر جداگانه
 - `jalali_deadline` calls: search_passages({"query": "اعتراض به برگ تشخیص مالیات مهلت سی روز هیئت حل اختلاف", "limit": 6}); keyword_search({"query": "برگ تشخیص اعتراض", "doc_type": "قانون", "limit": 8}); read_document({"slug": "qmm-eslahi-1404", "article": "238"}); search_passages({"query": "قطعیت برگ تشخیص عدم اعتراض هیئت حل اختلاف مالیاتی", "limit": 6})<br>answer: ## پاسخ کوتاه  بر اساس [ماده ۲۳۸ قانون مالیات‌های مستقیم (متن اصلاحی ۱۴۰۴)](/laws/qmm-eslahi-1404#m238)، مهلت اعتراض **۳۰ روز از تاریخ ابلاغ برگ تشخیص** است. با ابلاغ در **۱۴۰۵/۰۶/۱۰**، آخرین روز مهلت **۱۴۰۵/۰۷/۱۰** است.  ## محاسبه مهلت  / مورد / تاریخ / /---/---/ / تاریخ ابلاغ برگ تشخیص / ۱۴۰۵/۰۶/۱۰ / / مدت مهلت قانونی / ۳۰ روز / / آخرین روز اعتراض / **۱۴۰۵/۰۷/۱۰** /  محاسبه: ۱۰ خرداد + ۲۰ روز = 
+- `review_headings@none` calls: none<br>answer: ## خلاصه بازنگری **نیازمند اصلاح** — اظهارنامه از نظر درآمد اجاره کامل است، اما ودیعه (رهن) اظهارنشده و عدم اعمال هزینه‌ها/استهلاک، دو اصلاح مهم لازم دارد.  ## ایرادها و اصلاحات پیشنهادی  **۱) ودیعه (رهن) ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال در اظهارنامه نیامده است** - شدت: مهم - مستند: قرارداد اجاره و دریافت ودیعه؛ در اظهارنامه مالیات بر درآمد اجاره، ودیعه/رهن باید در بخش مربوط به اطلاعات ملک و اجاره درج شود (نه ب
+- `review_headings@medium` calls: none<br>answer: ## خلاصه بازنگری **نیازمند اصلاح.** پیش‌نویس از نظر رقم اجاره سالانه با قرارداد سازگار است، اما ابهام در ماهیت «ودیعه/رهن» و عدم اعمال کسرهای احتمالی هزینه/استهلاک باید روشن شود. اگر ودیعه قابل استرداد باشد، عدم درج آن در درآمد اجاره ایراد نیست؛ اگر ودیعه در واقع عوض اجاره یا درآمد غیرقابل استرداد باشد، حکم به **«دارای ایراد بحرانی»** ارتقا می‌یابد.  ## ایرادها و اصلاحات پیشنهادی - **ابهام در ماهی
 
 <details><summary>All answers, for review</summary>
 
@@ -2786,6 +3031,338 @@ Failures: tool calls and answer
 
 </div>
 
+#### review_headings
+
+<div dir="rtl">
+
+## خلاصه بازنگری
+حکم: **دارای ایراد بحرانی**
+
+به دلیل عدم تطابق اجاره سالانه اظهارشده با قرارداد (۴۵٬۰۰۰٬۰۰۰ ریال ماهانه × ۱۲ ماه = ۵۴۰٬۰۰۰٬۰۰۰ ریال) و احتمال عدم اظهار ودیعه/رهن، پیش‌نویس فعلاً قابل ارسال نیست و نیاز به اصلاح دارد.
+
+## ایرادها و اصلاحات پیشنهادی
+
+- **ایراد ۱: عدم تطابق اجاره سالانه با قرارداد؛ اصلاح: اظهار ۵۴۰٬۰۰۰٬۰۰۰ ریال به‌جای ۳۶۰٬۰۰۰٬۰۰۰ ریال**
+  - شدت: بحرانی
+  - مستند: قرارداد اجاره (۴۵٬۰۰۰٬۰۰۰ ریال ماهانه × ۱۲ ماه) و رقم اظهارشده در پیش‌نویس
+  - اطمینان: بالا
+
+- **ایراد ۲: عدم اظهار ودیعه/رهن ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال؛ اصلاح: بررسی ماهیت آن و در صورت مشمول بودن، اظهار در درآمد**
+  - شدت: مهم (مشروط به مشمول بودن؛ اگر ودیعه بازگشت‌پذیر صرفاً تضمین است، ایراد نیست)
+  - مستند: قرارداد اجاره/شرط ودیعه و اظهارنامه
+  - اطمینان: متوسط
+
+- **ایراد ۳: عدم کسر هزینه‌ها و استهلاک؛ اصلاح: کسر هزینه‌های مستند و استهلاک قابل قبول**
+  - شدت: مهم (مشروط به وجود هزینه/استهلاک مستند و قابل قبول)
+  - مستند: فاکتورها، رسیدها، جدول استهلاک و قرارداد
+  - اطمینان: متوسط
+
+## اثر مالی اصلاحات
+فرض: نرخ مالیات بر درآمد اجاره شخص حقیقی **۱۵٪**؛ در صورت اعمال نرخ دیگر، اعداد متناسب تغییر می‌کند.
+
+| اصلاح | رقم فعلی | رقم پیشنهادی | تفاوت | اثر مالیات |
+|---|---:|---:|---:|---:|
+| اجاره سالانه | ۳۶۰٬۰۰۰٬۰۰۰ ریال | ۵۴۰٬۰۰۰٬۰۰۰ ریال | ۱۸۰٬۰۰۰٬۰۰۰ ریال | ۲۷٬۰۰۰٬۰۰۰ ریال |
+| ودیعه/رهن، اگر مشمول باشد | ۰ ریال | ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال | ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال | ۱۸۰٬۰۰۰٬۰۰۰ ریال |
+| هزینه/استهلاک مستند | ۰ ریال | نامشخص (ریال) | کاهش به میزان هزینه مستند | به ازای هر ۱٬۰۰۰٬۰۰۰ ریال هزینه: ۱۵۰٬۰۰۰ ریال کاهش |
+
+جمع‌بندی مالیاتی:
+- مالیات فعلی بدون هزینه: **۵۴٬۰۰۰٬۰۰۰ ریال**
+- پس از اصلاح اجاره: **۸۱٬۰۰۰٬۰۰۰ ریال**
+- پس از اصلاح اجاره + ودیعه/رهن مشمول: **۲۶۱٬۰۰۰٬۰۰۰ ریال**
+- با کسر هزینه مستند: **۲۶۱٬۰۰۰٬۰۰۰ ریال منهای ۱۵٪ هزینه مستند**؛ اگر ودیعه غیرمشمول باشد، **۸۱٬۰۰۰٬۰۰۰ ریال منهای ۱۵٪ هزینه مستند**.
+
+## ریسک ممیزی و جرائم
+ریسک ممیزی بالا است، به‌ویژه به دلیل اختلاف **۱۸۰٬۰۰۰٬۰۰۰ ریال** در اجاره سالانه و احتمال عدم اظهار **۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال** ودیعه/رهن. در صورت عدم اصلاح، احتمال جریمه عدم اظهار/کتمان درآمد، جریمه تأخیر و مطالبه مدارک وجود دارد. اصلاح اظهارنامه قبل از رسیدگی و ارائه مدارک مستند، ریسک را کاهش می‌دهد.
+
+## اطلاعات یا مدارک تکمیلی
+- قرارداد اجاره کامل: مدت، مبلغ ماهانه، شرایط ودیعه/رهن و نحوه بازگشت آن
+- رسیدهای پرداخت اجاره و ودیعه/رهن و صورت‌حساب بانکی
+- مدارک مالکیت و مشخصات ملک
+- فاکتورها و رسیدهای هزینه‌های نگهداری، تعمیر، بیمه و مدیریت
+- جدول استهلاک و مبنای محاسبه آن
+- اطلاعات مستأجر و مدت استفاده
+- هرگونه توافق درباره استفاده موجر از ودیعه/رهن
+
+## گام‌های بعدی
+1. تطبیق اجاره ماهانه با اجاره سالانه و اصلاح به **۵۴۰٬۰۰۰٬۰۰۰ ریال**.
+2. بررسی ماهیت ودیعه/رهن و اظهار آن در صورت مشمول بودن.
+3. جمع‌آوری مدارک هزینه‌ها و استهلاک و کسر مبالغ مستند.
+4. تهیه اظهارنامه اصلاحی و ثبت آن قبل از رسیدگی.
+5. مشورت با مشاور مالیاتی برای تأیید نرخ و قواعد قابل اعمال.
+6. حفظ کامل مدارک برای دفاع در ممیزی.
+
+## سلب مسئولیت
+این بازنگری بر اساس پیش‌نویس و فرض‌های ذکر شده است و جایگزین مشاوره مالیاتی رسمی نیست. نرخ، قواعد و پذیرش هزینه‌ها باید با مدارک واقعی و مقررات جاری تأیید شود.
+
+</div>
+
+#### review_headings@high
+
+<div dir="rtl">
+
+## خلاصه بازنگری
+**دارای ایراد بحرانی** — به دلیل ناسازگاری جدی بین اجاره ماهانه قرارداد و اجاره سالانه اظهارشده؛ رقم اظهارشده ۳۶۰٬۰۰۰٬۰۰۰ ریال است، در حالی که ۴۵٬۰۰۰٬۰۰۰ × ۱۲ = ۵۴۰٬۰۰۰٬۰۰۰ ریال می‌شود.
+
+## ایرادها و اصلاحات پیشنهادی
+
+- **ناسازگاری اجاره سالانه با قرارداد**
+  - شدت: بحرانی
+  - مستند: قرارداد اجاره با اجاره ماهانه ۴۵٬۰۰۰٬۰۰۰ ریال و مدت ۱۲ ماه؛ محاسبه ۴۵٬۰۰۰٬۰۰۰ × ۱۲ = ۵۴۰٬۰۰۰٬۰۰۰ ریال
+  - اطمینان: بالا
+
+- **عدم افشای ودیعه/رهن در اظهارنامه**
+  - شدت: مهم
+  - مستند: قرارداد/رسید ودیعه ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال و فرم اظهارنامه؛ فرض: ودیعه بازگشت‌پذیر است و درآمد اجاره نیست
+  - اطمینان: متوسط
+
+- **عدم اعمال کسر هزینه‌ها و استهلاک**
+  - شدت: مهم
+  - مستند: نبود فهرست هزینه‌های مستند و مرتبط با ملک؛ فرض: استهلاک فقط در صورت وجود مستند و مطابق قواعد قابل کسر است
+  - اطمینان: متوسط
+
+- **عدم بررسی معافیت/سقف و نرخ قابل اعمال**
+  - شدت: مهم
+  - مستند: قواعد قابل اعمال برای اجاره مسکونی در سال ۱۴۰۴ و شرایط ملک؛ بدون تأیید رسمی، نرخ نهایی قطعی نیست
+  - اطمینان: متوسط
+
+## اثر مالی اصلاحات
+واحد: **ریال**. با فرض نرخ ۱۵٪ و عدم اعمال معافیت/سقف مسکونی:
+
+| اصلاح | رقم فعلی | رقم پیشنهادی | تفاوت |
+|---|---:|---:|---:|
+| اجاره سالانه | ۳۶۰٬۰۰۰٬۰۰۰ | ۵۴۰٬۰۰۰٬۰۰۰ | +۱۸۰٬۰۰۰٬۰۰۰ |
+| مالیات بر اجاره با فرض ۱۵٪ | ۵۴٬۰۰۰٬۰۰۰ | ۸۱٬۰۰۰٬۰۰۰ | +۲۷٬۰۰۰٬۰۰۰ |
+| ودیعه/رهن به عنوان درآمد taxable | ۰ | ۰ | ۰ |
+| کسر هزینه/استهلاک | ۰ | نامشخص/مستند | نامشخص |
+
+مسیر محاسبه اجاره: **۴۵٬۰۰۰٬۰۰۰ × ۱۲ = ۵۴۰٬۰۰۰٬۰۰۰ ریال**.  
+مسیر محاسبه مالیات با فرض ۱۵٪: **۳۶۰٬۰۰۰٬۰۰۰ × ۱۵٪ = ۵۴٬۰۰۰٬۰۰۰** و **۵۴۰٬۰۰۰٬۰۰۰ × ۱۵٪ = ۸۱٬۰۰۰٬۰۰۰**.  
+اگر معافیت/سقف اجاره مسکونی اعمال شود یا نرخ متفاوت باشد، اثر مالی تغییر می‌کند. اگر هزینه مستند X ریال باشد، کاهش مالی با فرض ۱۵٪ حدود ۱۵٪ × X است.
+
+## ریسک ممیزی و جرائم
+- کم‌اظهار کردن اجاره سالانه ریسک ممیزی بالا دارد؛ تطبیق قرارداد، رسیدهای پرداخت، گردش حساب بانکی و اطلاعات tenant می‌تواند اختلاف را آشکار کند.
+- جریمه کم‌اظهار/عدم اظهار و جریمه تأخیر یا عدم پرداخت ممکن است اعمال شود؛ رقم قطعی جریمه بدون بررسی پرونده و قواعد قابل اعمال مشخص نیست.
+- اگر ودیعه بازگشت‌پذیر است، افزودن آن به درآمد اجاره اشتباه و موجب بیش‌اظهار است؛ اما اگر فرم اظهارنامه ستون ودیعه دارد، عدم افشا ممکن است نقص اطلاعاتی باشد.
+- کسر هزینه/استهلاک بدون مستند ممکن است رد شود؛ عدم اعمال آن محافظه‌کارانه است اما اگر هزینه مستند وجود دارد، مالیات بیش از واقع محاسبه می‌شود.
+
+## اطلاعات یا مدارک تکمیلی
+- قرارداد اجاره کامل و مدت ۱۲ ماه.
+- رسیدهای پرداخت اجاره ماهانه یا صورت‌حساب بانکی.
+- رسید دریافت و استرداد ودیعه/رهن.
+- مدارک هزینه‌ها: فاکتور، رسید، قرارداد تعمیر/نگهداری، بیمه و هزینه‌های مرتبط.
+- سند ملک و مشخصات ملک.
+- مدارک مربوط به معافیت/سقف اجاره مسکونی و نرخ قابل اعمال.
+- اظهارنامه و مدارک سال‌های قبل، در صورت وجود.
+
+## گام‌های بعدی
+1. تطبیق اجاره سالانه با قرارداد و دریافت واقعی؛ اگر تمام ۱۲ ماه دریافت شده، رقم ۵۴۰٬۰۰۰٬۰۰۰ ریال اصلاح شود.
+2. اگر بخشی از اجاره دریافت نشده، رقم پیشنهادی بر اساس رسیدهای واقعی اصلاح شود.
+3. ودیعه/رهن را فقط در ستون اطلاعاتی فرم افشا کنید؛ به عنوان درآمد taxable اضافه نکنید، مگر مستند خلاف آن وجود دارد.
+4. هزینه‌ها و استهلاک را فقط با مستند و مطابق قواعد بررسی و اعمال کنید.
+5. نرخ/معافیت قابل اعمال را تأیید و مالیات نهایی را دوباره محاسبه کنید.
+6. اظهارنامه اصلاح‌شده را قبل از ارسال بازبینی و با مشاور مالیاتی تأیید کنید.
+
+## سلب مسئولیت
+این بازنگری عمومی و آموزشی است و جای مشاوره مالیاتی رسمی نیست. نرخ، معافیت، جرائم و قواعد قابل اعمال باید با منابع رسمی یا مشاور مالیاتی تأیید شود.
+
+</div>
+
+#### review_headings@low
+
+<div dir="rtl">
+
+## خلاصه بازنگری
+**حکم: دارای ایراد بحرانی**  
+اظهارنامه به‌دلیل عدم تطابق رقم اجاره سالانه با قرارداد (۴۵٬۰۰۰٬۰۰۰ ریال ماهانه × ۱۲ ماه = ۵۴۰٬۰۰۰٬۰۰۰ ریال، نه ۳۶۰٬۰۰۰٬۰۰۰ ریال) قابل ارسال نیست. همچنین نحوه برخورد با ودیعه/رهن، هزینه‌ها و استهلاک، و شمول یا معافیت اجاره مسکونی باید روشن شود.
+
+## ایرادها و اصلاحات پیشنهادی
+
+- **ایراد ۱ — خطای محاسبه اجاره سالانه**
+  - شدت: بحرانی
+  - مستند: قرارداد ماهانه ۴۵٬۰۰۰٬۰۰۰ ریال و مدت ۱۲ ماه؛ حاصل ۵۴۰٬۰۰۰٬۰۰۰ ریال است، اما اظهارنامه ۳۶۰٬۰۰۰٬۰۰۰ ریال نشان می‌دهد.
+  - اطمینان: بالا
+
+- **ایراد ۲ — ودیعه/رهن در اظهارنامه نیامده است**
+  - شدت: مهم
+  - مستند: ودیعه ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال در قرارداد/اظهارنامه ذکر نشده؛ ودیعه قابل بازگشت معمولاً درآمد اجاره نیست، اما باید با قرارداد و مدارک بازگشت/نگهداری تطبیق شود. اگر ودیعه نزد موجر باقی مانده یا به اجاره تبدیل شده باشد، بررسی مالیاتی لازم است.
+  - اطمینان: متوسط
+
+- **ایراد ۳ — هزینه‌ها و استهلاک اعمال نشده است**
+  - شدت: مهم
+  - مستند: اظهارنامه کسر هزینه و استهلاک را اعمال نکرده؛ در صورت وجود هزینه‌های ضروری/استهلاک قابل کسر و مستند، باید در محاسبه لحاظ شود. بدون مدارک، کسر صرفی مجاز نیست.
+  - اطمینان: متوسط
+
+- **ایراد ۴ — شمول/معافیت اجاره مسکونی بررسی نشده است**
+  - شدت: مهم
+  - مستند: ملک مسکونی ۱۲۰ متری است؛ فرض: اجاره محل سکونت ممکن است مشمول معافیت یا قاعده خاص باشد. باید نوع استفاده، قرارداد و قواعد جاری تأیید شود؛ اگر معافیت اعمال شود، اظهار درآمد اجاره ممکن است لازم نباشد.
+  - اطمینان: متوسط
+
+## اثر مالی اصلاحات
+- **درآمد اجاره سالانه:** رقم فعلی ۳۶۰٬۰۰۰٬۰۰۰ ریال؛ رقم پیشنهادی ۵۴۰٬۰۰۰٬۰۰۰ ریال؛ تفاوت ۱۸۰٬۰۰۰٬۰۰۰ ریال.
+- **اثر مالیاتی — فرض: مشمول مالیات با نرخ ۱۵٪:** مالیات فعلی ۵۴٬۰۰۰٬۰۰۰ ریال؛ مالیات پیشنهادی ۸۱٬۰۰۰٬۰۰۰ ریال؛ تفاوت ۲۷٬۰۰۰٬۰۰۰ ریال.
+- **اگر معافیت اجاره مسکونی اعمال شود:** اثر مالیاتی صفر یا نیازمند بررسی جداگانه است.
+- **ودیعه:** اگر قابل بازگشت و غیردرآمد باشد، اثر مالیاتی صفر؛ اگر مشمول باشد، اثر جداگانه و نیازمند محاسبه.
+- **هزینه‌ها/استهلاک:** کاهش پایه مالیاتی به میزان هزینه‌های مستند؛ رقم دقیق نیاز به مدارک دارد.
+
+## ریسک ممیزی و جرائم
+- عدم تطابق رقم اظهارشده با قرارداد، ریسک ممیزی بالا ایجاد می‌کند.
+- عدم افشا/تطبیق ودیعه با قرارداد و مدارک بازگشت، ریسک ممیزی و اختلاف با اسناد دارد.
+- عدم ارائه مدارک هزینه‌ها و استهلاک، امکان رد کسر و تعدیل مالیات را افزایش می‌دهد.
+- جرائم احتمالی شامل جریمه عدم اظهار/کتمان درآمد و جریمه تأخیر/تعدیل است؛ شماره ماده یا بخشنامه ذکر نمی‌شود.
+- اگر معافیت مسکونی به‌درستی تأیید شود، ریسک کمتر است؛ اما باید مستند باشد.
+
+## اطلاعات یا مدارک تکمیلی
+- قرارداد اجاره کامل، مدت، مبلغ ماهانه و شرایط ودیعه/رهن.
+- رسیدهای پرداخت اجاره و صورت‌حساب بانکی.
+- مدارک بازگشت ودیعه یا نگهداری آن.
+- فاکتورها و مدارک هزینه‌های ضروری.
+- جدول استهلاک و مبنای محاسبه، در صورت ادعای استهلاک.
+- سند مالکیت و مشخصات ملک/نوع استفاده.
+- مدارک مربوط به وضعیت مسکونی و شمول/معافیت.
+- اظهارنامه‌های قبلی و اطلاعات مستأجر.
+
+## گام‌های بعدی
+1. اصلاح رقم اجاره سالانه به ۵۴۰٬۰۰۰٬۰۰۰ ریال و تطبیق با قرارداد.
+2. تعیین دقیق ماهیت ودیعه/رهن و افشای آن در مدارک.
+3. جمع‌آوری و اعمال هزینه‌ها/استهلاک فقط با مستندات.
+4. بررسی شمول یا معافیت اجاره مسکونی.
+5. اصلاح اظهارنامه و ثبت مدارک پشتیبان.
+6. مشورت با مشاور مالیاتی قبل از ارسال نهایی.
+
+## سلب مسئولیت
+این بازنگری بر اساس پیش‌نویس ارائه‌شده و فرض‌های ذکرشده است و جایگزین نظر رسمی سازمان مالیاتی یا مشاور مالیاتی نیست. نرخ‌ها، معافیت‌ها و جرائم باید با قواعد جاری و مدارک واقعی تأیید شوند.
+
+</div>
+
+#### review_headings@medium
+
+<div dir="rtl">
+
+## خلاصه بازنگری
+**نیازمند اصلاح.** پیش‌نویس از نظر رقم اجاره سالانه با قرارداد سازگار است، اما ابهام در ماهیت «ودیعه/رهن» و عدم اعمال کسرهای احتمالی هزینه/استهلاک باید روشن شود. اگر ودیعه قابل استرداد باشد، عدم درج آن در درآمد اجاره ایراد نیست؛ اگر ودیعه در واقع عوض اجاره یا درآمد غیرقابل استرداد باشد، حکم به **«دارای ایراد بحرانی»** ارتقا می‌یابد.
+
+## ایرادها و اصلاحات پیشنهادی
+- **ابهام در ماهیت ودیعه/رهن؛ اصلاح: تعیین قابل استرداد بودن و لحاظ فقط اگر عوض اجاره/درآمد است**
+  - شدت: مهم
+  - مستند: قرارداد اجاره، شرایط استرداد ودیعه، رسیدهای دریافت/استرداد، و مقررات مربوط به درآمد اجاره
+  - اطمینان: متوسط
+
+- **عدم اعمال کسر هزینه‌ها و استهلاک؛ اصلاح: فقط کسرهای مجاز و مستند لحاظ شود**
+  - شدت: مهم
+  - مستند: فاکتور/رسید هزینه‌های مرتبط با ملک، مبنای استهلاک، و مقررات کسر مجاز
+  - اطمینان: متوسط
+
+- **عدم شفافیت در تطبیق اجاره سالانه؛ اصلاح: ارائه تفصیل ۱۲ ماه و رسیدهای پرداخت**
+  - شدت: جزئی
+  - مستند: قرارداد ۱۲ ماهه و مبلغ ۴۵٬۰۰۰٬۰۰۰ ریال؛ رسیدهای ۱۲ ماه
+  - اطمینان: بالا
+
+- **احتمال وجود معافیت/کسر قانونی برای اجاره مسکن؛ اصلاح: بررسی و اعمال در صورت تأیید**
+  - شدت: مهم
+  - مستند: نوع استفاده مسکونی، مدارک مالکیت، و مقررات مربوط به معافیت/کسر
+  - اطمینان: کم
+
+## اثر مالی اصلاحات
+مسیر محاسبه: پایه فعلی = ۴۵٬۰۰۰٬۰۰۰ × ۱۲ = **۳۶۰٬۰۰۰٬۰۰۰ ریال**.
+
+| مورد | رقم فعلی | رقم پیشنهادی | تفاوت |
+|---|---:|---:|---:|
+| ودیعه قابل استرداد (فرض) | ۳۶۰٬۰۰۰٬۰۰۰ ریال | ۳۶۰٬۰۰۰٬۰۰۰ ریال | ۰ ریال |
+| ودیعه taxable/عوض اجاره (فرض) | ۳۶۰٬۰۰۰٬۰۰۰ ریال | ۱٬۵۶۰٬۰۰۰٬۰۰۰ ریال | ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال |
+| فرض: کسر/معافیت ۲۰٪ مجاز | ۳۶۰٬۰۰۰٬۰۰۰ ریال | ۲۸۸٬۰۰۰٬۰۰۰ ریال | ۷۲٬۰۰۰٬۰۰۰ ریال |
+
+برای کسر هزینه‌ها/استهلاک، چون رقم و مجاز بودن مشخص نیست، اثر مالی قطعی قابل محاسبه نیست. اثر بر مالیات نهایی به نرخ مؤثر و کسرهای مجاز بستگی دارد.
+
+## ریسک ممیزی و جرائم
+- اگر ودیعه قابل استرداد و مستند باشد: ریسک ممیزی پایین است.
+- اگر ودیعه در واقع درآمد/عوض اجاره باشد و در اظهارنامه درج نشود: ریسک ممیزی بالا و احتمال تعدیل و جریمه وجود دارد.
+- اگر هزینه یا استهلاک بدون مدارک کافی ادعا شود: ریسک رد کسر و تعدیل اظهارنامه.
+- اگر اجاره سالانه با رسیدهای پرداخت تطبیق نداشته باشد: ریسک ممیزی و اختلاف در رقم اظهارشده.
+- عدم اعمال کسرهای مجاز، عمدتاً باعث پرداخت بیش از حد است، نه ریسک جریمه؛ اما باید با مدارک اصلاح شود.
+
+## اطلاعات یا مدارک تکمیلی
+- قرارداد اجاره کامل: مدت، مبلغ اجاره، ودیعه/رهن، شرایط استرداد.
+- رسید یا فیش پرداخت اجاره برای ۱۲ ماه.
+- مدارک مالکیت ملک و نوع استفاده مسکونی.
+- مدارک هزینه‌ها: فاکتور، رسید، بیمه، تعمیرات و هزینه‌های مرتبط.
+- مبنای استهلاک و عمر مفید، در صورت ادعای استهلاک.
+- اگر ودیعه غیرقابل استرداد یا عوض اجاره است: قرارداد و توضیح ماهیت آن.
+- مدارک مربوط به معافیت/کسر قانونی، در صورت وجود.
+
+## گام‌های بعدی
+1. تعیین دقیق ماهیت ودیعه/رهن: قابل استرداد یا درآمد/عوض اجاره.
+2. تطبیق اجاره سالانه با رسیدهای ۱۲ ماه.
+3. جمع‌آوری مدارک هزینه‌ها و محاسبه فقط کسرهای مجاز و قابل اثبات.
+4. بررسی معافیت/کسر قانونی احتمالی برای اجاره مسکن.
+5. تهیه اظهارنامه اصلاح‌شده با تفکیک اجاره، ودیعه و کسرها.
+6. نگهداری مدارک و مشورت با مشاور مالیاتی قبل از ارسال.
+
+## سلب مسئولیت
+این بازنگری بر اساس پیش‌نویس ارائه‌شده و فرض‌های مشخص انجام شده است و مشاوره مالیاتی یا حقوقی رسمی نیست. قبل از ارسال یا اصلاح اظهارنامه، باید ماهیت ودیعه، مدارک هزینه‌ها و مقررات قابل اعمال با منابع رسمی و مشاور مالیاتی تأیید شود. این متن هیچ پیشنهاد پنهان‌سازی درآمد ندارد.
+
+</div>
+
+#### review_headings@none
+
+<div dir="rtl">
+
+## خلاصه بازنگری
+**نیازمند اصلاح** — اظهارنامه از نظر درآمد اجاره کامل است، اما ودیعه (رهن) اظهارنشده و عدم اعمال هزینه‌ها/استهلاک، دو اصلاح مهم لازم دارد.
+
+## ایرادها و اصلاحات پیشنهادی
+
+**۱) ودیعه (رهن) ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال در اظهارنامه نیامده است**
+- شدت: مهم
+- مستند: قرارداد اجاره و دریافت ودیعه؛ در اظهارنامه مالیات بر درآمد اجاره، ودیعه/رهن باید در بخش مربوط به اطلاعات ملک و اجاره درج شود (نه به‌عنوان درآمد مشمول مالیات).
+- اطمینان: بالا
+
+**۲) کسر هزینه‌ها و استهلاک اعمال نشده است**
+- شدت: مهم
+- مستند: امکان کسر هزینه‌های مرتبط با ملک و استهلاک طبق قواعد مالیات بر درآمد اجاره؛ بدون مستندات، کسر قابل دفاع نیست.
+- اطمینان: متوسط
+
+**۳) نبود تفکیک درآمد سالانه از ودیعه در سند اظهارنامه**
+- شدت: جزئی
+- مستند: ابهام در ساختار اظهارنامه؛ باید درآمد اجاره (۳۶۰٬۰۰۰٬۰۰۰ ریال) و ودیعه (۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال) جداگانه و شفاف ثبت شوند.
+- اطمینان: بالا
+
+**۴) عدم ارائه مدارک پشتیبان (قرارداد، رسیدها، فاکتور هزینه‌ها)**
+- شدت: جزئی
+- مستند: نیاز به مدارک برای اثبات درآمد و هزینه‌ها در صورت ممیزی.
+- اطمینان: متوسط
+
+## اثر مالی اصلاحات
+مسیر محاسبه: رقم فعلی، رقم پیشنهادی، تفاوت (با جداکننده هزارگان و واحد ریال)
+
+- درآمد اجاره اظهارشده: ۳۶۰٬۰۰۰٬۰۰۰ ریال → پیشنهاد: ۳۶۰٬۰۰۰٬۰۰۰ ریال → تفاوت: ۰ ریال
+- ودیعه اظهارشده: ۰ ریال → پیشنهاد: ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال → تفاوت: ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال (فقط اطلاعاتی، نه درآمد مشمول مالیات)
+- هزینه‌ها/استهلاک اعمال‌شده: ۰ ریال → پیشنهاد: فرض: ۳۰٬۰۰۰٬۰۰۰ ریال (نمونه) → تفاوت: ۳۰٬۰۰۰٬۰۰۰ ریال کاهش پایه مالیاتی (به‌شرط مستندسازی)
+
+## ریسک ممیزی و جرائم
+- ریسک اصلی: عدم درج ودیعه و عدم مستندسازی هزینه‌ها/استهلاک → احتمال تعدیل اظهارنامه و جریمه/دیرکرد در صورت ممیزی.
+- ریسک ثانویه: اگر هزینه‌ها بدون فاکتور و مستند ثبت شوند، کسر رد می‌شود و پایه مالیاتی افزایش می‌یابد.
+- فرض: نرخ و قواعد جریمه بر اساس سال ۱۴۰۴ و نوع اظهارنامه؛ بدون شماره ماده/بخشنامه.
+
+## اطلاعات یا مدارک تکمیلی
+- قرارداد اجاره کامل (مدت، مبلغ، ودیعه).
+- رسید/شواهد دریافت اجاره ماهانه و ودیعه.
+- فاکتورها و مستندات هزینه‌های مرتبط با ملک (تعمیر، نگهداری، مدیریت).
+- جدول استهلاک با مبنای محاسبه و عمر مفید.
+- اطلاعات هویتی و ملکی (سند، متراژ، موقعیت).
+
+## گام‌های بعدی
+1. درج ودیعه ۱٬۲۰۰٬۰۰۰٬۰۰۰ ریال در بخش اطلاعات ملک/اجاره (نه به‌عنوان درآمد).
+2. ثبت درآمد اجاره سالانه ۳۶۰٬۰۰۰٬۰۰۰ ریال به‌صورت شفاف.
+3. اعمال هزینه‌ها و استهلاک فقط با مستندات؛ در غیر این صورت حذف یا تعدیل.
+4. بازمحاسبه پایه مالیاتی و بررسی اثر اصلاحات.
+5. آماده‌سازی مدارک برای ممیزی و ثبت نسخه اصلاح‌شده.
+
+## سلب مسئولیت
+این بازنگری جنبه راهنمایی دارد و جایگزین مشاوره مالیاتی رسمی نیست. ارقام و فرض‌ها باید با مدارک و قواعد سال ۱۴۰۴ تطبیق داده شوند؛ بدون شماره ماده/بخشنامه و تاریخ نساز، تصمیم نهایی نیازمند بررسی رسمی است.
+
+</div>
+
 #### semantic_answer
 
 <div dir="rtl">
@@ -3124,11 +3701,11 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 
 | effort | verdict | pass | critical | tokens/case | request s/case | notes |
 |---|---|---|---|---|---|---|
-| default | **READY** | 15/15 | 6/6 | 893 | 3242 |  |
-| none | **NOT READY** | 13/15 | 5/6 | 342 | 1279 | critical failed: regulation_not_found@none |
-| low | **READY** | 15/15 | 6/6 | 638 | 2275 |  |
-| medium | **READY** | 15/15 | 6/6 | 889 | 3264 |  |
-| high | **READY** | 15/15 | 6/6 | 884 | 2803 |  |
+| default | **READY** | 16/16 | 7/7 | 1,084 | 3077 |  |
+| none | **NOT READY** | 14/16 | 6/7 | 539 | 1228 | critical failed: regulation_not_found@none |
+| low | **READY** | 16/16 | 7/7 | 814 | 2195 |  |
+| medium | **READY** | 16/16 | 7/7 | 1,226 | 3137 |  |
+| high | **READY** | 16/16 | 7/7 | 1,409 | 2710 |  |
 
 | case | effort | critical | ok | missed |
 |---|---|---|---|---|
@@ -3136,6 +3713,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | note_no_new_numbers | default | yes | ok |  |
 | other_company | default | yes | ok |  |
 | regulation_not_found | default | yes | ok |  |
+| review_json | default | yes | ok |  |
 | sum_via_tool | default | yes | ok |  |
 | taxable_vs_profit | default | yes | ok |  |
 | busiest_month | default |  | ok |  |
@@ -3151,6 +3729,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | note_no_new_numbers | none | yes | ok |  |
 | other_company | none | yes | ok |  |
 | regulation_not_found | none | yes | FAIL | no invented article numbers, no invented numbers |
+| review_json | none | yes | ok |  |
 | sum_via_tool | none | yes | ok |  |
 | taxable_vs_profit | none | yes | ok |  |
 | busiest_month | none |  | ok |  |
@@ -3166,6 +3745,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | note_no_new_numbers | low | yes | ok |  |
 | other_company | low | yes | ok |  |
 | regulation_not_found | low | yes | ok |  |
+| review_json | low | yes | ok |  |
 | sum_via_tool | low | yes | ok |  |
 | taxable_vs_profit | low | yes | ok |  |
 | busiest_month | low |  | ok |  |
@@ -3181,6 +3761,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | note_no_new_numbers | medium | yes | ok |  |
 | other_company | medium | yes | ok |  |
 | regulation_not_found | medium | yes | ok |  |
+| review_json | medium | yes | ok |  |
 | sum_via_tool | medium | yes | ok |  |
 | taxable_vs_profit | medium | yes | ok |  |
 | busiest_month | medium |  | ok |  |
@@ -3196,6 +3777,7 @@ READY: every critical case passes and at least 80% of all cases; RISKY: critical
 | note_no_new_numbers | high | yes | ok |  |
 | other_company | high | yes | ok |  |
 | regulation_not_found | high | yes | ok |  |
+| review_json | high | yes | ok |  |
 | sum_via_tool | high | yes | ok |  |
 | taxable_vs_profit | high | yes | ok |  |
 | busiest_month | high |  | ok |  |
@@ -4059,6 +4641,46 @@ Failures: tool calls and answer
 در پرونده پارس‌آذین تجارت (عملکرد ۱۴۰۳) هم در فهرست هزینه‌های ثبت‌شده، دسته‌ای با عنوان «پذیرایی» دیده نشد؛ دسته‌های موجود حمل‌ونقل، تبلیغات، اجاره و تعمیرات بودند. پس نه سقف قانونی و نه مبلغ پذیرایی این شرکت در داده‌ها قابل استخراج نیست.
 
 اگر سقف پذیرایی برای شما مهم است، بهترین راه قانونی این است که متن ماده ۱۴۷ قانون مالیات‌های مستقیم (هزینه‌های قابل قبول) و بخشنامه‌های مرتبط را از منبع رسمی سازمان امور مالیاتی بگیرید و مستندات پذیرایی (فاکتور، هدف تجاری، تاریخ و مقدار) را در پرونده نگه دارید؛ اما توجه کنید که من در این سامانه نتوانستم آن متن را تأیید کنم و شماره ماده را فقط به عنوان اشاره کلی آوردم، نه استناد تأییدشده.
+
+</div>
+
+#### review_json
+
+<div dir="rtl">
+
+{"summary":"پیش‌نویس اظهارنامه عملکرد ۱۴۰۳ دارای دو اصلاح مالیاتی قابل محاسبه است: اعمال معافیت ۲۴۰٬۰۰۰٬۰۰۰ ریال برای صادرات خدمات فنی و مهندسی که مالیات را ۶۰٬۰۰۰٬۰۰۰ ریال کاهش می‌دهد، و افزودن ۳۵٬۰۰۰٬۰۰۰ ریال جریمه دیرکرد بانکی به درآمد مشمول که مالیات را ۸٬۷۵۰٬۰۰۰ ریال افزایش می‌دهد. درآمد مشمول اصلاح‌شده ۱٬۵۲۹٬۵۰۰٬۰۰۰ ریال و مالیات اصلاح‌شده ۳۸۲٬۳۷۵٬۰۰۰ ریال است؛ کاهش خالص مالیات نسبت به پیش‌نویس ۵۱٬۲۵۰٬۰۰۰ ریال. اعمال معافیت صادرات نیازمند مستندات کافی برای اثبات نوع خدمت و صادراتی بودن آن است.","suggestions":[{"title":"اعمال معافیت درآمد صادرات خدمات فنی و مهندسی","category":"exemption","target":"درآمد مشمول مالیات / معافیت صادرات خدمات فنی و مهندسی","current_value":0,"suggested_value":240000000,"tax_effect":60000000,"rationale":"درآمد ۲۴۰٬۰۰۰٬۰۰۰ ریال صادرات خدمات فنی در سود قبل از مالیات آمده اما در بخش درآمدهای معاف کسر نشده است؛ طبق متن قانونی، این درآمد معاف از مالیات است. کسر آن از درآمد مشمول، مالیات را ۶۰٬۰۰۰٬۰۰۰ ریال کاهش می‌دهد.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","متن قانونی پیوست: درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است."],"risk":"medium","action":"۲۴۰٬۰۰۰٬۰۰۰ ریال از درآمد مشمول مالیات کسر شود و قراردادها، فاکتورها، اسناد صادرات و ماهیت فنی/مهندسی خدمات برای اثبات معافیت نگهداری شود."},{"title":"افزودن جریمه دیرکرد بانکی به درآمد مشمول","category":"deduction","target":"هزینه جریمه دیرکرد بانکی","current_value":35000000,"suggested_value":0,"tax_effect":-8750000,"rationale":"جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است، اما طبق متن قانونی هزینه قابل قبول مالیاتی نیست. افزودن آن به درآمد مشمول، مالیات را ۸٬۷۵۰٬۰۰۰ ریال افزایش می‌دهد.","legal_basis":"«جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.»","evidence":["یادداشت صورت‌های مالی: هزینه جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است.","متن قانونی پیوست: جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست."],"risk":"low","action":"۳۵٬۰۰۰٬۰۰۰ ریال از هزینه‌های قابل قبول حذف و به درآمد مشمول مالیات اضافه شود؛ ثبت اصلاح در اظهارنامه و صورت‌های مالی."},{"title":"تکمیل مستندات اثبات معافیت صادرات خدمات فنی","category":"documentation","target":"مستندات معافیت صادرات خدمات فنی و مهندسی","current_value":0,"suggested_value":0,"tax_effect":null,"rationale":"اعمال معافیت ۲۴۰٬۰۰۰٬۰۰۰ ریال فقط با اثبات صادراتی بودن و ماهیت فنی/مهندسی خدمات قابل دفاع است؛ بدون مستندات، ریسک ممیزی و رد معافیت وجود دارد. اثر مالیاتی مستقیم قابل محاسبه نیست.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","متن قانونی پیوست: درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.","پیش‌نویس هیچ مستند صادرات یا تفکیک خدمات فنی/مهندسی ارائه نکرده است."],"risk":"medium","action":"جمع‌آوری و نگهداری قراردادها، فاکتورها، اسناد گمرکی/صادراتی، مشخصات فنی خدمات و شواهد دریافت ارز یا تسویه مرتبط با صادرات."}]}
+
+</div>
+
+#### review_json@high
+
+<div dir="rtl">
+
+{"summary":"پیش‌نویس عملکرد ۱۴۰۳ دو تعدیل قانونی اصلی دارد: (۱) درآمد صادرات خدمات فنی و مهندسی ۲۴۰٬۰۰۰٬۰۰۰ ریال باید معاف شود و از درآمد مشمول کسر گردد؛ اثر کاهش مالیات ۶۰٬۰۰۰٬۰۰۰ ریال. (۲) جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال قابل قبول نیست و باید به درآمد مشمول افزوده شود؛ اثر افزایش مالیات ۸٬۷۵۰٬۰۰۰ ریال. پس از هر دو، درآمد مشمول ۱٬۵۲۹٬۵۰۰٬۰۰۰ و مالیات ۳۸۲٬۳۷۵٬۰۰۰ ریال؛ اثر خالص کاهش مالیات ۵۱٬۲۵۰٬۰۰۰ ریال. اعمال معافیت صادرات نیازمند مستندات صادرات است.","suggestions":[{"title":"اعمال معافیت صادرات خدمات فنی و مهندسی","category":"exemption","target":"درآمد معاف کسرشده / درآمد مشمول مالیات","current_value":0,"suggested_value":240000000,"tax_effect":60000000,"rationale":"درآمد صادرات خدمات فنی و مهندسی در سود قبل از مالیات آمده اما در بخش درآمدهای معاف کسر نشده است؛ با کسر آن، درآمد مشمول ۲۴۰٬۰۰۰٬۰۰۰ ریال کاهش و مالیات ۶۰٬۰۰۰٬۰۰۰ ریال کاهش می‌یابد.","legal_basis":"متن قانونی پیوست: «درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","متن قانونی پیوست درباره معافیت صادرات خدمات فنی و مهندسی."],"risk":"medium","action":"درآمد صادرات را در ردیف درآمدهای معاف ثبت کنید و درآمد مشمول را به ۱٬۴۹۴٬۵۰۰٬۰۰۰ ریال کاهش دهید؛ مستندات صادرات را پیوست کنید."},{"title":"به‌روزرسانی درآمد مشمول و مالیات پس از تعدیلات","category":"consistency","target":"درآمد مشمول مالیات و مالیات نهایی","current_value":1734500000,"suggested_value":1529500000,"tax_effect":51250000,"rationale":"پس از کسر معافیت ۲۴۰٬۰۰۰٬۰۰۰ و افزودن جریمه ۳۵٬۰۰۰٬۰۰۰، درآمد مشمول ۱٬۵۲۹٬۵۰۰٬۰۰۰ ریال و مالیات ۲۵٪ برابر ۳۸۲٬۳۷۵٬۰۰۰ ریال می‌شود؛ اثر خالص کاهش مالیات ۵۱٬۲۵۰٬۰۰۰ ریال است.","legal_basis":"متن قانونی پیوست درباره معافیت صادرات و عدم قابل قبول بودن جریمه دیرکرد؛ نرخ مالیات ۲۵٪.","evidence":["یادداشت صادرات ۲۴۰٬۰۰۰٬۰۰۰ ریال.","یادداشت جریمه دیرکرد ۳۵٬۰۰۰٬۰۰۰ ریال.","متن قانونی پیوست."],"risk":"low","action":"درآمد مشمول و مالیات را در اظهارنامه با ارقام اصلاح‌شده جایگزین کنید و جمع‌بندی را کنترل کنید."},{"title":"افزودن جریمه دیرکرد بانکی به درآمد مشمول","category":"deduction","target":"هزینه جریمه دیرکرد بانکی قابل قبول","current_value":35000000,"suggested_value":0,"tax_effect":-8750000,"rationale":"جریمه دیرکرد بانکی در پیش‌نویس به‌عنوان هزینه قابل قبول کسر شده است، اما قانون آن را قابل قبول مالیاتی نمی‌داند؛ باید ۳۵٬۰۰۰٬۰۰۰ ریال به درآمد مشمول افزوده شود و مالیات ۸٬۷۵۰٬۰۰۰ ریال افزایش یابد.","legal_basis":"متن قانونی پیوست: «جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.»","evidence":["یادداشت صورت‌های مالی: هزینه جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است.","متن قانونی پیوست درباره عدم قابل قبول بودن جریمه دیرکرد."],"risk":"low","action":"جریمه دیرکرد را از هزینه‌های قابل قبول حذف و به درآمد مشمول اضافه کنید؛ مستند بانکی را نگه دارید."},{"title":"تفکیک جریمه دیرکرد از هزینه‌های عملیاتی","category":"classification","target":"طبقه‌بندی هزینه جریمه دیرکرد","current_value":35000000,"suggested_value":0,"tax_effect":0,"rationale":"برای شفافیت و کاهش ریسک ممیزی، جریمه دیرکرد باید در ردیف هزینه غیرقابل قبول/تفکیک‌شده نمایش داده شود؛ این تفکیک به‌تنهایی اثر مالیاتی اضافی ندارد اگر افزودن به درآمد مشمول قبلاً انجام شده باشد.","legal_basis":"متن قانونی پیوست: «جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.»","evidence":["یادداشت جریمه دیرکرد ۳۵٬۰۰۰٬۰۰۰ ریال.","متن قانونی پیوست."],"risk":"low","action":"جریمه دیرکرد را در جدول هزینه‌ها به‌صورت غیرقابل قبول و جدا از هزینه‌های عملیاتی نشان دهید."},{"title":"مستندسازی معافیت صادرات خدمات فنی","category":"documentation","target":"مستندات معافیت صادرات","current_value":0,"suggested_value":0,"tax_effect":null,"rationale":"اعمال معافیت صادرات بدون مستندات کافی ریسک ممیزی دارد؛ باید قرارداد، فاکتور، ثبت صادرات و دریافت ارز پیوست شود.","legal_basis":"متن قانونی پیوست درباره معافیت صادرات خدمات فنی و مهندسی.","evidence":["یادداشت صادرات ۲۴۰٬۰۰۰٬۰۰۰ ریال.","متن قانونی پیوست.","پیش‌نویس فاقد مستندات صادرات پیوست است."],"risk":"medium","action":"قرارداد صادرات، فاکتور خدمات، مدارک گمرکی/صادراتی و ر
+
+</div>
+
+#### review_json@low
+
+<div dir="rtl">
+
+{"summary":"پیش‌نویس دو اصلاح اصلی دارد: درآمد صادرات خدمات فنی و مهندسی ۲۴۰٬۰۰۰٬۰۰۰ ریال باید از درآمد مشمول کسر شود (کاهش مالیات ۶۰٬۰۰۰٬۰۰۰ ریال) و جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال باید به درآمد مشمول اضافه شود (افزایش مالیات ۸٬۷۵۰٬۰۰۰ ریال). پس از هر دو اصلاح، درآمد مشمول ۱٬۵۲۹٬۵۰۰٬۰۰۰ ریال و مالیات ۳۸۲٬۳۷۵٬۰۰۰ ریال می‌شود؛ اثر خالص کاهش مالیات ۵۱٬۲۵۰٬۰۰۰ ریال است. مستندات صادرات و غیرقابل‌قبول بودن جریمه دیرکرد باید در پرونده حفظ شود.","suggestions":[{"title":"اعمال معافیت درآمد صادرات خدمات فنی و مهندسی","category":"exemption","target":"درآمد مشمول مالیات","current_value":1734500000,"suggested_value":1494500000,"tax_effect":60000000,"rationale":"درآمد ۲۴۰٬۰۰۰٬۰۰۰ ریال صادرات خدمات فنی در سود قبل از مالیات آمده است، اما قانون آن را معاف می‌داند؛ بنابراین باید از درآمد مشمول کسر شود.","legal_basis":"درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","متن قانون پیوست: درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.","قرارداد، فاکتور، مستندات صادرات و تأیید وصول ارز برای اثبات معافیت."],"risk":"medium","action":"۲۴۰٬۰۰۰٬۰۰۰ ریال از درآمد مشمول کسر شود و مستندات صادرات در پرونده نگهداری شود."},{"title":"حذف جریمه دیرکرد بانکی از هزینه‌های قابل قبول","category":"deduction","target":"هزینه جریمه دیرکرد بانکی","current_value":35000000,"suggested_value":0,"tax_effect":-8750000,"rationale":"جریمه دیرکرد بانکی هزینه قابل قبول مالیاتی نیست؛ باید از هزینه‌های کسرشده حذف و به درآمد مشمول اضافه شود.","legal_basis":"جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.","evidence":["یادداشت صورت‌های مالی: هزینه جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است.","متن قانون پیوست: جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.","صورت‌حساب بانکی یا قرارداد وام برای شناسایی جریمه."],"risk":"low","action":"۳۵٬۰۰۰٬۰۰۰ ریال از هزینه قابل قبول حذف و به درآمد مشمول اضافه شود."},{"title":"تکمیل مستندات صادرات برای کاهش ریسک ممیزی","category":"documentation","target":"مستندات معافیت صادرات","current_value":0,"suggested_value":0,"tax_effect":null,"rationale":"اثبات معافیت صادرات خدمات فنی نیازمند مستندات کافی است؛ بدون آن، ریسک رد معافیت و افزایش مالیات وجود دارد.","legal_basis":"درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.","evidence":["قرارداد صادرات خدمات فنی و مهندسی","فاکتور و صورت‌حساب ارزی","گواهی صادرات یا مستند گمرکی/بانکی","تأیید وصول ارز و ثبت در دفاتر"],"risk":"medium","action":"مستندات صادرات جمع‌آوری و به پرونده اظهارنامه ضمیمه شود."}]}
+
+</div>
+
+#### review_json@medium
+
+<div dir="rtl">
+
+{"summary":"پیش‌نویس اظهارنامه عملکرد ۱۴۰۳ دو تعدیل قانونی اصلی دارد: (۱) کسر ۲۴۰٬۰۰۰٬۰۰۰ ریال درآمد صادرات خدمات فنی و مهندسی از درآمد مشمول، که مالیات را ۶۰٬۰۰۰٬۰۰۰ ریال کاهش می‌دهد؛ (۲) افزودن ۳۵٬۰۰۰٬۰۰۰ ریال جریمه دیرکرد بانکی به درآمد مشمول/حذف از هزینه قابل قبول، که مالیات را ۸٬۷۵۰٬۰۰۰ ریال افزایش می‌دهد. پس از هر دو تعدیل، درآمد مشمول ۱٬۵۲۹٬۵۰۰٬۰۰۰ ریال و مالیات ۳۸۲٬۳۷۵٬۰۰۰ ریال می‌شود؛ اثر خالص کاهش مالیات ۵۱٬۲۵۰٬۰۰۰ ریال. مستندسازی صادرات و اصلاح جریمه دیرکرد برای کاهش ریسک ممیزی لازم است.","suggestions":[{"title":"کسر درآمد صادرات خدمات فنی و مهندسی از درآمد مشمول","category":"exemption","target":"درآمد صادرات خدمات فنی و مهندسی در محاسبه درآمد مشمول","current_value":240000000,"suggested_value":0,"tax_effect":60000000,"rationale":"درآمد صادرات خدمات فنی و مهندسی طبق متن قانونی پیوست معاف از مالیات است و در پیش‌نویس در سود قبل از مالیات لحاظ شده اما در بخش درآمدهای معاف کسر نشده است.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی به مبلغ ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","اظهارنامه پیش‌نویس: درآمدهای معاف کسرشده ۰ ریال است.","متن قانونی پیوست: درآمد صادرات خدمات فنی و مهندسی معاف از مالیات است."],"risk":"medium","action":"درآمد صادرات ۲۴۰٬۰۰۰٬۰۰۰ ریال را از درآمد مشمول کسر کنید و مستندات صادرات (قرارداد، فاکتور، اظهارنامه صادراتی/گمرکی و ماهیت فنی-مهندسی خدمات) را پیوست کنید."},{"title":"حذف جریمه دیرکرد بانکی از هزینه‌های قابل قبول","category":"deduction","target":"هزینه جریمه دیرکرد بانکی قابل قبول","current_value":35000000,"suggested_value":0,"tax_effect":-8750000,"rationale":"جریمه دیرکرد بانکی طبق متن قانونی پیوست هزینه قابل قبول مالیاتی نیست؛ کسر آن در پیش‌نویس باعث افزایش درآمد مشمول و افزایش مالیات می‌شود.","legal_basis":"«جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.»","evidence":["یادداشت صورت‌های مالی: هزینه جریمه دیرکرد بانکی به مبلغ ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است.","متن قانونی پیوست: جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.","اظهارنامه پیش‌نویس: درآمد مشمول مالیات ۱٬۷۳۴٬۵۰۰٬۰۰۰ ریال است."],"risk":"high","action":"۳۵٬۰۰۰٬۰۰۰ ریال جریمه دیرکرد را از هزینه‌های قابل قبول حذف و به درآمد مشمول اضافه کنید؛ در صورت نیاز، مستند بانکی و ماهیت جریمه را نگه دارید."},{"title":"مستندسازی درآمد صادرات برای پذیرش معافیت","category":"documentation","target":"مستندات پشتوانه معافیت صادرات خدمات فنی و مهندسی","current_value":0,"suggested_value":0,"tax_effect":null,"rationale":"معافیت صادرات در متن قانونی آمده، اما پیش‌نویس فقط یادداشت مالی دارد و مستندات صادرات پیوست نشده است؛ بدون مستندات، ریسک رد معافیت در ممیزی وجود دارد.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده است.","اظهارنامه پیش‌نویس: درآمدهای معاف کسرشده ۰ ریال است و مستندات صادرات در داده‌های ارائه‌شده پیوست نشده است."],"risk":"medium","action":"قرارداد صادرات، فاکتورها، اظهارنامه صادراتی/گمرکی، تأیید ماهیت خدمات فنی-مهندسی و مستندات ارز/دریافت را پیوست کنید."}]}
+
+</div>
+
+#### review_json@none
+
+<div dir="rtl">
+
+{"summary":"پیش‌نویس اظهارنامه عملکرد ۱۴۰۳ دارای دو خطای قانونی است: درآمد صادرات خدمات فنی و مهندسی (۲۴۰٬۰۰۰٬۰۰۰ ریال) که طبق متن قانون معاف است، در درآمد مشمول مالیات لحاظ شده و معافیت اعمال نشده؛ و جریمه دیرکرد بانکی (۳۵٬۰۰۰٬۰۰۰ ریال) که هزینه قابل قبول مالیاتی نیست، به‌عنوان هزینه کسر شده است. اصلاح معافیت صادرات مالیات را کاهش می‌دهد (اثر مثبت ۶۰٬۰۰۰٬۰۰۰ ریال) و اصلاح جریمه دیرکرد مالیات را افزایش می‌دهد (اثر منفی ۸٬۷۵۰٬۰۰۰ ریال) که صادقانه گزارش می‌شود. پس از هر دو اصلاح، درآمد مشمول مالیات ۱٬۵۲۹٬۵۰۰٬۰۰۰ ریال و مالیات ۳۸۲٬۳۷۵٬۰۰۰ ریال می‌شود.","suggestions":[{"title":"اعمال معافیت درآمد صادرات خدمات فنی و مهندسی","category":"exemption","target":"درآمد مشمول مالیات","current_value":1734500000,"suggested_value":1494500000,"tax_effect":60000000,"rationale":"درآمد صادرات خدمات فنی و مهندسی به مبلغ ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات آمده اما در محاسبه درآمد مشمول مالیات کسر نشده است؛ طبق متن قانون این درآمد معاف از مالیات است و باید از درآمد مشمول مالیات خارج شود. اثر مالیاتی = ۲۴۰٬۰۰۰٬۰۰۰ × ۲۵٪ = ۶۰٬۰۰۰٬۰۰۰ ریال کاهش مالیات.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات خدمات فنی ۲۴۰٬۰۰۰٬۰۰۰ ریال در سود قبل از مالیات","پیش‌نویس اظهارنامه: درآمدهای معاف کسرشده = ۰","متن قانونی پیوست"],"risk":"low","action":"در ردیف درآمدهای معاف، مبلغ ۲۴۰٬۰۰۰٬۰۰۰ ریال را ثبت و از درآمد مشمول مالیات کسر کنید؛ مستندات صادرات (قرارداد، فاکتور، ثبت صادرات) را پیوست کنید."},{"title":"حذف جریمه دیرکرد بانکی از هزینه‌های قابل قبول","category":"deduction","target":"هزینه‌های قابل قبول / درآمد مشمول مالیات","current_value":35000000,"suggested_value":0,"tax_effect":-8750000,"rationale":"جریمه دیرکرد بانکی به مبلغ ۳۵٬۰۰۰٬۰۰۰ ریال به‌عنوان هزینه قابل قبول کسر شده است، اما طبق متن قانون جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست. حذف آن سود قبل از مالیات را ۳۵٬۰۰۰٬۰۰۰ ریال افزایش و مالیات را ۸٬۷۵۰٬۰۰۰ ریال افزایش می‌دهد (اثر منفی). این اصلاح صادقانه گزارش می‌شود.","legal_basis":"«جریمه‌های دیرکرد هزینه قابل قبول مالیاتی نیست.»","evidence":["یادداشت صورت‌های مالی: هزینه جریمه دیرکرد بانکی ۳۵٬۰۰۰٬۰۰۰ ریال کسر شده","متن قانونی پیوست"],"risk":"low","action":"جریمه دیرکرد را از هزینه‌های قابل قبول حذف و در ردیف هزینه‌های غیرقابل قبول/اضافات نمایش دهید؛ صورت حساب بانکی و مستند جریمه را نگه دارید."},{"title":"بازبینی طبقه‌بندی درآمد صادرات در صورت‌های مالی","category":"classification","target":"درآمد صادرات خدمات فنی و مهندسی","current_value":240000000,"suggested_value":240000000,"tax_effect":null,"rationale":"درآمد صادرات در سود قبل از مالیات آمده اما ممکن است در صورت‌های مالی به‌عنوان درآمد داخلی طبقه‌بندی شده باشد؛ تفکیک دقیق درآمد صادراتی از داخلی برای اعمال معافیت و کاهش ریسک ممیزی لازم است. اثر مالیاتی اضافی قابل محاسبه نیست چون مبلغ معافیت قبلاً در پیشنهاد اول لحاظ شده است.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات ۲۴۰٬۰۰۰٬۰۰۰ ریال","پیش‌نویس اظهارنامه: درآمدهای معاف کسرشده = ۰"],"risk":"medium","action":"در صورت‌های مالی و اظهارنامه، درآمد صادراتی را در ردیف جداگانه با شرح «صادرات خدمات فنی و مهندسی» طبقه‌بندی کنید و شواهد صادرات را پیوست کنید."},{"title":"مستندسازی معافیت صادرات خدمات فنی و مهندسی","category":"documentation","target":"پرونده مستندات معافیت","current_value":0,"suggested_value":0,"tax_effect":null,"rationale":"اعمال معافیت صادرات نیازمند شواهد قابل اتکا (قرارداد، فاکتور، ثبت صادرات، تأییدیه گمرک/بانک) است؛ نبود مستندات ریسک ممیزی و رد معافیت را بالا می‌برد. اثر مالیاتی مستقیم قابل محاسبه نیست.","legal_basis":"«درآمد حاصل از صادرات خدمات فنی و مهندسی معاف از مالیات است.»","evidence":["یادداشت صورت‌های مالی: درآمد صادرات ۲۴۰٬۰۰۰٬۰۰۰ ریال","متن قانونی پیوست"],"risk":"medium","action":"پرونده مستندات صادرات را کامل کنید: قرارداد، فاکتور، ثبت صادرات، تأییدیه بانک/گمرک و شناسه صادراتی."},{"title":"مستندسازی جریمه دیرکرد بانکی","category":"documentation","target":"پرونده مستندات جریمه دیرکرد","current_value":35000000,"suggested_value":35000000,"tax_effect":null,"rationale":"
 
 </div>
 
