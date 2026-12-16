@@ -1,7 +1,7 @@
 # LLM benchmark: qwen4-q8-cpu
 
 - model: `/models/qwen4/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf`  server: llama.cpp  url: http://localhost:8080/v1
-- max context: 131072  chars/token: {'en': 3.78, 'fa': 2.22}  quick: False  updated: 2026-12-13 11:52:30
+- max context: 131072  chars/token: {'en': 3.78, 'fa': 2.22}  quick: False  updated: 2026-12-15 10:40:41
 
 ## Scorecard
 
