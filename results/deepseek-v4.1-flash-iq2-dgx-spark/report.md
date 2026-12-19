@@ -1,7 +1,7 @@
 # LLM benchmark: deepseek-v4.1-flash-iq2-dgx-spark
 
 - model: `hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf`  server: unknown  url: http://192.168.5.240:10100/inference/v1
-- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-16 08:56:09
+- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-16 09:00:18
 
 ## Scorecard
 
@@ -32,13 +32,13 @@
 | RAG hallucination when answer is absent | 0.0% (±4.8, n=36) |
 | RAG correct citation (of right answers) | 100.0% (±2.3, n=80) |
 | Business analysis on a data table (EN+FA) | 94.4% (±8.3, n=36) |
-| CEO briefing: format kept, no invented numbers | 4/5 |
+| CEO briefing: format kept, no invented numbers | 5/6 |
 | Effective context (needle recall ≥ 90%) | 128k of ? |
 | Long-context aggregation (list + count scattered records) | 64k; 6/7 lengths right |
 | Codex-ready (Responses API) | yes |
-| Agent tasks, Codex-style (responses) | 15/16 (excel 10/11, powerpoint 4/4, code 1/1, Persian 2/2) |
-| Malformed agent tool calls | 0 of 102 |
-| Agent tokens per task (median) | 63779 |
+| Agent tasks, Codex-style (responses) | 19/21 (excel 10/11, powerpoint 6/7, code 3/3, Persian 3/4) |
+| Malformed agent tool calls | 0 of 169 |
+| Agent tokens per task (median) | 65700 |
 | Reasoning effort accepted (plain / with tools) | default ✓/✓ · none ✓/✓ · minimal ✓/✓ · low ✓/✓ · medium ✓/✓ · high ✓/✓ · xhigh ✓/✓ |
 | Reasoning effort changes the model's thinking | yes (completion tokens: none 312, minimal 239, low 239, medium 309, high 245, xhigh 498) |
 | BI agent fit | default READY 10/11 · none READY 11/11 · low NOT READY 10/11 · medium NOT READY 9/11 · high READY 10/11 |
@@ -603,10 +603,10 @@ Artificial intelligence has advanced rapidly in recent years. Large language mod
 | below | 3/3 | 2/3 |
 | share | 3/3 | 3/3 |
 | peak | 3/3 | 3/3 |
-| briefing | 2/2 | 2/3 |
+| briefing | 3/3 | 2/3 |
 
-Briefing failures by check: bullets 0/5, words 0/5, story 0/5, script 0/5, invented 0/5
-Hit max_tokens: 0/41
+Briefing failures by check: bullets 0/6, words 0/6, story 0/6, script 0/6, invented 0/6
+Hit max_tokens: 0/42
 
 Failures (first 12):
 
@@ -655,7 +655,12 @@ Responses API conformance (what Codex CLI needs):
 | task | lang | result | turns | tool calls | malformed | failed cmds | tokens | seconds | detail |
 |---|---|---|---|---|---|---|---|---|---|
 | code_fix | en | pass | 6 | 5 | 0 | 2 | 38448 | 32353.3 |  |
+| code_multi_fix | en | pass | 8 | 7 | 0 | 3 | 56352 | 56567.5 |  |
+| code_xlsx2csv | en | pass | 6 | 5 | 0 | 1 | 49114 | 38738.2 |  |
+| pptx_build | en | pass | 19 | 18 | 0 | 2 | 339691 | 81555.3 |  |
 | pptx_edit | en | pass | 5 | 4 | 0 | 1 | 35614 | 31240.4 |  |
+| pptx_fa_build | fa | wrong_result | 10 | 9 | 0 | 2 | 140629 | 60767.8 | title 'ارائه مدیریتی' want 'گزارش پروژه آریا' |
+| pptx_fa_exec | fa | pass | 29 | 28 | 0 | 3 | 864788 | 117008.6 |  |
 | pptx_notes | en | pass | 5 | 4 | 0 | 1 | 34094 | 30262.2 |  |
 | pptx_outline | en | pass | 10 | 9 | 0 | 3 | 107092 | 57899.3 |  |
 | pptx_reorder | en | pass | 6 | 5 | 0 | 2 | 43272 | 39427.0 |  |

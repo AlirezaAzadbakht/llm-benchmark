@@ -39,7 +39,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-16 08:56:09"
+  "updated": "2026-12-16 09:00:18"
  },
  "scorecard": [
   {
@@ -195,8 +195,8 @@
   {
    "key": "analysis.briefing",
    "label": "CEO briefing: format kept, no invented numbers",
-   "value": "4/5",
-   "num": 0.8
+   "value": "5/6",
+   "num": 0.8333333333333334
   },
   {
    "key": "longctx.eff",
@@ -219,20 +219,20 @@
   {
    "key": "agent.tasks",
    "label": "Agent tasks, Codex-style (responses)",
-   "value": "15/16 (excel 10/11, powerpoint 4/4, code 1/1, Persian 2/2)",
-   "num": 0.9375
+   "value": "19/21 (excel 10/11, powerpoint 6/7, code 3/3, Persian 3/4)",
+   "num": 0.9047619047619048
   },
   {
    "key": "agent.malformed",
    "label": "Malformed agent tool calls",
-   "value": "0 of 102",
+   "value": "0 of 169",
    "num": 0.0
   },
   {
    "key": "agent.tokens",
    "label": "Agent tokens per task (median)",
-   "value": "63779",
-   "num": 63779.5
+   "value": "65700",
+   "num": 65700
   },
   {
    "key": "reasoning.accepted",
