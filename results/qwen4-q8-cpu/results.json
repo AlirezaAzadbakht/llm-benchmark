@@ -38,7 +38,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-15 10:40:41"
+  "updated": "2026-12-16 12:17:00"
  },
  "scorecard": [
   {
@@ -152,7 +152,7 @@
   {
    "key": "persian.clean",
    "label": "Persian answers with no script/language issues",
-   "value": "13/13",
+   "value": "14/14",
    "num": 1.0
   },
   {
@@ -188,7 +188,7 @@
   {
    "key": "analysis.questions",
    "label": "Business analysis on a data table (EN+FA)",
-   "value": "100.0% (±15.0, n=9)",
+   "value": "100.0% (±13.9, n=10)",
    "num": 1.0
   },
   {
@@ -212,8 +212,8 @@
   {
    "key": "evals.mmlu_pro",
    "label": "MMLU-Pro (knowledge + reasoning)",
-   "value": "85.8% (±3.5, n=388)",
-   "num": 0.8582474226804123
+   "value": "85.8% (±3.5, n=393)",
+   "num": 0.8575063613231552
   },
   {
    "key": "evals.supergpqa",
@@ -260,7 +260,7 @@
   {
    "key": "bi_agent.fit",
    "label": "BI agent fit",
-   "value": "default READY 11/11 · none READY 10/11 · low READY 11/11 · high READY 9/9",
+   "value": "default READY 11/11 · none READY 10/11 · low READY 11/11 · high READY 11/11",
    "num": 1.0
   },
   {

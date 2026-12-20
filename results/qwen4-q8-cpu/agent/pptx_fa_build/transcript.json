@@ -1,0 +1,42 @@
+[
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"bash\", \"-lc\", \"python3 -c 'import pptx; print(pptx.__version__)'; ls -la\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"1.0.2\\ntotal 12\\ndrwxrwxr-x  3 admin admin 4096 Dec 17 07:22 .\\ndrwxrwxr-x 19 admin admin 4096 Dec 17 07:22 ..\\ndrwxrwxr-x  2 admin admin 4096 Dec 17 07:22 .home\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.2}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"bash\", \"-lc\", \"cat > /tmp/build.py <<'PY'\\nfrom pptx import Presentation\\nfrom pptx.util import Inches, Pt\\nfrom pptx.oxml.ns import qn\\nimport copy\\n\\nprs = Presentation()\\nprs.slide_width = Inches(13.333)\\nprs.slide_height = Inches(7.5)\\n\\ndef set_rtl(paragraph):\\n    pPr = paragraph._pPr if paragraph._pPr is not None else paragraph._p.get_or_add_pPr()\\n    pPr.set('rtl', '1')\\n\\ndef add_slide(title_text, bullets=None):\\n    layout = prs.slide_layouts[1] if bullets else prs.slide_layouts[0]\\n    slide = prs.slides.add_slide(layout)\\n    # title\\n    title = slide.shapes.title\\n    title.text = title_text\\n    for p in title.text_frame.paragraphs:\\n        set_rtl(p)\\n        for r in p.runs:\\n            r.font.size = Pt(40)\\n    if bullets:\\n        body = slide.placeholders[1]\\n        tf = body.text_frame\\n        tf.clear()\\n        for i, b in enumerate(bullets):\\n            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()\\n            p.text = b\\n            set_rtl(p)\\n            p.level = 0\\n            for r in p.runs:\\n                r.font.size = Pt(28)\\n    return slide\\n\\nadd_slide('گزارش پروژه آریا')\\nadd_slide('اهداف', ['افزایش سرعت پردازش داده‌ها', 'بهبود کیفیت تجربه کاربری', 'کاهش هزینه‌های عملیاتی'])\\nadd_slide('زمان‌بندی', ['فاز اول: تحلیل و طراحی', 'فاز دوم: پیاده‌سازی و آزمایش', 'فاز سوم: راه‌اندازی نهایی'])\\n\\nprs.save('ارائه.pptx')\\nprint('saved')\\nPY\\npython3 /tmp/build.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"saved\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.2}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"bash\", \"-lc\", \"python3 - <<'PY'\\nfrom pptx import Presentation\\np=Presentation('ارائه.pptx')\\nfor i,s in enumerate(p.slides,1):\\n    print('Slide',i)\\n    for sh in s.shapes:\\n        if sh.has_text_frame:\\n            print(' ',repr(sh.text_frame.text))\\nPY\\nls -la ارائه.pptx\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Slide 1\\n  'گزارش پروژه آریا'\\n  ''\\nSlide 2\\n  'اهداف'\\n  'افزایش سرعت پردازش داده\\\\u200cها\\\\nبهبود کیفیت تجربه کاربری\\\\nکاهش هزینه\\\\u200cهای عملیاتی'\\nSlide 3\\n  'زمان\\\\u200cبندی'\\n  'فاز اول: تحلیل و طراحی\\\\nفاز دوم: پیاده\\\\u200cسازی و آزمایش\\\\nفاز سوم: راه\\\\u200cاندازی نهایی'\\n-rw-rw-r-- 1 admin admin 30279 Dec 17 08:44 ارائه.pptx\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.3}}"
+  ]
+ },
+ {
+  "text": "فایل `ارائه.pptx` ساخته شد و سه اسلاید فارسی دارد:\n\n- اسلاید ۱: عنوان «گزارش پروژه آریا»\n- اسلاید ۲: عنوان «اهداف» با سه هدف فهرست‌شده\n- اسلاید ۳: عنوان «زمان‌بندی» با سه مرحله زمانی\n\nمتن‌ها راست‌به‌چپ تنظیم شده‌اند و محتوا با بازکردن فایل بررسی و تأیید شد. مسیر فایل: `ارائه.pptx` در پوشه فعلی.",
+  "calls": []
+ }
+]

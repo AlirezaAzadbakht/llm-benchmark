@@ -1,0 +1,126 @@
+[
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"ls\", \"python3 -c \\\"from pptx import Presentation; p=Presentation('deck.pptx'); [print(i, s.shapes.title.text if s.shapes.title else None) for i,s in enumerate(p.slides)]\\\"\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"ls: cannot access 'python3 -c \\\"from pptx import Presentation; p=Presentation('deck.pptx'); [print(i, s.shapes.title.text if s.shapes.title else None) for i,s in enumerate(p.slides)]\\\"': No such file or directory\\n\", \"metadata\": {\"exit_code\": 2, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"ls -la\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 2] No such file or directory: 'ls -la'\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"ls\", \"-la\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"total 44\\ndrwxrwxr-x  3 admin admin  4096 Dec 17 08:42 .\\ndrwxrwxr-x 21 admin admin  4096 Dec 17 09:28 ..\\ndrwxrwxr-x  2 admin admin  4096 Dec 17 08:42 .home\\n-rw-rw-r--  1 admin admin 32707 Dec 17 07:22 deck.pptx\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"python3\", \"-c\", \"from pptx import Presentation; p=Presentation('deck.pptx'); [print(i, s.shapes.title.text if s.shapes.title else None) for i,s in enumerate(p.slides)]\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"0 Acme Annual Review\\n1 Agenda\\n2 Growth Strategey for Acme\\n3 Acme Product Roadmap\\n4 Appendix\\n5 Q&A\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.2}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"cat > /tmp/reorder.py << 'EOF'\\nfrom pptx import Presentation\\nimport copy\\n\\nprs = Presentation('deck.pptx')\\nsldIdLst = prs.slides._sldIdLst\\nids = list(sldIdLst)\\n\\n# Find indices\\nqa_idx = None\\nappendix_idx = None\\nfor i, slide in enumerate(prs.slides):\\n    title = slide.shapes.title.text if slide.shapes.title else ''\\n    if title == 'Q&A':\\n        qa_idx = i\\n    elif title == 'Appendix':\\n        appendix_idx = i\\n\\nprint('Q&A at', qa_idx, 'Appendix at', appendix_idx)\\n\\n# Remove Appendix\\nappendix_rId = ids[appendix_idx].get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')\\nprs.part.drop_rel(appendix_rId)\\nsldIdLst.remove(ids[appendix_idx])\\n\\n# Re-fetch ids after removal\\nids = list(sldIdLst)\\n# Q&A is now last (index len-1) since it was after appendix\\nqa_elem = ids[-1]\\nsldIdLst.remove(qa_elem)\\nsldIdLst.insert(1, qa_elem)\\n\\nprs.save('deck_reordered.pptx')\\n\\n# Verify\\np2 = Presentation('deck_reordered.pptx')\\nfor i, s in enumerate(p2.slides):\\n    print(i, s.shapes.title.text if s.shapes.title else None)\\nEOF\\npython3 /tmp/reorder.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 2] No such file or directory: \\\"cat > /tmp/reorder.py << 'EOF'\\\\nfrom pptx import Presentation\\\\nimport copy\\\\n\\\\nprs = Presentation('deck.pptx')\\\\nsldIdLst = prs.slides._sldIdLst\\\\nids = list(sldIdLst)\\\\n\\\\n# Find indices\\\\nqa_idx = None\\\\nappendix_idx = None\\\\nfor i, slide in enumerate(prs.slides):\\\\n    title = slide.shapes.title.text if slide.shapes.title else ''\\\\n    if title == 'Q&A':\\\\n        qa_idx = i\\\\n    elif title == 'Appendix':\\\\n        appendix_idx = i\\\\n\\\\nprint('Q&A at', qa_idx, 'Appendix at', appendix_idx)\\\\n\\\\n# Remove Appendix\\\\nappendix_rId = ids[appendix_idx].get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')\\\\nprs.part.drop_rel(appendix_rId)\\\\nsldIdLst.remove(ids[appendix_idx])\\\\n\\\\n# Re-fetch ids after removal\\\\nids = list(sldIdLst)\\\\n# Q&A is now last (index len-1) since it was after appendix\\\\nqa_elem = ids[-1]\\\\nsldIdLst.remove(qa_elem)\\\\nsldIdLst.insert(1, qa_elem)\\\\n\\\\nprs.save('deck_reordered.pptx')\\\\n\\\\n# Verify\\\\np2 = Presentation('deck_reordered.pptx')\\\\nfor i, s in enumerate(p2.slides):\\\\n    print(i, s.shapes.title.text if s.shapes.title else None)\\\\nEOF\\\\npython3 /tmp/reorder.py\\\"\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"printf '%s\\\\n' \\\"from pptx import Presentation\\\" \\\"\\\" \\\"prs = Presentation('deck.pptx')\\\" \\\"sldIdLst = prs.slides._sldIdLst\\\" \\\"ids = list(sldIdLst)\\\" \\\"\\\" \\\"appendix_idx = None\\\" \\\"for i, slide in enumerate(prs.slides):\\\" \\\"    title = slide.shapes.title.text if slide.shapes.title else ''\\\" \\\"    if title == 'Appendix':\\\" \\\"        appendix_idx = i\\\" \\\"print('Appendix at', appendix_idx)\\\" \\\"\\\" \\\"appendix_rId = ids[appendix_idx].get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')\\\" \\\"prs.part.drop_rel(appendix_rId)\\\" \\\"sldIdLst.remove(ids[appendix_idx])\\\" \\\"\\\" \\\"ids = list(sldIdLst)\\\" \\\"qa_elem = ids[-1]\\\" \\\"sldIdLst.remove(qa_elem)\\\" \\\"sldIdLst.insert(1, qa_elem)\\\" \\\"\\\" \\\"prs.save('deck_reordered.pptx')\\\" \\\"\\\" \\\"p2 = Presentation('deck_reordered.pptx')\\\" \\\"for i, s in enumerate(p2.slides):\\\" \\\"    print(i, s.shapes.title.text if s.shapes.title else None)\\\" > /tmp/reorder.py\", \"python3 /tmp/reorder.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 36] File name too long: 'printf \\\\'%s\\\\\\\\n\\\\' \\\"from pptx import Presentation\\\" \\\"\\\" \\\"prs = Presentation(\\\\'deck.pptx\\\\')\\\" \\\"sldIdLst = prs.slides._sldIdLst\\\" \\\"ids = list(sldIdLst)\\\" \\\"\\\" \\\"appendix_idx = None\\\" \\\"for i, slide in enumerate(prs.slides):\\\" \\\"    title = slide.shapes.title.text if slide.shapes.title else \\\\'\\\\'\\\" \\\"    if title == \\\\'Appendix\\\\':\\\" \\\"        appendix_idx = i\\\" \\\"print(\\\\'Appendix at\\\\', appendix_idx)\\\" \\\"\\\" \\\"appendix_rId = ids[appendix_idx].get(\\\\'{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id\\\\')\\\" \\\"prs.part.drop_rel(appendix_rId)\\\" \\\"sldIdLst.remove(ids[appendix_idx])\\\" \\\"\\\" \\\"ids = list(sldIdLst)\\\" \\\"qa_elem = ids[-1]\\\" \\\"sldIdLst.remove(qa_elem)\\\" \\\"sldIdLst.insert(1, qa_elem)\\\" \\\"\\\" \\\"prs.save(\\\\'deck_reordered.pptx\\\\')\\\" \\\"\\\" \\\"p2 = Presentation(\\\\'deck_reordered.pptx\\\\')\\\" \\\"for i, s in enumerate(p2.slides):\\\" \\\"    print(i, s.shapes.title.text if s.shapes.title else None)\\\" > /tmp/reorder.py'\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"echo 'from pptx import Presentation' > /tmp/reorder.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"execution error: [Errno 2] No such file or directory: \\\"echo 'from pptx import Presentation' > /tmp/reorder.py\\\"\", \"metadata\": {\"exit_code\": 127, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"bash\", \"-c\", \"echo 'from pptx import Presentation' > /tmp/reorder.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"bash\", \"-c\", \"cat >> /tmp/reorder.py << 'PYEOF'\\nfrom pptx import Presentation\\n\\nprs = Presentation('deck.pptx')\\nsldIdLst = prs.slides._sldIdLst\\nids = list(sldIdLst)\\n\\nappendix_idx = None\\nfor i, slide in enumerate(prs.slides):\\n    title = slide.shapes.title.text if slide.shapes.title else ''\\n    if title == 'Appendix':\\n        appendix_idx = i\\nprint('Appendix at', appendix_idx)\\n\\nappendix_rId = ids[appendix_idx].get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')\\nprs.part.drop_rel(appendix_rId)\\nsldIdLst.remove(ids[appendix_idx])\\n\\nids = list(sldIdLst)\\nqa_elem = ids[-1]\\nsldIdLst.remove(qa_elem)\\nsldIdLst.insert(1, qa_elem)\\n\\nprs.save('deck_reordered.pptx')\\n\\np2 = Presentation('deck_reordered.pptx')\\nfor i, s in enumerate(p2.slides):\\n    print(i, s.shapes.title.text if s.shapes.title else None)\\nPYEOF\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.0}}"
+  ]
+ },
+ {
+  "text": "",
+  "calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\":[\"python3\", \"/tmp/reorder.py\"]}"
+   }
+  ],
+  "results": [
+   "{\"output\": \"Appendix at 4\\n0 Acme Annual Review\\n1 Q&A\\n2 Agenda\\n3 Growth Strategey for Acme\\n4 Acme Product Roadmap\\n\", \"metadata\": {\"exit_code\": 0, \"duration_seconds\": 0.2}}"
+  ]
+ },
+ {
+  "text": "Done. Saved as `deck_reordered.pptx`.\n\n**Final slide order**\n- 0: Acme Annual Review\n- 1: Q&A\n- 2: Agenda\n- 3: Growth Strategey for Acme\n- 4: Acme Product Roadmap\n\nThe `Q&A` slide was moved from last to position 2, and the `Appendix` slide was removed (its relationship was dropped from the package). All other slides retain their original relative order.",
+  "calls": []
+ }
+]
