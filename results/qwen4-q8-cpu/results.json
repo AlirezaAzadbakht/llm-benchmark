@@ -28,7 +28,7 @@
    "suites": "all",
    "quick": false,
    "redo": false,
-   "workers": 32,
+   "workers": 2,
    "agent_workers": 8,
    "max_context": null,
    "max_tokens": 32768,
@@ -38,7 +38,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-16 12:17:00"
+  "updated": "2026-12-16 12:21:52"
  },
  "scorecard": [
   {
@@ -152,7 +152,7 @@
   {
    "key": "persian.clean",
    "label": "Persian answers with no script/language issues",
-   "value": "14/14",
+   "value": "15/15",
    "num": 1.0
   },
   {
@@ -188,38 +188,38 @@
   {
    "key": "analysis.questions",
    "label": "Business analysis on a data table (EN+FA)",
-   "value": "100.0% (±13.9, n=10)",
+   "value": "100.0% (±4.9, n=35)",
    "num": 1.0
   },
   {
    "key": "analysis.briefing",
    "label": "CEO briefing: format kept, no invented numbers",
-   "value": "0/0",
+   "value": "0/1",
    "num": 0.0
   },
   {
    "key": "longctx.eff",
    "label": "Effective context (needle recall ≥ 90%)",
-   "value": "64k of 128k",
-   "num": 65536
+   "value": "128k of 128k",
+   "num": 131072
   },
   {
    "key": "longctx.agg",
    "label": "Long-context aggregation (list + count scattered records)",
-   "value": "32k; 5/5 lengths right",
-   "num": 32768
+   "value": "128k; 7/7 lengths right",
+   "num": 131072
   },
   {
    "key": "evals.mmlu_pro",
    "label": "MMLU-Pro (knowledge + reasoning)",
-   "value": "85.8% (±3.5, n=393)",
-   "num": 0.8575063613231552
+   "value": "85.3% (±3.4, n=415)",
+   "num": 0.8530120481927711
   },
   {
    "key": "evals.supergpqa",
    "label": "SuperGPQA hard (graduate-level, 10 options)",
-   "value": "60.4% (±12.7, n=53)",
-   "num": 0.6037735849056604
+   "value": "66.2% (±6.2, n=219)",
+   "num": 0.6621004566210046
   },
   {
    "key": "agent.codex_ready",
@@ -230,20 +230,20 @@
   {
    "key": "agent.tasks",
    "label": "Agent tasks, Codex-style (chat)",
-   "value": "4/4 (excel 4/4, Persian 0/0)",
-   "num": 1.0
+   "value": "20/21 (excel 10/11, powerpoint 7/7, code 3/3, Persian 4/4)",
+   "num": 0.9523809523809523
   },
   {
    "key": "agent.malformed",
    "label": "Malformed agent tool calls",
-   "value": "0 of 18",
+   "value": "0 of 181",
    "num": 0.0
   },
   {
    "key": "agent.tokens",
    "label": "Agent tokens per task (median)",
-   "value": "40109",
-   "num": 40109.0
+   "value": "49559",
+   "num": 49559
   },
   {
    "key": "reasoning.accepted",
@@ -284,25 +284,25 @@
   {
    "key": "tax_law.fit",
    "label": "Tax-law assistant fit",
-   "value": "default READY 10/10 · none READY 9/11 · low READY 9/10 · high READY 10/10",
+   "value": "default READY 11/11 · none READY 9/11 · low READY 10/11 · high READY 11/11",
    "num": 1.0
   },
   {
    "key": "tax_law.effort",
    "label": "Tax-law assistant: best effort",
-   "value": "low (READY, 492 tok/case, 4927 s/case)",
+   "value": "none (READY, 543 tok/case, 4797 s/case)",
    "num": 1.0
   },
   {
    "key": "tax_case.fit",
    "label": "Tax-case assistant fit",
-   "value": "default READY 15/15 · none NOT READY 14/16 · low NOT READY 13/16 · high READY 14/15",
+   "value": "default READY 16/16 · none NOT READY 14/16 · low NOT READY 13/16 · high READY 15/16",
    "num": 1.0
   },
   {
    "key": "tax_case.effort",
    "label": "Tax-case assistant: best effort",
-   "value": "high (READY, 557 tok/case, 4885 s/case)",
+   "value": "high (READY, 1,226 tok/case, 4726 s/case)",
    "num": 1.0
   }
  ]
