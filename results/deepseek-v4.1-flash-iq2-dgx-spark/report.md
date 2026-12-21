@@ -1,7 +1,7 @@
 # LLM benchmark: deepseek-v4.1-flash-iq2-dgx-spark
 
 - model: `hf:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00006.gguf`  server: unknown  url: http://192.168.5.240:10100/inference/v1
-- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-16 09:00:18
+- max context: None  chars/token: {'en': 4.29, 'fa': 2.3}  quick: False  updated: 2026-12-19 15:12:48
 
 ## Scorecard
 
