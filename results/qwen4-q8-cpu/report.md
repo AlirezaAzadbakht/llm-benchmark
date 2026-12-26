@@ -1,7 +1,7 @@
 # LLM benchmark: qwen4-q8-cpu
 
 - model: `/models/qwen4/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf`  server: llama.cpp  url: http://localhost:8080/v1
-- max context: 131072  chars/token: {'en': 3.78, 'fa': 2.22}  quick: False  updated: 2026-12-16 12:21:52
+- max context: 131072  chars/token: {'en': 3.78, 'fa': 2.22}  quick: False  updated: 2026-12-21 10:41:11
 
 ## Scorecard
 
@@ -31,12 +31,12 @@
 | RAG answer accuracy (EN+FA) | 96.2% (±4.6, n=80) |
 | RAG hallucination when answer is absent | 0.0% (±4.8, n=36) |
 | RAG correct citation (of right answers) | 100.0% (±2.4, n=77) |
-| Business analysis on a data table (EN+FA) | 100.0% (±4.9, n=35) |
+| Business analysis on a data table (EN+FA) | 100.0% (±4.8, n=36) |
 | CEO briefing: format kept, no invented numbers | 0/1 |
 | Effective context (needle recall ≥ 90%) | 128k of 128k |
 | Long-context aggregation (list + count scattered records) | 128k; 7/7 lengths right |
 | MMLU-Pro (knowledge + reasoning) | 85.3% (±3.4, n=415) |
-| SuperGPQA hard (graduate-level, 10 options) | 66.2% (±6.2, n=219) |
+| SuperGPQA hard (graduate-level, 10 options) | 66.7% (±4.9, n=348) |
 | Codex-ready (Responses API) | NO (fails: developer_message) |
 | Agent tasks, Codex-style (chat) | 20/21 (excel 10/11, powerpoint 7/7, code 3/3, Persian 4/4) |
 | Malformed agent tool calls | 0 of 181 |
@@ -894,7 +894,7 @@ Failures (first 12):
 
 | task | EN | FA |
 |---|---|---|
-| growth | 3/3 | 2/2 |
+| growth | 3/3 | 3/3 |
 | q3drop | 3/3 | 3/3 |
 | margin | 3/3 | 3/3 |
 | below | 3/3 | 3/3 |
@@ -903,7 +903,7 @@ Failures (first 12):
 | briefing | 0/0 | 0/1 |
 
 Briefing failures by check: bullets 0/1, words 1/1, story 0/1, script 0/1, invented 0/1
-Hit max_tokens: 0/36
+Hit max_tokens: 0/37
 
 Failures (first 12):
 
@@ -930,7 +930,7 @@ Persian needle: 4k ✔, 16k ✔, 32k ✔
 | set | accuracy (95% CI) | hit max_tokens | repetition loops |
 |---|---|---|---|
 | mmlu_pro | 85.3% (±3.4, n=415) | 0 | 0 |
-| supergpqa | 66.2% (±6.2, n=219) | 0 | 0 |
+| supergpqa | 66.7% (±4.9, n=348) | 0 | 0 |
 
 MMLU-Pro (knowledge + reasoning) by category:
 
@@ -955,11 +955,15 @@ SuperGPQA hard (graduate-level, 10 options) by category:
 
 | category | accuracy |
 |---|---|
-| Engineering | 48/65 |
-| Law | 1/1 |
+| Economics | 0/1 |
+| Engineering | 82/107 |
+| Law | 2/2 |
 | Literature and Arts | 0/1 |
-| Medicine | 8/9 |
-| Science | 88/143 |
+| Management | 1/1 |
+| Medicine | 13/15 |
+| Military Science | 1/1 |
+| Philosophy | 1/1 |
+| Science | 132/219 |
 
 ## agent
 

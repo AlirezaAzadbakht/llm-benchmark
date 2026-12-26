@@ -38,7 +38,7 @@
    "sla_tps": 10.0,
    "max_users": 256
   },
-  "updated": "2026-12-16 12:21:52"
+  "updated": "2026-12-21 10:41:11"
  },
  "scorecard": [
   {
@@ -188,7 +188,7 @@
   {
    "key": "analysis.questions",
    "label": "Business analysis on a data table (EN+FA)",
-   "value": "100.0% (±4.9, n=35)",
+   "value": "100.0% (±4.8, n=36)",
    "num": 1.0
   },
   {
@@ -218,8 +218,8 @@
   {
    "key": "evals.supergpqa",
    "label": "SuperGPQA hard (graduate-level, 10 options)",
-   "value": "66.2% (±6.2, n=219)",
-   "num": 0.6621004566210046
+   "value": "66.7% (±4.9, n=348)",
+   "num": 0.6666666666666666
   },
   {
    "key": "agent.codex_ready",
